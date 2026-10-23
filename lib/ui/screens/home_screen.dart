@@ -24,7 +24,6 @@ import '../../l10n/app_localizations.dart';
 import '../../utils/feature_gate.dart';
 import '../../utils/cycle_timeline.dart';
 import '../theme.dart';
-import '../widgets/ciloria_badge.dart';
 import '../widgets/cycle_timeline_card.dart';
 import '../widgets/cycle_routine_banner.dart';
 import '../widgets/daily_tip_card.dart';
@@ -685,8 +684,6 @@ class _HomeScreenState extends State<HomeScreen> {
         children: [
           Row(
             children: [
-              const CiloriaBadge(size: 36),
-              const SizedBox(width: SeraColors.spacingSm),
               Expanded(
                 child: Text(
                   l10n.homeGreetingNamed(authProvider.displayFirstName),
@@ -725,7 +722,7 @@ class _HomeScreenState extends State<HomeScreen> {
         mainAxisAlignment: MainAxisAlignment.center,
 
         children: [
-          const CiloriaBadge(size: 72),
+          const CircularProgressIndicator(color: SeraColors.blushPinkDeep),
 
           const SizedBox(height: SeraColors.spacingMd),
 
@@ -819,7 +816,11 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const CiloriaBadge(size: 96),
+          Icon(
+            Icons.spa_outlined,
+            size: 64,
+            color: colorScheme.primary,
+          ),
           const SizedBox(height: SeraColors.spacingMd),
           Text(
             l10n.homeEmptyRoutineTitle,

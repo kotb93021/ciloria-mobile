@@ -3,8 +3,6 @@ import 'package:flutter/material.dart';
 import '../../data/weather_service.dart';
 import '../../l10n/app_localizations.dart';
 import '../theme.dart';
-import 'ciloria_badge.dart';
-
 /// Daily tip text + optional expandable 6-day weather icon strip.
 class DailyTipCard extends StatefulWidget {
   const DailyTipCard({
@@ -46,8 +44,6 @@ class _DailyTipCardState extends State<DailyTipCard> {
         children: [
           Row(
             children: [
-              const CiloriaBadge(size: 32),
-              const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   l10n.homeExpertAdvice.replaceAll(' 💡', ''),

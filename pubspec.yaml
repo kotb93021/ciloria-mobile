@@ -97,8 +97,6 @@ flutter:
     - assets/pulse/logo.png
     - assets/splash/logo.png
     - assets/icon/icon.png
-    - assets/ciloria/character.png
-
   fonts:
     - family: NotoSansArabic
       fonts:

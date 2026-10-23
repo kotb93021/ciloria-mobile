@@ -10,7 +10,6 @@ import '../../providers/auth_provider.dart';
 import '../../providers/language_provider.dart';
 import '../../utils/feature_gate.dart';
 import '../theme.dart';
-import '../widgets/ciloria_badge.dart';
 import '../widgets/ciloria_live_face_scan.dart';
 import 'skin_type_result_screen.dart';
 
@@ -153,7 +152,9 @@ class _SkinTypeScanScreenState extends State<SkinTypeScanScreen> {
                                 child: Column(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    const CiloriaBadge(size: 88),
+                                    const CircularProgressIndicator(
+                                      color: SeraColors.blushPinkDeep,
+                                    ),
                                     const SizedBox(height: SeraColors.spacingMd),
                                     Text(
                                       l10n.skinTypeScanAnalyzing,

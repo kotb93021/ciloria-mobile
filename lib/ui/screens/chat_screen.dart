@@ -8,7 +8,6 @@ import '../../models/subscription_tier.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/profile_provider.dart';
 import '../theme.dart';
-import '../widgets/ciloria_badge.dart';
 import 'subscription_screen.dart';
 
 /// Ciloria AI chat v2 — quota-aware composer with soft Free / exhausted gates.
@@ -274,22 +273,18 @@ class ChatScreenState extends State<ChatScreen> {
             semanticLabel: l10n.chatBackTooltip,
           ),
         ),
-        title: Row(
-          children: [
-            const CiloriaBadge(size: 36, animate: false),
-            const SizedBox(width: 10),
-            Flexible(
-              child: Text(
-                l10n.chatTitle,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ],
+        title: Text(
+          l10n.chatTitle,
+          overflow: TextOverflow.ellipsis,
         ),
       ),
       body: SafeArea(
         child: _loading
-            ? const Center(child: CiloriaBadge(size: 72, animate: false))
+            ? const Center(
+                child: CircularProgressIndicator(
+                  color: SeraColors.blushPinkDeep,
+                ),
+              )
             : Column(
                 children: [
                   if (status != null && status.dailyLimit > 0)
@@ -469,7 +464,11 @@ class _LockedPane extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const CiloriaBadge(size: 88, animate: false),
+          const Icon(
+            Icons.chat_bubble_outline_rounded,
+            size: 64,
+            color: SeraColors.blushPinkDeep,
+          ),
           const SizedBox(height: 16),
           Text(
             title,

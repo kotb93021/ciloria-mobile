@@ -8,8 +8,6 @@ import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../theme.dart';
-import 'ciloria_badge.dart';
-
 /// Reusable live face-scan capture: front camera + ML Kit face detection,
 /// brand scan-line overlay, and auto-capture when the face is centered & stable.
 ///
@@ -478,8 +476,23 @@ class _CiloriaLiveFaceScanState extends State<CiloriaLiveFaceScan>
                   if (_capturing)
                     ColoredBox(
                       color: Colors.black.withValues(alpha: 0.28),
-                      child: const Center(
-                        child: CiloriaBadge(size: 72),
+                      child: Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const CircularProgressIndicator(
+                              color: SeraColors.blushPinkDeep,
+                            ),
+                            const SizedBox(height: SeraColors.spacingMd),
+                            Text(
+                              l10n.faceScanAnalyzing,
+                              style: const TextStyle(
+                                color: SeraColors.onPrimary,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                 ],
@@ -506,7 +519,7 @@ class _CiloriaLiveFaceScanState extends State<CiloriaLiveFaceScan>
   Widget _buildPreview() {
     if (_initializing) {
       return const Center(
-        child: CiloriaBadge(size: 72),
+        child: CircularProgressIndicator(color: SeraColors.blushPinkDeep),
       );
     }
     if (_error != null) {

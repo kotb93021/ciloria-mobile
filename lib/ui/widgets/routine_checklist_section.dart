@@ -12,7 +12,6 @@ import '../../providers/irritation_provider.dart';
 import '../../providers/language_provider.dart';
 import '../../utils/irritation_helpers.dart';
 import '../theme.dart';
-import 'ciloria_badge.dart';
 import 'skin_comfort_prompt.dart';
 
 enum RoutineChecklistSlot { morning, evening }
@@ -50,9 +49,6 @@ class _RoutineChecklistSectionState extends State<RoutineChecklistSection> {
   List<bool> _checks = const [];
   bool _ready = false;
   bool _showCelebration = false;
-  bool _celebrating = false;
-  int _celebrateToken = 0;
-
   String get _slotKey =>
       widget.slot == RoutineChecklistSlot.morning ? 'morning' : 'evening';
 
@@ -147,7 +143,6 @@ class _RoutineChecklistSectionState extends State<RoutineChecklistSection> {
       _checks = checks;
       _ready = true;
       _showCelebration = allDone;
-      _celebrating = false;
       if (allDone && !celebrated) {
         _showCelebration = true;
       }
@@ -218,24 +213,13 @@ class _RoutineChecklistSectionState extends State<RoutineChecklistSection> {
         if (!mounted) {
           return;
         }
-        setState(() {
-          _showCelebration = true;
-          _celebrating = true;
-          _celebrateToken += 1;
-        });
-        await Future<void>.delayed(const Duration(milliseconds: 1100));
-        if (mounted) {
-          setState(() => _celebrating = false);
-        }
+        setState(() => _showCelebration = true);
       } else if (mounted) {
         setState(() => _showCelebration = true);
       }
       await _maybeAskComfort(userId, irritation);
     } else if (!nowComplete && mounted) {
-      setState(() {
-        _showCelebration = false;
-        _celebrating = false;
-      });
+      setState(() => _showCelebration = false);
     }
   }
 
@@ -387,10 +371,10 @@ class _RoutineChecklistSectionState extends State<RoutineChecklistSection> {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      CiloriaBadge(
-                        key: ValueKey('celebrate_$_slotKey$_celebrateToken'),
-                        size: 40,
-                        celebrate: _celebrating,
+                      const Icon(
+                        Icons.celebration_rounded,
+                        size: 32,
+                        color: SeraColors.sageGreenDeep,
                       ),
                       const SizedBox(width: 10),
                       Expanded(

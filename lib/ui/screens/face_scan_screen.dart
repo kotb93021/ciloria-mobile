@@ -18,7 +18,6 @@ import '../../utils/feature_gate.dart';
 import '../../utils/skin_age_copy.dart';
 import '../theme.dart';
 import '../widgets/chat_entry_button.dart';
-import '../widgets/ciloria_badge.dart';
 import '../widgets/ciloria_live_face_scan.dart';
 import '../widgets/feature_gate_widget.dart';
 
@@ -335,7 +334,9 @@ class _FaceScanScreenState extends State<FaceScanScreen> {
                               child: Column(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const CiloriaBadge(size: 88),
+                                  const CircularProgressIndicator(
+                                    color: SeraColors.blushPinkDeep,
+                                  ),
                                   const SizedBox(height: SeraColors.spacingMd),
                                   Text(
                                     l10n.faceScanAnalyzing,

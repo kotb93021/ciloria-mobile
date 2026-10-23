@@ -7,7 +7,6 @@ import '../../providers/auth_provider.dart';
 import '../../providers/language_provider.dart';
 import '../../providers/scan_history_provider.dart';
 import '../theme.dart';
-import '../widgets/ciloria_badge.dart';
 import 'scan_history_detail_screen.dart';
 
 class ScanHistoryScreen extends StatefulWidget {
@@ -54,7 +53,23 @@ class _ScanHistoryScreenState extends State<ScanHistoryScreen> {
                 children: [
                   SizedBox(
                     height: MediaQuery.sizeOf(context).height * 0.35,
-                    child: const Center(child: CiloriaBadge(size: 72)),
+                    child: Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const CircularProgressIndicator(
+                            color: SeraColors.blushPinkDeep,
+                          ),
+                          const SizedBox(height: SeraColors.spacingMd),
+                          Text(
+                            l10n.loadingDefault,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ],
               )
@@ -77,7 +92,13 @@ class _ScanHistoryScreenState extends State<ScanHistoryScreen> {
                 padding: const EdgeInsets.all(SeraColors.spacingLg),
                 children: [
                   const SizedBox(height: 48),
-                  const Center(child: CiloriaBadge(size: 96)),
+                  Center(
+                    child: Icon(
+                      Icons.history_rounded,
+                      size: 64,
+                      color: colorScheme.primary,
+                    ),
+                  ),
                   const SizedBox(height: SeraColors.spacingMd),
                   Text(
                     l10n.scanHistoryEmpty,

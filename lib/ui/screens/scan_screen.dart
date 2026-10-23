@@ -14,7 +14,6 @@ import '../../providers/scan_history_provider.dart';
 import '../../providers/scan_provider.dart';
 import '../../utils/feature_gate.dart';
 import '../theme.dart';
-import '../widgets/ciloria_badge.dart';
 import '../widgets/scan_report_body.dart';
 import '../widgets/sera_snackbar.dart';
 import 'scan_history_screen.dart';
@@ -93,7 +92,13 @@ class _EmptyScanView extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const Spacer(),
-          const Center(child: CiloriaBadge(size: 96)),
+          Center(
+            child: Icon(
+              Icons.document_scanner_outlined,
+              size: 72,
+              color: colorScheme.primary,
+            ),
+          ),
           const SizedBox(height: SeraColors.spacingLg),
           Text(
             l10n.scanCaptureTitle,
@@ -297,7 +302,7 @@ class _AnalyzingView extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const CiloriaBadge(size: 120),
+            const CircularProgressIndicator(color: SeraColors.blushPinkDeep),
             const SizedBox(height: SeraColors.spacingLg),
             Text(
               l10n.scanAnalyzing,

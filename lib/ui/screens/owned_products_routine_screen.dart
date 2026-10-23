@@ -11,7 +11,6 @@ import '../../providers/routine_provider.dart';
 import '../../providers/scan_history_provider.dart';
 import '../../utils/feature_gate.dart';
 import '../theme.dart';
-import '../widgets/ciloria_badge.dart';
 import '../widgets/feature_gate_widget.dart';
 import '../widgets/ingredient_conflict_banner.dart';
 import 'chat_screen.dart';
@@ -259,14 +258,22 @@ class _OwnedProductsRoutineScreenState
             if (history.isLoading && history.items.isEmpty)
               const Padding(
                 padding: EdgeInsets.all(SeraColors.spacingMd),
-                child: Center(child: CiloriaBadge(size: 64)),
+                child: Center(
+                  child: CircularProgressIndicator(
+                    color: SeraColors.blushPinkDeep,
+                  ),
+                ),
               )
             else if (history.items.isEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 child: Row(
                   children: [
-                    const CiloriaBadge(size: 40),
+                    Icon(
+                      Icons.inventory_2_outlined,
+                      size: 28,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
@@ -312,7 +319,14 @@ class _OwnedProductsRoutineScreenState
             FilledButton.icon(
               onPressed: routineProvider.isLoading ? null : _buildRoutine,
               icon: routineProvider.isLoading
-                  ? const CiloriaBadge(size: 22)
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: SeraColors.onPrimary,
+                      ),
+                    )
                   : const Icon(Icons.science_outlined),
               label: Text(l10n.ownedProductsBuildButton),
             ),
