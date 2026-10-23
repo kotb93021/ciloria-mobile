@@ -1427,6 +1427,13 @@ class AppLocalizations {
 
   String get comfortPromptSkip => isArabic ? 'تخطي' : 'Skip';
 
+  String get comfortAckComfortable =>
+      isArabic ? 'تمام، اتسجّل!' : 'Great, noted!';
+
+  String get comfortAckIrritated => isArabic
+      ? 'سجّلنا الملاحظة وهننبهكِ لو نفس المنتج اتكرر. لو التهيج قوي أو مستمر، وقّفي المنتجات الجديدة وراجعي دكتورة جلدية.'
+      : 'We noted it and will warn you if the same product keeps coming up. If irritation is strong or persistent, pause new products and see a dermatologist.';
+
   String get irritationNoticeTitle =>
       isArabic ? 'لاحظنا حاجة' : 'We noticed something';
 

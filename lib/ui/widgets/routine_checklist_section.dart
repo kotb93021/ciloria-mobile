@@ -249,6 +249,10 @@ class _RoutineChecklistSectionState extends State<RoutineChecklistSection> {
       slot: _slotKey,
       irritated: irritated,
     );
+    if (!mounted) {
+      return;
+    }
+    await showComfortAck(context, irritated: irritated);
   }
 
   @override

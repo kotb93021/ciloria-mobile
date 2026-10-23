@@ -17,6 +17,10 @@ class IrritationStorage {
   static String _comfortPromptedKey(String userId, String day, String slot) =>
       'irritation_comfort_prompted_v1_${userId}_${day}_$slot';
 
+  /// Once per calendar day (any slot) — softer than per-slot prompting.
+  static String _comfortPromptedDayKey(String userId, String day) =>
+      'irritation_comfort_prompted_day_v1_${userId}_$day';
+
   static final _rand = Random();
 
   static String _newId() =>
@@ -108,10 +112,11 @@ class IrritationStorage {
     required String slot,
   }) async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getBool(
-          _comfortPromptedKey(userId, _dayKey(DateTime.now()), slot),
-        ) ??
-        false;
+    final day = _dayKey(DateTime.now());
+    if (prefs.getBool(_comfortPromptedDayKey(userId, day)) == true) {
+      return true;
+    }
+    return prefs.getBool(_comfortPromptedKey(userId, day, slot)) ?? false;
   }
 
   static Future<void> markComfortPrompted({
@@ -119,10 +124,9 @@ class IrritationStorage {
     required String slot,
   }) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(
-      _comfortPromptedKey(userId, _dayKey(DateTime.now()), slot),
-      true,
-    );
+    final day = _dayKey(DateTime.now());
+    await prefs.setBool(_comfortPromptedKey(userId, day, slot), true);
+    await prefs.setBool(_comfortPromptedDayKey(userId, day), true);
   }
 
   static Future<List<IrritationSignal>> readSignals(String userId) async {

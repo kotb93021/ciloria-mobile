@@ -4,6 +4,7 @@ import '../../l10n/app_localizations.dart';
 import '../theme.dart';
 
 /// Optional post-checklist comfort check — Skip always available.
+/// Returns `false` = comfortable, `true` = irritated, `null` = skipped.
 Future<bool?> showSkinComfortPrompt(BuildContext context) {
   final l10n = context.l10n;
   return showModalBottomSheet<bool>(
@@ -56,6 +57,7 @@ Future<bool?> showSkinComfortPrompt(BuildContext context) {
               FilledButton(
                 onPressed: () => Navigator.pop(ctx, false),
                 style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(48),
                   backgroundColor: SeraColors.sageGreen,
                   foregroundColor: Colors.white,
                 ),
@@ -65,6 +67,7 @@ Future<bool?> showSkinComfortPrompt(BuildContext context) {
               OutlinedButton(
                 onPressed: () => Navigator.pop(ctx, true),
                 style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(48),
                   foregroundColor: SeraColors.blushPinkDeep,
                   side: BorderSide(
                     color: SeraColors.blushPinkDeep.withValues(alpha: 0.55),
@@ -80,6 +83,43 @@ Future<bool?> showSkinComfortPrompt(BuildContext context) {
             ],
           ),
         ),
+      );
+    },
+  );
+}
+
+Future<void> showComfortAck(BuildContext context, {required bool irritated}) {
+  final l10n = context.l10n;
+  final message =
+      irritated ? l10n.comfortAckIrritated : l10n.comfortAckComfortable;
+  return showDialog<void>(
+    context: context,
+    builder: (ctx) {
+      return AlertDialog(
+        backgroundColor: SeraColors.creamDark,
+        title: Text(
+          l10n.comfortPromptTitle,
+          style: Theme.of(ctx).textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+                color: SeraColors.sageGreenDeep,
+              ),
+        ),
+        content: Text(
+          message,
+          style: Theme.of(ctx).textTheme.bodyMedium?.copyWith(
+                height: 1.45,
+                color: SeraColors.textBody,
+              ),
+        ),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx),
+            style: FilledButton.styleFrom(
+              backgroundColor: SeraColors.blushPinkDeep,
+            ),
+            child: Text(l10n.dialogOk),
+          ),
+        ],
       );
     },
   );
