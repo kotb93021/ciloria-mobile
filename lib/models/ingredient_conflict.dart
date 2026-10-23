@@ -9,6 +9,11 @@ class IngredientConflict {
     required this.familyB,
     required this.reason,
     required this.sameProduct,
+    this.guidance = '',
+    this.footer = '',
+    this.amItem = '',
+    this.pmItem = '',
+    this.reviewedByExpert = false,
   });
 
   final String severity;
@@ -20,8 +25,16 @@ class IngredientConflict {
   final String familyB;
   final String reason;
   final bool sameProduct;
+  final String guidance;
+  final String footer;
+  final String amItem;
+  final String pmItem;
+  final bool reviewedByExpert;
 
+  /// Legacy: checker no longer emits `high`; treat as medium guidance.
   bool get isHigh => severity.toLowerCase() == 'high';
+
+  bool get isInfo => severity.toLowerCase() == 'info';
 
   factory IngredientConflict.fromJson(Map<String, dynamic> json) {
     return IngredientConflict(
@@ -35,6 +48,11 @@ class IngredientConflict {
       familyB: (json['family_b'] ?? '').toString(),
       reason: (json['reason'] ?? '').toString(),
       sameProduct: json['same_product'] == true,
+      guidance: (json['guidance'] ?? '').toString(),
+      footer: (json['footer'] ?? '').toString(),
+      amItem: (json['am_item'] ?? '').toString(),
+      pmItem: (json['pm_item'] ?? '').toString(),
+      reviewedByExpert: json['reviewed_by_expert'] == true,
     );
   }
 }

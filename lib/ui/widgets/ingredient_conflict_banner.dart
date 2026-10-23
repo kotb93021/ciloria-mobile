@@ -6,7 +6,7 @@ import '../../models/subscription_tier.dart';
 import '../theme.dart';
 import 'feature_gate_widget.dart';
 
-/// Soft red/orange warning cards for VIP ingredient conflicts.
+/// Soft amber usage-guidance cards for VIP ingredient pairs.
 class IngredientConflictBannerList extends StatelessWidget {
   const IngredientConflictBannerList({
     super.key,
@@ -70,13 +70,13 @@ class IngredientConflictVipBadge extends StatelessWidget {
             ),
           ),
           child: Text(
-                  l10n.conflictCheckerVipBadge,
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: SeraColors.vipGoldDeep,
-                    fontWeight: FontWeight.w700,
-                    height: 1.25,
-                  ),
-                ),
+            l10n.conflictCheckerVipBadge,
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: SeraColors.vipGoldDeep,
+              fontWeight: FontWeight.w700,
+              height: 1.25,
+            ),
+          ),
         ),
       ),
     );
@@ -91,14 +91,13 @@ class _ConflictCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final high = conflict.isHigh;
-    final bg = high ? SeraColors.warningRedBg : SeraColors.warningAmberBg;
-    final border = high
-        ? SeraColors.warningRedBorder
-        : SeraColors.warningAmberBorder;
-    final accentColor = high
-        ? SeraColors.warningRedText
-        : SeraColors.warningAmberText;
+    // Guidance-only styling (no alarming red "high" path in this checker).
+    final bg = SeraColors.warningAmberBg;
+    final border = SeraColors.warningAmberBorder;
+    final accentColor = SeraColors.warningAmberText;
+    final footer = conflict.footer.trim().isNotEmpty
+        ? conflict.footer.trim()
+        : 'دي نصيحة عامة، ومش بديل لرأي دكتور الجلدية.';
 
     return Container(
       margin: const EdgeInsets.only(bottom: SeraColors.spacingSm),
@@ -112,7 +111,7 @@ class _ConflictCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(
-            high ? Icons.warning_amber_rounded : Icons.info_outline_rounded,
+            Icons.info_outline_rounded,
             color: accentColor,
             size: 22,
           ),
@@ -129,16 +128,14 @@ class _ConflictCard extends StatelessWidget {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                if (conflict.reason.isNotEmpty) ...[
-                  const SizedBox(height: 6),
-                  Text(
-                    conflict.reason,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: SeraColors.textSecondary,
-                      height: 1.35,
-                    ),
+                const SizedBox(height: 6),
+                Text(
+                  footer,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: SeraColors.textSecondary,
+                    height: 1.35,
                   ),
-                ],
+                ),
               ],
             ),
           ),

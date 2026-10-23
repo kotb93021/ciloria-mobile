@@ -1,3 +1,4 @@
+import 'ingredient_conflict.dart';
 import 'scan_analysis_result.dart';
 
 class ScanHistoryItem {
@@ -14,6 +15,7 @@ class ScanHistoryItem {
     required this.recommendedAlternatives,
     required this.scanDate,
     this.naturalTip = '',
+    this.ingredientConflicts = const [],
   });
 
   final int scanId;
@@ -27,6 +29,7 @@ class ScanHistoryItem {
   final String medicalVerdict;
   final List<RecommendedAlternative> recommendedAlternatives;
   final String naturalTip;
+  final List<IngredientConflict> ingredientConflicts;
   final DateTime scanDate;
 
   bool get isSafe =>
@@ -37,6 +40,7 @@ class ScanHistoryItem {
   factory ScanHistoryItem.fromJson(Map<String, dynamic> json) {
     final harmful = json['harmful_ingredients'];
     final alternatives = json['recommended_alternatives'];
+    final conflicts = json['ingredient_conflicts'];
     return ScanHistoryItem(
       scanId: json['scan_id'] as int,
       productLabel: _productLabelFromJson(json),
@@ -59,6 +63,12 @@ class ScanHistoryItem {
               .toList()
           : const [],
       naturalTip: (json['natural_tip'] ?? '').toString().trim(),
+      ingredientConflicts: conflicts is List
+          ? conflicts
+              .whereType<Map<String, dynamic>>()
+              .map(IngredientConflict.fromJson)
+              .toList()
+          : const [],
       scanDate: _parseScanDate(json['scan_date']),
     );
   }
@@ -94,7 +104,7 @@ class ScanHistoryItem {
       recommendedAlternatives: recommendedAlternatives,
       naturalTip: naturalTip,
       fromCache: true,
-      ingredientConflicts: const [],
+      ingredientConflicts: ingredientConflicts,
     );
   }
 }
