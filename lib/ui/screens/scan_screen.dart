@@ -1,0 +1,315 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../data/api_service.dart';
+import '../../l10n/app_localizations.dart';
+import '../../models/scan_analysis_result.dart';
+import '../../providers/auth_provider.dart';
+import '../../providers/irritation_provider.dart';
+import '../../providers/language_provider.dart';
+import '../../providers/profile_provider.dart';
+import '../../providers/scan_history_provider.dart';
+import '../../providers/scan_provider.dart';
+import '../../utils/feature_gate.dart';
+import '../theme.dart';
+import '../widgets/ciloria_badge.dart';
+import '../widgets/scan_report_body.dart';
+import '../widgets/sera_snackbar.dart';
+import 'scan_history_screen.dart';
+
+class ScanScreen extends StatefulWidget {
+  const ScanScreen({super.key});
+
+  @override
+  State<ScanScreen> createState() => _ScanScreenState();
+}
+
+class _ScanScreenState extends State<ScanScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // Fresh session on every entry; previous results remain in scan history.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      context.read<ScanProvider>().reset();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.scanTitle),
+        actions: [
+          TextButton.icon(
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const ScanHistoryScreen(),
+                ),
+              );
+            },
+            icon: const Icon(Icons.history_rounded),
+            label: Text(l10n.scanHistoryOpen),
+          ),
+        ],
+      ),
+      body: Consumer<ScanProvider>(
+        builder: (context, scanProvider, _) {
+          if (scanProvider.isAnalyzing) {
+            return _AnalyzingView(l10n: l10n);
+          }
+          if (scanProvider.analysisResult != null) {
+            return _ResultView(result: scanProvider.analysisResult!);
+          }
+          if (scanProvider.pickedImage != null) {
+            return _PreviewView(imageFile: scanProvider.pickedImage!);
+          }
+          return const _EmptyScanView();
+        },
+      ),
+    );
+  }
+}
+
+class _EmptyScanView extends StatelessWidget {
+  const _EmptyScanView();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final l10n = context.l10n;
+
+    return Padding(
+      padding: const EdgeInsets.all(SeraColors.spacingLg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Spacer(),
+          const Center(child: CiloriaBadge(size: 96)),
+          const SizedBox(height: SeraColors.spacingLg),
+          Text(
+            l10n.scanCaptureTitle,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.headlineSmall?.copyWith(
+              color: colorScheme.primary,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: SeraColors.spacingSm),
+          Text(
+            l10n.scanCaptureSubtitle,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+              height: 1.45,
+            ),
+          ),
+          const Spacer(),
+          FilledButton.icon(
+            onPressed: () => context.read<ScanProvider>().pickFromCamera(),
+            icon: const Icon(Icons.photo_camera_outlined),
+            label: Text(l10n.scanCameraButton),
+          ),
+          const SizedBox(height: SeraColors.spacingSm),
+          OutlinedButton.icon(
+            onPressed: () => context.read<ScanProvider>().pickFromGallery(),
+            icon: const Icon(Icons.photo_library_outlined),
+            label: Text(l10n.scanGalleryButton),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PreviewView extends StatelessWidget {
+  const _PreviewView({required this.imageFile});
+
+  final File imageFile;
+
+  Future<void> _analyze(BuildContext context) async {
+    final allowed = await ensurePremiumAccess(context);
+    if (!allowed || !context.mounted) {
+      return;
+    }
+
+    final auth = context.read<AuthProvider>();
+    final token = auth.token;
+    if (token == null) {
+      return;
+    }
+
+    final languageCode = context.read<LanguageProvider>().locale.languageCode;
+    final scanProvider = context.read<ScanProvider>();
+    final profileProvider = context.read<ProfileProvider>();
+    final l10n = context.l10n;
+
+    final success = await scanProvider.analyzeProduct(
+      token,
+      languageCode: languageCode,
+    );
+    if (!context.mounted) {
+      return;
+    }
+
+    if (success) {
+      await profileProvider.recordSuccessfulScan();
+      return;
+    }
+
+    final error = scanProvider.errorMessage;
+    if (error != null) {
+      if (error.toUpperCase().contains('FEATURE_LOCKED') ||
+          error.toUpperCase().contains('FEATURE_LIMIT')) {
+        await handleFeatureLockError(
+          context,
+          ApiException(
+            error,
+            statusCode: 403,
+            featureCode: error,
+          ),
+        );
+      } else {
+        SeraSnackBar.showError(context, error);
+      }
+    } else {
+      SeraSnackBar.showError(context, l10n.scanAnalyzeError);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+
+    return Padding(
+      padding: const EdgeInsets.all(SeraColors.spacingMd),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(SeraColors.radiusLg),
+              child: Image.file(
+                imageFile,
+                fit: BoxFit.cover,
+                width: double.infinity,
+              ),
+            ),
+          ),
+          const SizedBox(height: SeraColors.spacingMd),
+          OutlinedButton(
+            onPressed: () => context.read<ScanProvider>().clearImage(),
+            child: Text(l10n.scanChangeImage),
+          ),
+          const SizedBox(height: SeraColors.spacingSm),
+          FilledButton(
+            onPressed: () => _analyze(context),
+            child: Text(l10n.scanStartButton),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ResultView extends StatefulWidget {
+  const _ResultView({required this.result});
+
+  final ScanAnalysisResult result;
+
+  @override
+  State<_ResultView> createState() => _ResultViewState();
+}
+
+class _ResultViewState extends State<_ResultView> {
+  List<String> _suspectHits = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _loadSuspectHits());
+  }
+
+  Future<void> _loadSuspectHits() async {
+    final auth = context.read<AuthProvider>();
+    final token = auth.token;
+    final irritation = context.read<IrritationProvider>();
+    if (token == null || irritation.suspectIngredients.isEmpty) {
+      return;
+    }
+    final languageCode = context.read<LanguageProvider>().locale.languageCode;
+    try {
+      final detail = await context.read<ScanHistoryProvider>().fetchScanDetail(
+            token: token,
+            scanId: widget.result.scanId,
+            languageCode: languageCode,
+          );
+      if (!mounted || detail == null) {
+        return;
+      }
+      final hits =
+          irritation.suspectsInIngredients(detail.ingredientsText);
+      if (hits.isNotEmpty) {
+        setState(() => _suspectHits = hits);
+      }
+    } catch (_) {}
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final skinType =
+        context.watch<ProfileProvider>().profile?['skin_type']?.toString() ??
+            '';
+    return ScanReportBody(
+      result: widget.result,
+      skinType: skinType,
+      personalSuspectHits: _suspectHits,
+      footer: OutlinedButton.icon(
+        onPressed: () => context.read<ScanProvider>().clearImage(),
+        icon: const Icon(Icons.refresh_rounded),
+        label: Text(l10n.scanAnotherProduct),
+      ),
+    );
+  }
+}
+
+class _AnalyzingView extends StatelessWidget {
+  const _AnalyzingView({required this.l10n});
+
+  final AppLocalizations l10n;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(SeraColors.spacingLg),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const CiloriaBadge(size: 120),
+            const SizedBox(height: SeraColors.spacingLg),
+            Text(
+              l10n.scanAnalyzing,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleMedium?.copyWith(
+                color: SeraColors.darkSage,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

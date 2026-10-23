@@ -1,0 +1,1530 @@
+import 'dart:io';
+
+
+
+import 'package:dio/dio.dart';
+
+import 'package:flutter/material.dart';
+
+
+
+import '../l10n/app_localizations.dart';
+
+
+
+class ApiService {
+
+  ApiService({Dio? dio})
+
+      : _dio = dio ??
+
+            Dio(
+
+              BaseOptions(
+
+                baseUrl: baseUrl,
+
+                connectTimeout: const Duration(seconds: 30),
+
+                receiveTimeout: const Duration(seconds: 30),
+
+                headers: const {
+
+                  'Content-Type': 'application/json',
+
+                  'Accept': 'application/json',
+
+                },
+
+              ),
+
+            );
+
+
+
+  static const String baseUrl = 'https://nadara-core-production.up.railway.app';
+
+
+
+  final Dio _dio;
+
+
+
+  AppLocalizations _l10n(String languageCode) =>
+
+      AppLocalizations(Locale(languageCode));
+
+
+
+  Future<Map<String, dynamic>> login({
+
+    required String email,
+
+    required String password,
+
+    String languageCode = 'ar',
+
+  }) async {
+
+    final l10n = _l10n(languageCode);
+
+    try {
+
+      final response = await _dio.post<Map<String, dynamic>>(
+
+        '/login',
+
+        data: {
+
+          'email': email.trim(),
+
+          'password': password,
+
+        },
+
+      );
+
+
+
+      final data = response.data;
+
+      if (data == null) {
+
+        throw ApiException(l10n.errorInvalidServerResponse);
+
+      }
+
+
+
+      return data;
+
+    } on DioException catch (error) {
+
+      throw ApiException(
+
+        _extractErrorMessage(
+
+          error,
+
+          l10n: l10n,
+
+          fallback: l10n.errorLoginFailed,
+
+        ),
+
+        statusCode: error.response?.statusCode,
+
+      );
+
+    }
+
+  }
+
+  Future<void> register({
+    required String fullName,
+    required String email,
+    required String password,
+    String languageCode = 'ar',
+    String? country,
+  }) async {
+    final l10n = _l10n(languageCode);
+    try {
+      final response = await _dio.post<Map<String, dynamic>>(
+        '/register',
+        data: {
+          'full_name': fullName.trim(),
+          'email': email.trim(),
+          'password': password,
+          if (country != null && country.trim().isNotEmpty)
+            'country': country.trim().toUpperCase(),
+        },
+      );
+      if (response.data == null) {
+        throw ApiException(l10n.errorInvalidServerResponse);
+      }
+    } on DioException catch (error) {
+      throw ApiException(
+        _extractErrorMessage(
+          error,
+          l10n: l10n,
+          fallback: l10n.errorRegisterFailed,
+        ),
+        statusCode: error.response?.statusCode,
+      );
+    }
+  }
+
+  Future<String> forgotPassword({
+    required String email,
+    String languageCode = 'ar',
+  }) async {
+    final l10n = _l10n(languageCode);
+    try {
+      final response = await _dio.post<Map<String, dynamic>>(
+        '/auth/forgot-password',
+        data: {'email': email.trim()},
+      );
+      return (response.data?['message'] as String?) ??
+          l10n.forgotPasswordSentMessage;
+    } on DioException catch (error) {
+      throw ApiException(
+        _extractErrorMessage(
+          error,
+          l10n: l10n,
+          fallback: l10n.errorUnexpected,
+        ),
+        statusCode: error.response?.statusCode,
+      );
+    }
+  }
+
+  Future<String> resetPassword({
+    required String token,
+    required String newPassword,
+    String languageCode = 'ar',
+  }) async {
+    final l10n = _l10n(languageCode);
+    try {
+      final response = await _dio.post<Map<String, dynamic>>(
+        '/auth/reset-password',
+        data: {
+          'token': token,
+          'new_password': newPassword,
+        },
+      );
+      return (response.data?['message'] as String?) ??
+          l10n.resetPasswordSuccess;
+    } on DioException catch (error) {
+      throw ApiException(
+        _extractErrorMessage(
+          error,
+          l10n: l10n,
+          fallback: l10n.resetPasswordError,
+        ),
+        statusCode: error.response?.statusCode,
+      );
+    }
+  }
+
+  Future<String> resendVerification({
+    required String email,
+    String languageCode = 'ar',
+  }) async {
+    final l10n = _l10n(languageCode);
+    try {
+      final response = await _dio.post<Map<String, dynamic>>(
+        '/auth/resend-verification',
+        data: {'email': email.trim()},
+      );
+      return (response.data?['message'] as String?) ??
+          l10n.resendVerificationSent;
+    } on DioException catch (error) {
+      throw ApiException(
+        _extractErrorMessage(
+          error,
+          l10n: l10n,
+          fallback: l10n.errorUnexpected,
+        ),
+        statusCode: error.response?.statusCode,
+      );
+    }
+  }
+
+  Future<bool> fetchEmailVerified({
+    required String token,
+    String languageCode = 'ar',
+  }) async {
+    final l10n = _l10n(languageCode);
+    try {
+      final response = await _dio.get<Map<String, dynamic>>(
+        '/auth/verification-status',
+        options: _authOptions(token),
+      );
+      return response.data?['email_verified'] == true;
+    } on DioException catch (error) {
+      throw ApiException(
+        _extractErrorMessage(
+          error,
+          l10n: l10n,
+          fallback: l10n.errorUnexpected,
+        ),
+        statusCode: error.response?.statusCode,
+      );
+    }
+  }
+
+  Future<void> syncUserCountry({
+    required String token,
+    required String country,
+    String languageCode = 'ar',
+  }) async {
+    final l10n = _l10n(languageCode);
+    try {
+      await _dio.put<Map<String, dynamic>>(
+        '/api/v1/me/country',
+        data: {'country': country.trim().toUpperCase()},
+        options: _authOptions(token),
+      );
+    } on DioException catch (error) {
+      throw ApiException(
+        _extractErrorMessage(
+          error,
+          l10n: l10n,
+          fallback: l10n.errorUnexpected,
+        ),
+        statusCode: error.response?.statusCode,
+      );
+    }
+  }
+
+
+
+  Future<Map<String, dynamic>?> getSkinProfile(
+
+    String token, {
+
+    String languageCode = 'ar',
+
+  }) async {
+
+    final l10n = _l10n(languageCode);
+
+    try {
+
+      final response = await _dio.get<Map<String, dynamic>>(
+
+        '/profile',
+
+        options: _authOptions(token),
+
+      );
+
+
+
+      return response.data;
+
+    } on DioException catch (error) {
+
+      if (error.response?.statusCode == 404) {
+
+        return null;
+
+      }
+
+
+
+      throw ApiException(
+
+        _extractErrorMessage(
+
+          error,
+
+          l10n: l10n,
+
+          fallback: l10n.errorFetchProfile,
+
+        ),
+
+        statusCode: error.response?.statusCode,
+
+      );
+
+    }
+
+  }
+
+
+
+  Future<Map<String, dynamic>> createSkinProfile({
+
+    required String token,
+
+    required Map<String, dynamic> data,
+
+    String languageCode = 'ar',
+
+  }) async {
+
+    final l10n = _l10n(languageCode);
+
+    try {
+
+      final response = await _dio.post<Map<String, dynamic>>(
+
+        '/profile',
+
+        data: data,
+
+        options: _authOptions(token),
+
+      );
+
+
+
+      final responseData = response.data;
+
+      if (responseData == null) {
+
+        throw ApiException(l10n.errorInvalidServerResponse);
+
+      }
+
+
+
+      return responseData;
+
+    } on DioException catch (error) {
+
+      throw ApiException(
+
+        _extractErrorMessage(
+
+          error,
+
+          l10n: l10n,
+
+          fallback: l10n.errorSaveProfile,
+
+        ),
+
+        statusCode: error.response?.statusCode,
+
+      );
+
+    }
+
+  }
+
+
+
+  Future<Map<String, dynamic>> generateRoutine({
+
+    required String token,
+
+    required String skinConcern,
+
+    String languageCode = 'ar',
+
+    bool forLanguageChange = false,
+
+  }) async {
+
+    final l10n = _l10n(languageCode);
+
+    try {
+
+      final response = await _dio.post<Map<String, dynamic>>(
+
+        '/routine/generate',
+
+        data: {
+
+          'skin_concern': skinConcern,
+
+          'language': languageCode,
+
+          'for_language_change': forLanguageChange,
+
+        },
+
+        options: _authOptions(token),
+
+      );
+
+
+
+      final responseData = response.data;
+
+      if (responseData == null) {
+
+        throw ApiException(l10n.errorInvalidServerResponse);
+
+      }
+
+
+
+      return responseData;
+
+    } on DioException catch (error) {
+
+      throw ApiException(
+
+        _extractErrorMessage(
+
+          error,
+
+          l10n: l10n,
+
+          fallback: l10n.errorGenerateRoutine,
+
+        ),
+
+        statusCode: error.response?.statusCode,
+
+      );
+
+    }
+
+  }
+
+
+
+  Future<Map<String, dynamic>> generateRoutineFromProducts({
+
+    required String token,
+
+    required List<String> products,
+
+    String languageCode = 'ar',
+
+    bool forLanguageChange = false,
+
+  }) async {
+
+    final l10n = _l10n(languageCode);
+
+    try {
+
+      final response = await _dio.post<Map<String, dynamic>>(
+
+        '/routine/from-products',
+
+        data: {
+
+          'products': products,
+
+          'language': languageCode,
+
+          'for_language_change': forLanguageChange,
+
+        },
+
+        options: _authOptions(token),
+
+      );
+
+
+
+      final responseData = response.data;
+
+      if (responseData == null) {
+
+        throw ApiException(l10n.errorInvalidServerResponse);
+
+      }
+
+
+
+      return responseData;
+
+    } on DioException catch (error) {
+
+      throw ApiException(
+
+        _extractErrorMessage(
+
+          error,
+
+          l10n: l10n,
+
+          fallback: l10n.routineFromProductsError,
+
+        ),
+
+        statusCode: error.response?.statusCode,
+
+      );
+
+    }
+
+  }
+
+  Future<Map<String, dynamic>> fetchRoutineDailyCompletion({
+    required String token,
+    String languageCode = 'ar',
+    String? date,
+  }) async {
+    final l10n = _l10n(languageCode);
+    try {
+      final query = <String, dynamic>{};
+      if (date != null && date.isNotEmpty) {
+        query['date'] = date;
+      }
+      final response = await _dio.get<Map<String, dynamic>>(
+        '/routine/daily-completion',
+        queryParameters: query.isEmpty ? null : query,
+        options: _authOptions(token),
+      );
+      final data = response.data;
+      if (data == null) {
+        throw ApiException(l10n.errorInvalidServerResponse);
+      }
+      return data;
+    } on DioException catch (error) {
+      throw _apiExceptionFromDio(
+        error,
+        l10n: l10n,
+        fallback: l10n.errorInvalidServerResponse,
+      );
+    }
+  }
+
+  Future<Map<String, dynamic>> upsertRoutineDailyCompletion({
+    required String token,
+    required String slot,
+    required bool completed,
+    String languageCode = 'ar',
+    String? date,
+  }) async {
+    final l10n = _l10n(languageCode);
+    try {
+      final response = await _dio.post<Map<String, dynamic>>(
+        '/routine/daily-completion',
+        data: {
+          'slot': slot,
+          'completed': completed,
+          if (date != null && date.isNotEmpty) 'date': date,
+        },
+        options: _authOptions(token),
+      );
+      final data = response.data;
+      if (data == null) {
+        throw ApiException(l10n.errorInvalidServerResponse);
+      }
+      return data;
+    } on DioException catch (error) {
+      throw _apiExceptionFromDio(
+        error,
+        l10n: l10n,
+        fallback: l10n.errorInvalidServerResponse,
+      );
+    }
+  }
+
+  Future<Map<String, dynamic>> submitSupportRequest({
+    required String token,
+    required String subject,
+    required String body,
+    required String contactEmail,
+    String appVersion = '',
+    String languageCode = 'ar',
+  }) async {
+    final l10n = _l10n(languageCode);
+    try {
+      final response = await _dio.post<Map<String, dynamic>>(
+        '/support/contact',
+        data: {
+          'subject': subject,
+          'body': body,
+          'contact_email': contactEmail,
+          'app_version': appVersion,
+        },
+        options: _authOptions(token),
+      );
+      final data = response.data;
+      if (data == null) {
+        throw ApiException(l10n.errorInvalidServerResponse);
+      }
+      return data;
+    } on DioException catch (error) {
+      throw _apiExceptionFromDio(
+        error,
+        l10n: l10n,
+        fallback: l10n.supportSendError,
+      );
+    }
+  }
+
+
+
+  Future<String> getTodayInsight({
+    required String token,
+    String languageCode = 'ar',
+    double? temperature,
+    double? humidity,
+    double? uvIndex,
+    String? weatherCondition,
+  }) async {
+    final l10n = _l10n(languageCode);
+
+    try {
+      final query = <String, dynamic>{
+        'language': languageCode,
+      };
+      if (temperature != null) {
+        query['temperature'] = temperature;
+      }
+      if (humidity != null) {
+        query['humidity'] = humidity;
+      }
+      if (uvIndex != null) {
+        query['uv_index'] = uvIndex;
+      }
+      final condition = weatherCondition?.trim();
+      if (condition != null && condition.isNotEmpty) {
+        query['weather_condition'] = condition;
+      }
+
+      final response = await _dio.get<Map<String, dynamic>>(
+        '/insights/today',
+        queryParameters: query,
+        options: _authOptions(token),
+      );
+      final data = response.data;
+      if (data == null) {
+        throw ApiException(l10n.errorInvalidServerResponse);
+      }
+
+      final tip = data['tip'];
+      if (tip is! String || tip.trim().isEmpty) {
+        throw ApiException(l10n.errorInvalidServerResponse);
+      }
+
+      return tip.trim();
+    } on DioException catch (error) {
+      throw ApiException(
+        _extractErrorMessage(
+          error,
+          l10n: l10n,
+          fallback: l10n.dailyTipLoadError,
+        ),
+        statusCode: error.response?.statusCode,
+      );
+    }
+  }
+
+
+
+  Future<List<Map<String, dynamic>>> getScanHistory({
+
+    required String token,
+
+    String languageCode = 'ar',
+
+    int limit = 50,
+
+    int? days,
+
+  }) async {
+
+    final l10n = _l10n(languageCode);
+
+    try {
+
+      final query = <String, dynamic>{
+        'limit': limit,
+        'days': ?days,
+      };
+
+      final response = await _dio.get<List<dynamic>>(
+
+        '/scan/history',
+
+        queryParameters: query,
+
+        options: _authOptions(token),
+
+      );
+
+      final data = response.data;
+
+      if (data == null) {
+
+        return [];
+
+      }
+
+      return data.whereType<Map<String, dynamic>>().toList();
+
+    } on DioException catch (error) {
+
+      throw ApiException(
+
+        _extractErrorMessage(
+
+          error,
+
+          l10n: l10n,
+
+          fallback: l10n.scanHistoryLoadError,
+
+        ),
+
+        statusCode: error.response?.statusCode,
+
+      );
+
+    }
+
+  }
+
+
+
+  Future<Map<String, dynamic>> getScanHistoryItem({
+
+    required String token,
+
+    required int scanId,
+
+    String languageCode = 'ar',
+
+  }) async {
+
+    final l10n = _l10n(languageCode);
+
+    try {
+
+      final response = await _dio.get<Map<String, dynamic>>(
+
+        '/scan/history/$scanId',
+
+        options: _authOptions(token),
+
+      );
+
+      final data = response.data;
+
+      if (data == null) {
+
+        throw ApiException(l10n.errorInvalidServerResponse);
+
+      }
+
+      return data;
+
+    } on DioException catch (error) {
+
+      throw ApiException(
+
+        _extractErrorMessage(
+
+          error,
+
+          l10n: l10n,
+
+          fallback: l10n.scanHistoryLoadError,
+
+        ),
+
+        statusCode: error.response?.statusCode,
+
+      );
+
+    }
+
+  }
+
+
+
+  Future<Map<String, dynamic>> uploadAndAnalyzeProduct({
+
+    required String token,
+
+    required File imageFile,
+
+    String languageCode = 'ar',
+
+  }) async {
+
+    final l10n = _l10n(languageCode);
+
+    try {
+
+      final fileName = imageFile.path.split(Platform.pathSeparator).last;
+
+      final formData = FormData.fromMap({
+
+        'image': await MultipartFile.fromFile(
+
+          imageFile.path,
+
+          filename: fileName,
+
+        ),
+
+        'language': languageCode,
+
+      });
+
+
+
+      final response = await _dio.post<Map<String, dynamic>>(
+
+        '/scan/analyze',
+
+        data: formData,
+
+        options: Options(
+
+          headers: {
+
+            'Authorization': 'Bearer $token',
+
+          },
+
+          receiveTimeout: const Duration(seconds: 120),
+
+          sendTimeout: const Duration(seconds: 60),
+
+        ),
+
+      );
+
+
+
+      final responseData = response.data;
+
+      if (responseData == null) {
+
+        throw ApiException(l10n.errorInvalidServerResponse);
+
+      }
+
+
+
+      return responseData;
+
+    } on DioException catch (error) {
+      throw _apiExceptionFromDio(
+        error,
+        l10n: l10n,
+        fallback: l10n.errorAnalyzeProduct,
+      );
+    }
+  }
+
+
+
+  Future<Map<String, dynamic>> createPaymobCheckout({
+    required String token,
+    required int userId,
+    required String planType,
+    String billingPeriod = 'monthly',
+    String paymentMethod = 'card',
+    String languageCode = 'ar',
+  }) async {
+    final l10n = _l10n(languageCode);
+    try {
+      final response = await _dio.post<Map<String, dynamic>>(
+        '/api/v1/payments/create-checkout',
+        data: {
+          'user_id': userId,
+          'plan_type': planType,
+          'billing_period': billingPeriod,
+          'payment_method': paymentMethod,
+        },
+        options: _authOptions(token),
+      );
+      final data = response.data;
+      if (data == null) {
+        throw ApiException(l10n.errorInvalidServerResponse);
+      }
+      return data;
+    } on DioException catch (error) {
+      throw ApiException(
+        _extractErrorMessage(
+          error,
+          l10n: l10n,
+          fallback: l10n.subscriptionCheckoutError,
+        ),
+        statusCode: error.response?.statusCode,
+      );
+    }
+  }
+
+  /// Redeems a promo/beta code entirely server-side. The server is the only
+  /// source of truth: it validates the code, checks it wasn't redeemed
+  /// before, and — if valid — activates the subscription in the database.
+  Future<Map<String, dynamic>> redeemPromoCode({
+    required String token,
+    required String code,
+    String languageCode = 'ar',
+  }) async {
+    final l10n = _l10n(languageCode);
+    try {
+      final response = await _dio.post<Map<String, dynamic>>(
+        '/api/v1/promo/redeem',
+        data: {'code': code},
+        options: _authOptions(token),
+      );
+      final data = response.data;
+      if (data == null) {
+        throw ApiException(l10n.errorInvalidServerResponse);
+      }
+      return data;
+    } on DioException catch (error) {
+      throw ApiException(
+        _extractErrorMessage(
+          error,
+          l10n: l10n,
+          fallback: l10n.subscriptionPromoInvalid,
+        ),
+        statusCode: error.response?.statusCode,
+      );
+    }
+  }
+
+  Future<Map<String, dynamic>> fetchSubscriptionStatus({
+    required String token,
+    String languageCode = 'ar',
+  }) async {
+    final l10n = _l10n(languageCode);
+    try {
+      final response = await _dio.get<Map<String, dynamic>>(
+        '/api/v1/payments/subscription-status',
+        options: _authOptions(token),
+      );
+      final data = response.data;
+      if (data == null) {
+        throw ApiException(l10n.errorInvalidServerResponse);
+      }
+      return data;
+    } on DioException catch (error) {
+      throw ApiException(
+        _extractErrorMessage(
+          error,
+          l10n: l10n,
+          fallback: l10n.subscriptionStatusError,
+        ),
+        statusCode: error.response?.statusCode,
+      );
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> checkIngredientConflicts({
+    required String token,
+    required List<Map<String, String>> products,
+    bool includeScanHistory = false,
+    String languageCode = 'ar',
+  }) async {
+    final l10n = _l10n(languageCode);
+    try {
+      final response = await _dio.post<Map<String, dynamic>>(
+        '/api/v1/conflicts/check',
+        data: {
+          'products': products
+              .map(
+                (p) => {
+                  'name': p['name'] ?? '',
+                  'ingredients_text': p['ingredients_text'] ?? p['name'] ?? '',
+                },
+              )
+              .toList(),
+          'language': languageCode,
+          'include_scan_history': includeScanHistory,
+        },
+        options: _authOptions(token),
+      );
+      final data = response.data;
+      if (data == null) {
+        throw ApiException(l10n.errorInvalidServerResponse);
+      }
+      final conflicts = data['conflicts'];
+      if (conflicts is List) {
+        return conflicts.whereType<Map<String, dynamic>>().toList();
+      }
+      return const [];
+    } on DioException catch (error) {
+      throw _apiExceptionFromDio(
+        error,
+        l10n: l10n,
+        fallback: l10n.conflictCheckerLuxuryOnly,
+      );
+    }
+  }
+
+  Future<Map<String, dynamic>> analyzeFaceScan({
+    required String token,
+    required File imageFile,
+    String languageCode = 'ar',
+  }) async {
+    final l10n = _l10n(languageCode);
+    try {
+      final formData = FormData.fromMap({
+        'language': languageCode,
+        'image': await MultipartFile.fromFile(
+          imageFile.path,
+          filename: imageFile.uri.pathSegments.isNotEmpty
+              ? imageFile.uri.pathSegments.last
+              : 'face.jpg',
+        ),
+      });
+      final response = await _dio.post<Map<String, dynamic>>(
+        '/api/v1/face-scan/analyze',
+        data: formData,
+        options: _authOptions(token).copyWith(
+          sendTimeout: const Duration(seconds: 90),
+          receiveTimeout: const Duration(seconds: 90),
+        ),
+      );
+      final data = response.data;
+      if (data == null) {
+        throw ApiException(l10n.errorInvalidServerResponse);
+      }
+      return data;
+    } on DioException catch (error) {
+      throw _apiExceptionFromDio(
+        error,
+        l10n: l10n,
+        fallback: l10n.faceScanError,
+      );
+    }
+  }
+
+  Future<Map<String, dynamic>> analyzeFaceShape({
+    required String token,
+    required File imageFile,
+    String languageCode = 'ar',
+  }) async {
+    final l10n = _l10n(languageCode);
+    try {
+      final formData = FormData.fromMap({
+        'language': languageCode,
+        'image': await MultipartFile.fromFile(
+          imageFile.path,
+          filename: imageFile.uri.pathSegments.isNotEmpty
+              ? imageFile.uri.pathSegments.last
+              : 'face.jpg',
+        ),
+      });
+      final response = await _dio.post<Map<String, dynamic>>(
+        '/face-shape',
+        data: formData,
+        options: _authOptions(token).copyWith(
+          sendTimeout: const Duration(seconds: 90),
+          receiveTimeout: const Duration(seconds: 90),
+        ),
+      );
+      final data = response.data;
+      if (data == null) {
+        throw ApiException(l10n.errorInvalidServerResponse);
+      }
+      return data;
+    } on DioException catch (error) {
+      throw _apiExceptionFromDio(
+        error,
+        l10n: l10n,
+        fallback: l10n.faceShapeError,
+      );
+    }
+  }
+
+  Future<Map<String, dynamic>> analyzeSkinType({
+    required String token,
+    required File imageFile,
+    String languageCode = 'ar',
+  }) async {
+    final l10n = _l10n(languageCode);
+    try {
+      final formData = FormData.fromMap({
+        'language': languageCode,
+        'image': await MultipartFile.fromFile(
+          imageFile.path,
+          filename: imageFile.uri.pathSegments.isNotEmpty
+              ? imageFile.uri.pathSegments.last
+              : 'face.jpg',
+        ),
+      });
+      final response = await _dio.post<Map<String, dynamic>>(
+        '/skin-type/analyze',
+        data: formData,
+        options: _authOptions(token).copyWith(
+          sendTimeout: const Duration(seconds: 90),
+          receiveTimeout: const Duration(seconds: 90),
+        ),
+      );
+      final data = response.data;
+      if (data == null) {
+        throw ApiException(l10n.errorInvalidServerResponse);
+      }
+      return data;
+    } on DioException catch (error) {
+      throw _apiExceptionFromDio(
+        error,
+        l10n: l10n,
+        fallback: l10n.skinTypeScanError,
+      );
+    }
+  }
+
+  Future<Map<String, dynamic>> updateSkinAttributes({
+    required String token,
+    required String skinType,
+    required String sensitivityLevel,
+    String languageCode = 'ar',
+  }) async {
+    final l10n = _l10n(languageCode);
+    try {
+      final response = await _dio.patch<Map<String, dynamic>>(
+        '/profile/skin-attributes',
+        data: {
+          'skin_type': skinType,
+          'sensitivity_level': sensitivityLevel,
+        },
+        options: _authOptions(token),
+      );
+      final data = response.data;
+      if (data == null) {
+        throw ApiException(l10n.errorInvalidServerResponse);
+      }
+      return data;
+    } on DioException catch (error) {
+      throw _apiExceptionFromDio(
+        error,
+        l10n: l10n,
+        fallback: l10n.skinTypeSaveFailed,
+      );
+    }
+  }
+
+  Future<Map<String, dynamic>> analyzeColorAnalysis({
+    required String token,
+    required File imageFile,
+    String languageCode = 'ar',
+  }) async {
+    final l10n = _l10n(languageCode);
+    try {
+      final formData = FormData.fromMap({
+        'language': languageCode,
+        'image': await MultipartFile.fromFile(
+          imageFile.path,
+          filename: imageFile.uri.pathSegments.isNotEmpty
+              ? imageFile.uri.pathSegments.last
+              : 'face.jpg',
+        ),
+      });
+      final response = await _dio.post<Map<String, dynamic>>(
+        '/color-analysis',
+        data: formData,
+        options: _authOptions(token).copyWith(
+          sendTimeout: const Duration(seconds: 90),
+          receiveTimeout: const Duration(seconds: 90),
+        ),
+      );
+      final data = response.data;
+      if (data == null) {
+        throw ApiException(l10n.errorInvalidServerResponse);
+      }
+      return data;
+    } on DioException catch (error) {
+      throw _apiExceptionFromDio(
+        error,
+        l10n: l10n,
+        fallback: l10n.colorAnalysisError,
+      );
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> fetchFaceScanHistory({
+    required String token,
+    String languageCode = 'ar',
+  }) async {
+    final l10n = _l10n(languageCode);
+    try {
+      final response = await _dio.get<List<dynamic>>(
+        '/api/v1/face-scan/history',
+        options: _authOptions(token),
+      );
+      final data = response.data;
+      if (data == null) {
+        return const [];
+      }
+      return data.whereType<Map<String, dynamic>>().toList();
+    } on DioException catch (error) {
+      throw _apiExceptionFromDio(
+        error,
+        l10n: l10n,
+        fallback: l10n.faceScanError,
+      );
+    }
+  }
+
+  Future<Map<String, dynamic>> recommendTreatmentCourse({
+    required String token,
+    required int overallScore,
+    required int acneScore,
+    required int pigmentationScore,
+    required int radianceScore,
+    required String summary,
+    required List<String> concerns,
+    String languageCode = 'ar',
+  }) async {
+    final l10n = _l10n(languageCode);
+    try {
+      final response = await _dio.post<Map<String, dynamic>>(
+        '/api/v1/treatment-course/recommend',
+        data: {
+          'overall_score': overallScore,
+          'acne_score': acneScore,
+          'pigmentation_score': pigmentationScore,
+          'radiance_score': radianceScore,
+          'summary': summary,
+          'concerns': concerns,
+          'language': languageCode,
+        },
+        options: _authOptions(token).copyWith(
+          receiveTimeout: const Duration(seconds: 90),
+        ),
+      );
+      final data = response.data;
+      if (data == null) {
+        throw ApiException(l10n.errorInvalidServerResponse);
+      }
+      return data;
+    } on DioException catch (error) {
+      throw _apiExceptionFromDio(
+        error,
+        l10n: l10n,
+        fallback: l10n.treatmentCourseError,
+      );
+    }
+  }
+
+  /// Permanently delete the authenticated account (server purge).
+  /// Expects HTTP 204. Wrong password → 403.
+  Future<void> deleteAccount({
+    required String token,
+    required String password,
+    required bool confirm,
+    String languageCode = 'ar',
+  }) async {
+    final l10n = _l10n(languageCode);
+    try {
+      final response = await _dio.delete<void>(
+        '/api/v1/account',
+        data: {
+          'password': password,
+          'confirm': confirm,
+        },
+        options: _authOptions(token),
+      );
+      final code = response.statusCode ?? 0;
+      if (code != 204 && code != 200) {
+        throw ApiException(
+          l10n.deleteAccountError,
+          statusCode: code,
+        );
+      }
+    } on DioException catch (error) {
+      throw _apiExceptionFromDio(
+        error,
+        l10n: l10n,
+        fallback: l10n.deleteAccountError,
+      );
+    }
+  }
+
+  Options _authOptions(String token) {
+
+    return Options(
+
+      headers: {
+
+        'Authorization': 'Bearer $token',
+
+      },
+
+    );
+
+  }
+
+
+
+  String _extractErrorMessage(
+    DioException error, {
+    required AppLocalizations l10n,
+    required String fallback,
+  }) {
+    final responseData = error.response?.data;
+    final statusCode = error.response?.statusCode;
+
+    String? serverMessage;
+
+    if (responseData is Map<String, dynamic>) {
+      final detail = responseData['detail'];
+      if (detail is Map) {
+        final code = detail['code']?.toString();
+        if (code != null && code.isNotEmpty) {
+          serverMessage = code;
+        } else if (detail['message'] is String) {
+          serverMessage = detail['message'] as String;
+        }
+      } else if (detail is String && detail.isNotEmpty) {
+        serverMessage = detail;
+      } else if (detail is List && detail.isNotEmpty) {
+        final first = detail.first;
+        if (first is Map && first['msg'] != null) {
+          serverMessage = first['msg'].toString();
+        }
+      }
+
+      serverMessage ??= responseData['message'] is String
+          ? responseData['message'] as String
+          : null;
+    }
+
+    if (serverMessage != null && serverMessage.isNotEmpty) {
+      final upper = serverMessage.toUpperCase();
+      if (upper.contains('FEATURE_LIMIT_REACHED')) {
+        return l10n.featureLimitReached;
+      }
+      if (upper.contains('FEATURE_LOCKED_UPGRADE_REQUIRED') ||
+          upper.contains('FEATURE_')) {
+        return l10n.featureLockedUpgradeRequired;
+      }
+      final mapped = _mapKnownServerMessage(serverMessage, l10n);
+      if (mapped != null) {
+        return mapped;
+      }
+      return l10n.localizeServerMessage(
+        serverMessage,
+        statusCode: statusCode,
+      );
+    }
+
+    // Scan OCR failures often come back as bare 400s — prefer a clear
+    // "retake the photo" hint over a generic unexpected error.
+    if (statusCode == 400) {
+      return l10n.scanImageUnclear;
+    }
+    if (statusCode == 413) {
+      return l10n.scanImageTooLarge;
+    }
+
+    final statusMessage = _statusMessage(l10n, statusCode, error.type);
+    if (statusMessage != null) {
+      return statusMessage;
+    }
+
+    return fallback;
+  }
+
+  /// Maps well-known Arabic/English backend detail strings to localized UX
+  /// copy, so a language mismatch (Arabic detail + English UI) never collapses
+  /// into a useless "unexpected error".
+  String? _mapKnownServerMessage(String message, AppLocalizations l10n) {
+    final lower = message.toLowerCase();
+    if (message.contains('تعذر إيجاد قائمة المكونات') ||
+        message.contains('تعذر التعرف على المنتج') ||
+        message.contains('ظهر العبوة') ||
+        lower.contains('could not find') && lower.contains('ingredient') ||
+        lower.contains('could not identify') && lower.contains('product')) {
+      return l10n.scanIngredientsNotFound;
+    }
+    if (message.contains('تعذر قراءة قائمة المكونات') ||
+        message.contains('تصويرها بوضوح') ||
+        lower.contains('could not read') && lower.contains('ingredient')) {
+      return l10n.scanImageUnclear;
+    }
+    if (message.contains('الصورة المرسلة فارغة') ||
+        lower.contains('empty image') ||
+        lower.contains('image is empty')) {
+      return l10n.scanImageEmpty;
+    }
+    if (message.contains('حجم الصورة كبير') ||
+        (lower.contains('too large') && lower.contains('image')) ||
+        (lower.contains('8') &&
+            (message.contains('ميجابايت') || lower.contains('mb')))) {
+      return l10n.scanImageTooLarge;
+    }
+    if (message.contains('فشل قراءة المكونات') ||
+        message.contains('فشل تحليل المكونات') ||
+        lower.contains('failed to analyze') ||
+        lower.contains('failed to read')) {
+      return l10n.errorAnalyzeProduct;
+    }
+    return null;
+  }
+
+  ApiException _apiExceptionFromDio(
+    DioException error, {
+    required AppLocalizations l10n,
+    required String fallback,
+  }) {
+    String? featureCode;
+    String? requiredTier;
+    String? feature;
+    final responseData = error.response?.data;
+    if (responseData is Map<String, dynamic>) {
+      final detail = responseData['detail'];
+      if (detail is Map) {
+        featureCode = detail['code']?.toString();
+        requiredTier = detail['required_tier']?.toString();
+        feature = detail['feature']?.toString();
+      } else if (detail is String &&
+          detail.toUpperCase().contains('FEATURE_')) {
+        featureCode = detail;
+      }
+    }
+
+    return ApiException(
+      _extractErrorMessage(error, l10n: l10n, fallback: fallback),
+      statusCode: error.response?.statusCode,
+      featureCode: featureCode,
+      requiredTier: requiredTier,
+      feature: feature,
+    );
+  }
+
+  String? _statusMessage(
+    AppLocalizations l10n,
+    int? statusCode,
+    DioExceptionType type,
+  ) {
+    if (statusCode == 401) {
+      return l10n.sessionExpired;
+    }
+
+    if (statusCode == 403) {
+      return l10n.featureLockedUpgradeRequired;
+    }
+
+    if (statusCode == 404) {
+      return l10n.errorNotFoundRoute;
+    }
+
+    if (statusCode == 500) {
+      return l10n.errorServerInternal;
+    }
+
+    if (type == DioExceptionType.connectionTimeout ||
+        type == DioExceptionType.receiveTimeout) {
+      return l10n.errorConnectionTimeout;
+    }
+
+    if (type == DioExceptionType.connectionError) {
+      return l10n.errorNoConnection;
+    }
+
+    return null;
+  }
+}
+
+class ApiException implements Exception {
+  ApiException(
+    this.message, {
+    this.statusCode,
+    this.featureCode,
+    this.requiredTier,
+    this.feature,
+  });
+
+  final String message;
+  final int? statusCode;
+  final String? featureCode;
+  final String? requiredTier;
+  final String? feature;
+
+  bool get isFeatureLocked {
+    final code = (featureCode ?? message).toUpperCase();
+    return statusCode == 403 &&
+        (code.contains('FEATURE_LOCKED_UPGRADE_REQUIRED') ||
+            code.contains('FEATURE_LIMIT_REACHED'));
+  }
+
+  @override
+  String toString() => message;
+}
+
+
+

@@ -1,0 +1,227 @@
+L104|Monday, Jul 20, 2026, 12:04 AM (UTC+3)|\nممتاز. أنا في اليوم السابع والثلاثون، وقررت استراتيجياً أن تكون ميزة فحص المكونات عبر \"تصوير المنتج بالكاميرا\" وليس الكتابة يدوياً، والمسار المتاح في الباكيند هو POST /scan/analyze.\n\nيرجى تنفيذ الآتي باحترافية عالية:\n1. قم بإضافة حزمة image_picker إلى ملف pubspec.yaml وتثبيتها.\n2. في ملف dat
+---
+L120|Monday, Jul 20, 2026, 12:23 AM (UTC+3)|\nبعد اعطاء هذا الامر \ncd nadara_core\ngit add .\ngit commit -m \"Support image upload on /scan/analyze\"\ngit push\nحصل كراش في السيرفر وارى انه عند تسجيل الدخور في التطبيق: يخبرني بان هناك فشل في الرد؟ ماذا هنالك. عندما تحققت من railway وجدت السيرفر كراش\n</user_query>"}]}} 
+---
+L123|Monday, Jul 20, 2026, 12:23 AM (UTC+3)|\nبعد اعطاء هذا الامر \ncd nadara_core\ngit add .\ngit commit -m \"Support image upload on /scan/analyze\"\ngit push\nحصل كراش في السيرفر وارى انه عند تسجيل الدخور في التطبيق: يخبرني بان هناك فشل في الرد؟ ماذا هنالك. عندما تحققت من railway وجدت السيرفر كراش\n</user_query>"}]}} 
+---
+L126|Monday, Jul 20, 2026, 12:25 AM (UTC+3)|\nنعم قم انت برفع التعديلات والاصلاح \n</user_query>"}]}} 
+---
+L137|Monday, Jul 20, 2026, 10:29 PM (UTC+3)|\nأنا في اليوم التاسع وثلاثين، وقررت اعتماد الهوية التجارية الجديدة للتطبيق تحت اسم \"سيرا\" (Sera) فقط بدون كلمة AI. نريد الآن تطبيق الثيم وتلميع الواجهات (UI/UX Polishing) لتبدو كمنتج Premium عالمي.\n\nيرجى تنفيذ الآتي بدقة شديدة:\n\n1. تغيير اسم التطبيق الظاهري (Launcher Name):\n   - في الأندرويد
+---
+L149|Monday, Jul 20, 2026, 11:12 PM (UTC+3)|\nأريد الآن تعيين أيقونة التطبيق الرسمية (App Icon) باستخدام حزمة flutter_launcher_icons.\n\nلقد قمت بإضافة ملف الصورة الماستر في المسار التالي:\nassets/images/logo.png\n\nيرجى تنفيذ الآتي:\n1. إضافة حزمة dev_dependencies: flutter_launcher_icons إلى ملف pubspec.yaml (إذا لم تكن موجودة).\n2. إضافة إع
+---
+L164|Monday, Jul 20, 2026, 11:15 PM (UTC+3)|\nيا الهي نسيت ان احفظ الملف. لقد قمت بحفظه الان وهو ليس فارغا. رجى عمل المطلوب الان.\n</user_query>"}]}} 
+---
+L172|Monday, Jul 20, 2026, 11:22 PM (UTC+3)|\nليس هذه ي الايقونة التي اخترتها. د قمت بتحميل الصورة في الملف مرة اخرى يرجى تطبيق الايقونة الجديدة. \n</user_query>"}]}} 
+---
+L204|Monday, Jul 20, 2026, 11:28 PM (UTC+3)|\nحسنا لكي تستريح. هذا و كود الايقونة:\n<!DOCTYPE html>\n<html>\n<head>\n<style>\n    body {\n        margin: 0;\n        padding: 0;\n        background-color: #FDFCFB;\n        display: flex;\n        justify-content: center;\n        align-items: center;\n        width: 512px;\n        height: 51
+---
+L209|Monday, Jul 20, 2026, 11:33 PM (UTC+3)|\nأنا في اليوم الحادي والأربعون، ونريد بناء شاشة الترحيب (Splash Screen) لتطبيق \"سيرا\" (Sera) بشكل احترافي وناعم جداً قبل الانتقال للـ AuthGate.\n\nيرجى تنفيذ الآتي بدقة:\n1. إنشاء شاشة جديدة في lib/ui/screens/splash_screen.dart:\n   - الخلفية يجب أن تكون نفس لون الثيم الأساسي (#FDFCFB).\n   - في 
+---
+L215|Monday, Jul 20, 2026, 11:41 PM (UTC+3)|\nأنا في اليوم الحادي والأربعون، وأتفق تماماً مع الرؤية الفنية بأن أنيميشن الـ Fade-in التقليدي لا يليق ببراند Premium مثل \"سيرا\".\nنريد إعادة بناء شاشة splash_screen.dart بالكامل باستخدام الأنيميشن المتدرج (Staggered Animation) و الـ CustomPainter ليرسم أجزاء اللوجو ويجمعها تفاعلياً بشكل إبداعي.\
+---
+L221|Tuesday, Jul 21, 2026, 9:26 AM (UTC+3)|\nأنا في اليوم الثاني والأربعين، وشاشة الـ Splash المبتكرة تعمل بروعة.\nنريد الآن إتمام المرحلة الأخيرة من التستيف وهي \"تأمين وحماية المدخلات\" (Input Validations) في الشاشات الرئيسية لضمان تجربة مستخدم خالية من الأخطاء البصرية أو التقنية.\n\nيرجى تنفيذ الآتي باحترافية:\n1. في ui/screens/login_scre
+---
+L229|Wednesday, Jul 22, 2026, 12:47 AM (UTC+3)|\nأنا في اليوم الثالث والأربعين، ونريد تنفيذ 3 تعديلات جوهرية على تجربة المستخدم (UX/UI Fixes) في تطبيق \"سيرا\":\n\n1. دعم اللغتين (العربية/الإنجليزية) ودعم الـ RTL الكامل:\n   - قم بإضافة حزمة flutter_localizations إلى pubspec.yaml.\n   - في main.dart قم بإضافة supportedLocales: [Locale('ar'), Loc
+---
+L257|Wednesday, Jul 22, 2026, 1:03 AM (UTC+3)|\nبالنسبة للغة. عندما اختار انجليزي يجب ان يقلب كل شيء لانجليزي فالروتين على سبيل المثال يظهر بالعربية. يجب ان يكون كل شيء انجليزي عند اختيار اللغة الانجليزية حتى البيانات.\n</user_query>"}]}} 
+---
+L268|Wednesday, Jul 22, 2026, 1:03 AM (UTC+3)|\nبالنسبة للغة. عندما اختار انجليزي يجب ان يقلب كل شيء لانجليزي فالروتين على سبيل المثال يظهر بالعربية. يجب ان يكون كل شيء انجليزي عند اختيار اللغة الانجليزية حتى البيانات.\n</user_query>"}]}} 
+---
+L301|Wednesday, Jul 22, 2026, 1:10 AM (UTC+3)|\nنعم قم بذلك حدث السيرفر وأيضا لا تنس موضوع ال onboarding \n\"ملاحظة: شاشة الإ onboarding ما زالت فيها نصوص عربية ثابتة؛ إذا أردتِ ترجمتها بالكامل في خطوة تالية يمكن إكمالها.\"\nقم به\n</user_query>"}]}} 
+---
+L308|Wednesday, Jul 22, 2026, 1:12 AM (UTC+3)|\nنعهم قم بذلك. اهم شيء ان من يختار اللغة العربية في التطبيقيجده عربيا والانجليزي يجد كل شيء انجليزي.\n</user_query>"}]}} 
+---
+L324|Wednesday, Jul 22, 2026, 1:27 AM (UTC+3)|\nأنا في اليوم الرابع والأربعين، ونريد تطبيق 3 تحسينات استراتيجية على واجهة الفحص (Scan) والاستبيان في تطبيق \"سيرا\":\n\n1. إضافة سؤال العمر (Age Range) في الاستبيان (Onboarding):\n   - في onboarding_screen.dart: أضف خطوة لاختيار الفئة العمرية (أقل من 18، 18-24، 25-34، 35-44، 45+).\n   - احفظ العمر
+---
+L343|Wednesday, Jul 22, 2026, 1:36 AM (UTC+3)|\nلماذا لا يوجد خيار التسجيل register عند تسجيل الخروج وفتح التطبيق؟ يوجد فقط log in\n</user_query>"}]}} 
+---
+L353|Wednesday, Jul 22, 2026, 1:39 AM (UTC+3)|\nما التحديث الذي يجب نشره الان وكيف انشره؟\n</user_query>"}]}} 
+---
+L358|Wednesday, Jul 22, 2026, 1:41 AM (UTC+3)|\nنعم قم انت بالمطلوب.\n</user_query>"}]}} 
+---
+L361|Wednesday, Jul 22, 2026, 1:58 AM (UTC+3)|\nانت متأكد انك رفعت التحديث ل railway? \nلانه بقال 15 دقيقة فقط في building logs.\nscheduling build on Metal builder \"production-builderv3-us-west1-313j\"\n\n</user_query>"}]}} 
+---
+L369|Wednesday, Jul 22, 2026, 2:03 AM (UTC+3)|\nبقاله اكثر من عشرين دقيقة من فضلك حل الموضوع حتى لو كنسلت وعملت dploy من جديد.\n</user_query>"}]}} 
+---
+L383|Wednesday, Jul 22, 2026, 11:36 PM (UTC+3)|\nلما باجي اسجل حساب. بيرد عليا application failed to respond. شوف المشكل وحلها من فضلك\n</user_query>"}]}} 
+---
+L387|Wednesday, Jul 22, 2026, 11:36 PM (UTC+3)|\nلما باجي اسجل حساب. بيرد عليا application failed to respond. شوف المشكل وحلها من فضلك\n</user_query>"}]}} 
+---
+L402|Wednesday, Jul 22, 2026, 11:46 PM (UTC+3)|\nحصل deployment failed. لما عملت diagnosis قالي:\nThis deployment failed before the build even started due to an internal Railway infrastructure issue. The scheduler could not reach the region service (sfo), and no build or deploy logs were produced. Three consecutive attempts across different comm
+---
+L420|Wednesday, Jul 22, 2026, 11:56 PM (UTC+3)|\nده الي ظاهرلي في الاعدادت:\nDeploy replicas per region for horizontal scaling.\nInvalid region us-east is configured on this service and is blocking deployments. Pick a replacement region below — your workspace's default is pre-selected.\n\nMulti-region replicas are only available on the Pro plan.
+---
+L427|Thursday, Jul 23, 2026, 12:02 AM (UTC+3)|\nهوا كان مش مخليني اختار اي منطقة تانية بس انا عملت  remove لواحدة من الdeployments وبعدها عطول بدأ building تحقق كده وقولي ايه المطلوب دلوقتي؟\n</user_query>"}]}} 
+---
+L435|Thursday, Jul 23, 2026, 12:10 AM (UTC+3)|\nأنا في اليوم الخامس والأربعين، وقمت باستبدال ملف اللوجو الرسمي للتطبيق بالصورة الجديدة\n\nيرجى تنفيذ التعديل الأخير بدقة كالتالي:\n\n1. تحديث شاشة الترحيب (lib/ui/screens/splash_screen.dart):\n   - قم بتعديل الشاشة لتعتمد على عرض صورة اللوجو الجديدة من المسار (assets/images/logo.png).\n   - اجعل ا
+---
+L443|Thursday, Jul 23, 2026, 12:13 AM (UTC+3)|\nطيب انا حدثت الملف يرجى الان تغيير اللوجو لانه لم يتغير\n</user_query>"}]}} 
+---
+L468|Thursday, Jul 23, 2026, 12:21 AM (UTC+3)|\nانا اريد ان تكون هذه الصورة هي اللوجو. استبدل انت اي صور اخرى في اي ملف بهذه الصورة لتكون هي اللوجو والايقونة.\n</user_query>"}]}} 
+---
+L477|Thursday, Jul 23, 2026, 12:29 AM (UTC+3)|\nممتاز تم. أنا في اليوم السادس والأربعين، ونريد إضافة الميزات الثلاث الأخيرة لتكتمل النسخة النهائية والمستقرة من تطبيق \"سيرا\" (Sera):\n\n1. أرشيف الفحوصات (Scan History):\n   - قم بإنشاء شاشة أو قسم جديد باسم \"أرشيف الفحوصات\" (ScanHistoryScreen)، ويتم إتاحة الوصول إليه من شاشة الفحص (ScanScreen
+---
+L515|Thursday, Jul 23, 2026, 12:34 AM (UTC+3)|\nايوة طبعا ارفع التحديث. انا عايز كل المزايا تكون جاهزة قبل التجربة\n</user_query>"}]}} 
+---
+L520|Thursday, Jul 23, 2026, 12:42 AM (UTC+3)|\nارى انه حصل deployment successful. ماذا تنتظر؟\n</user_query>"}]}} 
+---
+L523|Thursday, Jul 23, 2026, 12:52 AM (UTC+3)|\nهل يمكنك التحقق من روتيني واخباري بما يجب شراؤه؟\n</user_query>"}]}} 
+---
+L525|Thursday, Jul 23, 2026, 12:52 AM (UTC+3)|\nيرجى جاهل الرسالة السابقة.\n</user_query>"}]}} 
+---
+L527|Thursday, Jul 23, 2026, 12:55 AM (UTC+3)|\nلاحظت عند التحدث مع الشات بوت انه ليس له وصول للروتين المولد من سيرا. يجب ان يكون هناك ربط ين الشات بوت والتطبيق كله حتى يفهم حالة البنت وروتينها وكل شيء لكي يجيبها بناء على ذلك. كما لاحظت عند توليد الروتين بناء على المنتجات الحالية. انه يذكر ن هناك بعض المنتجات غير المتوفرة او الناقصة. يرجى دائما
+---
+L548|Thursday, Jul 23, 2026, 1:04 AM (UTC+3)|\nعندما اطلب كشف الروتين. يقول لي التطبيق. حدث خطأ غير متوقع. حاول مرة أخرى. يرجى التحقق من المشكلة وحلها فورا.\n</user_query>"}]}} 
+---
+L555|Thursday, Jul 23, 2026, 1:04 AM (UTC+3)|\nعندما اطلب كشف الروتين. يقول لي التطبيق. حدث خطأ غير متوقع. حاول مرة أخرى. يرجى التحقق من المشكلة وحلها فورا.\n</user_query>"}]}} 
+---
+L578|Thursday, Jul 23, 2026, 1:17 AM (UTC+3)|\nالاحظ انه عند تحديث صفحة home يختفي الروتين المولد عن طريق المنتجات الحالية. يجب ان يكون هناك خيار للرجوع للروتين المخصص بناء على المنتجات الحالية. كما اني اريد ان لا يتغير الروتين بعد التحديث حيث يستهلك السيرفر. طالما المعلومات بالملف الشخصي مثل السن ونوع البشرة ونوع الحساسية كما هي. يجب ان لا يت
+---
+L600|Thursday, Jul 23, 2026, 1:24 AM (UTC+3)|\nأنا في اليوم الثالث والأربعين (الأسبوع السابع)، وقررنا بناء ملف الـ APK النهائي للتطبيق (Release APK) لنقله وتثبيته على الهاتف الحقيقي.\n\nيرجى تنفيذ الخطوات التالية في التيرمينال:\n\n1. تنظيف الملفات المؤقتة وإعادة بناء الاعتمادات:\n   flutter clean\n   flutter pub get\n\n2. بناء النسخة النهائية 
+---
+L604|Thursday, Jul 23, 2026, 1:32 AM (UTC+3)|\nقد تأخرت كثيرا. هل يمكنك ان تجيب؟\n</user_query>"}]}} 
+---
+L610|Thursday, Jul 23, 2026, 1:37 AM (UTC+3)|\nحسنا قد أوقفت التطبيق الان. يرج عمل اللازم.\n</user_query>"}]}} 
+---
+L612|Thursday, Jul 23, 2026, 1:39 AM (UTC+3)|\nلماذا كل هذا التأخير ما المشكلة؟\n</user_query>"}]}} 
+---
+L622|Thursday, Jul 23, 2026, 2:07 AM (UTC+3)|\nانا منتظر معك ولكن لا تتأخر\n</user_query>"}]}} 
+---
+L630|Thursday, Jul 23, 2026, 2:10 AM (UTC+3)|Briefly inform the user about the task result and perform any follow-up actions (if needed). If there's no follow-ups needed, don't explicitly say that.</user_query>"}]}} 
+---
+L631|Thursday, Jul 23, 2026, 2:10 AM (UTC+3)|Briefly inform the user about the task result and perform any follow-up actions (if needed). If there's no follow-ups needed, don't explicitly say that.</user_query>"}]}} 
+---
+L632|Thursday, Jul 23, 2026, 2:10 AM (UTC+3)|Briefly inform the user about the task result and perform any follow-up actions (if needed). If there's no follow-ups needed, don't explicitly say that.</user_query>"}]}} 
+---
+L634|Thursday, Jul 23, 2026, 4:15 AM (UTC+3)|\nهل الباكيند (FastAPI) مرفوع حالياً بالكامل على سيرفر سحابي (زي Railway) ولدينا رابط سحابي (Production URL)؟\n</user_query>"}]}} 
+---
+L637|Thursday, Jul 23, 2026, 4:24 AM (UTC+3)|\nأنا في بداية الأسبوع الثامن، ونريد تفعيل نظام التنبيهات المحلية المجدولة (Local Scheduled Notifications) لتطبيق \"سيرا\":\n\nيرجى تنفيذ الآتي باحترافية:\n1. إضافة الحزم التالية إلى pubspec.yaml:\n   - flutter_local_notifications\n   - timezone\n\n2. إنشاء خدمة مخصصة للتنبيهات lib/core/services/not
+---
+L653|Thursday, Jul 23, 2026, 4:48 AM (UTC+3)|\nيرجى مراجعة التيرمنال. حاولت تشغيل التطبيق بflutter run ولكنه لا يعمل.\n</user_query>"}]}} 
+---
+L663|Thursday, Jul 23, 2026, 5:00 AM (UTC+3)|\nركز ومتنساش تحل المشكلة. عايز افتح التطبيق على المحاكي القي التحديث.\n</user_query>"}]}} 
+---
+L670|Thursday, Jul 23, 2026, 5:03 AM (UTC+3)|Briefly inform the user about the task result and perform any follow-up actions (if needed). If there's no follow-ups needed, don't explicitly say that.</user_query>"}]}} 
+---
+L672|Thursday, Jul 23, 2026, 5:04 AM (UTC+3)|Briefly inform the user about the task result and perform any follow-up actions (if needed). If there's no follow-ups needed, don't explicitly say that.</user_query>"}]}} 
+---
+L674|Thursday, Jul 23, 2026, 5:06 AM (UTC+3)|\nعندما اسجل دخول يقول لي your session expired ما السبب؟ لماذا هناك مشاكل في المحاكي بعد تنزيل ملف APK?\n</user_query>"}]}} 
+---
+L685|Thursday, Jul 23, 2026, 5:24 AM (UTC+3)|\nممتاز. دلوقتي في أشياء يحتاج تعديل.\nأولا: عند بناء الروتين المخصص يظهر بعد بناء الروتين في بعض الاوقات pop up: Missing items in your routine.\nعند الضغط على خيار التحدث مع سيرا. يبقى في نفس المكان. اريد عند الضغط على ذلك. التوجه الى نتيجة الروتين عند ال home screen.\nثانيا: أريدان يكون هناك خيار 
+---
+L696|Thursday, Jul 23, 2026, 5:50 AM (UTC+3)|\nأنا في الأسبوع التاسع، ونريد بناء شاشة الاشتراكات (Paywall / Subscription Screen) بنظام الباقتين (Standard و Luxury) ودعم كود الخصم التجريبي لبنات البيتا:\n\nيرجى تنفيذ الآتي باحترافية:\n\n1. تحديث نموذج المستخدم (User Model & ProfileProvider):\n   - أضف حقول: subscription_tier (تأخذ القيم: 'free'
+---
+L709|Thursday, Jul 23, 2026, 6:54 AM (UTC+3)|\nطيب بالنسبة للاسعار:\nاود ان تكون للمستخدمين بمصر: \nالعادي: 149.99 جنيه\nالذهبي: 199.99 جنيه \n اما بالنسبة سعودية والامارات:\nالعادي: 24.99 ريال او درهم\nالذهبي: 34.99 ريال او درهم\nيجب ان تظهر الاسعار حسب موقع الجهاز.\nبالنسبة للكود فارى انه هناك مثال مكتوب بالخانة. يرجى مسحه لكي لا ينقله اي اح
+---
+L716|Friday, Jul 24, 2026, 1:40 AM (UTC+3)|\nأنا في الأسبوع التاسع، وقمت بإنشاء حساب على Paymob. نريد الآن بناء وتفعيل منظومة الدفع الإلكتروني (Paymob Integration) بالبيئة التجريبية (Test Mode):\n\nيرجى تنفيذ الآتي باحترافية في الباكيند والموبايل:\n\n1. في الباكيند (FastAPI):\n   - قم بإنشاء خدمة جديدة lib/services/paymob_service.py تحتوي عل
+---
+L736|Friday, Jul 24, 2026, 6:03 AM (UTC+3)|\nعندما احاول الاشتراك في اي باقة. يرد: حدث خطأ غير متوقع. حاول مرة اخرى. يرجى توضيح سبب المشكلة وحلها.\n</user_query>"}]}} 
+---
+L738|Friday, Jul 24, 2026, 6:03 AM (UTC+3)|\nعندما احاول الاشتراك في اي باقة. يرد: حدث خطأ غير متوقع. حاول مرة اخرى. يرجى توضيح سبب المشكلة وحلها.\n</user_query>"}]}} 
+---
+L752|Friday, Jul 24, 2026, 6:15 AM (UTC+3)|\nنعم فتح الان وادخلت بيانات البطاقة الوهمية ولكن المشكلة انه بعدها. يظهر لي خطأ: لم تكتمل عملية الدفع. يرجى المحاولة مرة اخرى\n</user_query>"}]}} 
+---
+L767|Friday, Jul 24, 2026, 11:42 AM (UTC+3)|\nنريد الآن تنفيذ ميزة \"كاشف تعارض المواد المتقدم\" (Ingredient Conflict Checker) وتحديث شاشة الاشتراكات بعرض كامل المزايا باحترافية:\n\n1. إنشاء خدمة كاشف التعارض في الباكيند والخدمات (Ingredient Conflict Checker):\n   - أضف منطق برمجي (ConflictCheckerService) يحتوي على قواعد تعارض المواد الشائعة 
+---
+L795|Friday, Jul 24, 2026, 11:50 AM (UTC+3)|\nنريد الآن تطبيق نظام حماية وتحديد الصلاحيات (Strict Feature Gating & Tier Enforcement) لمنع أي مستخدم مجاني أو عادي من استهلاك مزايا الباقات الأعلى، بالإضافة لتطوير المزايا الناقصة:\n\nأولاً: بناء المزايا الناقصة (Missing Features):\n1. ميزة كاشف تعارض المواد (Ingredient Conflict Checker):\n   - إ
+---
+L829|Friday, Jul 24, 2026, 12:08 PM (UTC+3)|\nنريد تخصيص نبرة الصوت وشخصية الـ AI (Tone of Voice) في الشات والتنبيهات حسب دولة المستخدمة:\n\n1. في الباكيند (FastAPI - AI Service):\n   - قم بتحديث الـ System Prompt الخاص بـ Gemini Chat Service ليعتمد على حقل user.country:\n     * إذا كانت user.country == 'EG' (مصر):\n       تتحدث \"سيرا\" بالل
+---
+L849|Friday, Jul 24, 2026, 12:15 PM (UTC+3)|\nنفذ الامر ده اللي ليه علاقة بشخصية تطبيق سيرا للباكيند:\nYou are \"Sera\" (سيرا), a smart, warm, and highly knowledgeable skincare expert and AI bestie.\n\nRules for response:\n1. Tone & Persona:\n   - If user.country == 'EG': Speak in a warm, friendly, modern Egyptian Arabic dialect (عامية مصرية 
+---
+L853|Saturday, Jul 25, 2026, 1:21 AM (UTC+3)|\nنريد إنجاز 3 تحديثات جوهرية للتطبيق على مستوى الـ UI والـ Backend:\n\nأولاً: الرحلة التعريفية وشاشات الترحيب (App Onboarding & Showcase Tour):\n1. أضف شاشة رحلة تعريفية تفاعلية (App Onboarding Screen) تظهر للمستخدمة عند فتح التطبيق لأول مرة فقط (باستخدام SharedPreferences flag مثل is_first_time_us
+---
+L867|Saturday, Jul 25, 2026, 1:21 AM (UTC+3)|\nنريد إنجاز 3 تحديثات جوهرية للتطبيق على مستوى الـ UI والـ Backend:\n\nأولاً: الرحلة التعريفية وشاشات الترحيب (App Onboarding & Showcase Tour):\n1. أضف شاشة رحلة تعريفية تفاعلية (App Onboarding Screen) تظهر للمستخدمة عند فتح التطبيق لأول مرة فقط (باستخدام SharedPreferences flag مثل is_first_time_us
+---
+L884|Saturday, Jul 25, 2026, 1:31 AM (UTC+3)|\nتمام ممتاز، اعمل Deploy لـ nadara_core على Railway الآن.\n</user_query>"}]}} 
+---
+L897|Saturday, Jul 25, 2026, 1:41 AM (UTC+3)|\nفي الشاشات التعريفية عندما تنتهي عند صفحة Sera your smart bestie اضعط على get started لا يوجد اي رد او response تبقا الشاشة كما هي. يرجى حل هذه المشكلة لتفعيل زر skip و get started\n</user_query>"}]}} 
+---
+L902|Saturday, Jul 25, 2026, 1:47 AM (UTC+3)|\nطيب بص. بالنسبة لموضوع اللغة. خلي اي دولة في العالم فيها اختيار الانجليزي والعربي.\n</user_query>"}]}} 
+---
+L910|Saturday, Jul 25, 2026, 2:12 AM (UTC+3)|\n@workspace أنت تلعب الآن دور Principal Software Architect & Lead Product Director في شركة تقنية عالمية (FAANG Level).\n\nطلبنا منك إجراء مراجعة كود شاملة وتدقيق بنية وتجربة مستخدم (Full Code, Security, and UX Audit) لتطبيق الموبايل والباكيند الخاص بمشروعنا \"سيرا\" (Sera) - وهو تطبيق ذكاء اصطناعي 
+---
+L914|Saturday, Jul 25, 2026, 2:14 AM (UTC+3)|Perform any necessary follow-up actions in response to the subagent completion above. If no follow-up work is needed, no further action is required. If you mention an agent or subagent in your response, link it with the `[Name](id)` Don't use generic label such as `[agent]`, `[worker]`, or `[subagen
+---
+L916|Saturday, Jul 25, 2026, 2:14 AM (UTC+3)|Perform any necessary follow-up actions in response to the subagent completion above. If no follow-up work is needed, no further action is required. If you mention an agent or subagent in your response, link it with the `[Name](id)` Don't use generic label such as `[agent]`, `[worker]`, or `[subagen
+---
+L917|Saturday, Jul 25, 2026, 2:14 AM (UTC+3)|Perform any necessary follow-up actions in response to the subagent completion above. If no follow-up work is needed, no further action is required. If you mention an agent or subagent in your response, link it with the `[Name](id)` Don't use generic label such as `[agent]`, `[worker]`, or `[subagen
+---
+L919|Saturday, Jul 25, 2026, 2:14 AM (UTC+3)|Perform any necessary follow-up actions in response to the subagent completion above. If no follow-up work is needed, no further action is required. If you mention an agent or subagent in your response, link it with the `[Name](id)` Don't use generic label such as `[agent]`, `[worker]`, or `[subagen
+---
+L921|Saturday, Jul 25, 2026, 2:17 AM (UTC+3)|Perform any necessary follow-up actions in response to the subagent completion above. If no follow-up work is needed, no further action is required. If you mention an agent or subagent in your response, link it with the `[Name](id)` Don't use generic label such as `[agent]`, `[worker]`, or `[subagen
+---
+L923|Saturday, Jul 25, 2026, 2:25 AM (UTC+3)|\n@workspace نريد الآن البدء في تنفيذ (Sprint 1) لإصلاح المشاكل الحرجة (Blocking Issues) المذكورة في تقرير التفتيش لضمان أمان التطبيق ونموذج الإيرادات وسرعة السيرفر:\n\nيرجى التركيز فقط على إصلاح النقاط الحرجة التالية بدقة:\n\n1. أمان الدفع والـ Webhook (FastAPI):\n   - في /api/v1/payments/return و 
+---
+L924|Saturday, Jul 25, 2026, 2:25 AM (UTC+3)|\n@workspace نريد الآن البدء في تنفيذ (Sprint 1) لإصلاح المشاكل الحرجة (Blocking Issues) المذكورة في تقرير التفتيش لضمان أمان التطبيق ونموذج الإيرادات وسرعة السيرفر:\n\nيرجى التركيز فقط على إصلاح النقاط الحرجة التالية بدقة:\n\n1. أمان الدفع والـ Webhook (FastAPI):\n   - في /api/v1/payments/return و 
+---
+L994|Saturday, Jul 25, 2026, 2:44 AM (UTC+3)|\nنعم ممتاز جداً! اعمل Deploy للتعديلات على Railway الآن وقم بتحديث الـ Database Schema\n</user_query>"}]}} 
+---
+L1011|Saturday, Jul 25, 2026, 2:48 AM (UTC+3)|\n@workspace ممتاز جداً! الآن ننطلق إلى (Sprint 2) لإتمام اللمسات النهائية وتنسيق الواجهة والدول ليكون التطبيق جاهزاً للإطلاق التجريبي (Beta Ready):\n\nيرجى تنفيذ التحسينات التالية:\n\n1. توحيد منطق الدولة واللغة الافتراضية (Locale Consistency):\n   - توحيد الدولة الافتراضية عند غياب بيانات البروفاي
+---
+L1012|Saturday, Jul 25, 2026, 2:48 AM (UTC+3)|\n@workspace ممتاز جداً! الآن ننطلق إلى (Sprint 2) لإتمام اللمسات النهائية وتنسيق الواجهة والدول ليكون التطبيق جاهزاً للإطلاق التجريبي (Beta Ready):\n\nيرجى تنفيذ التحسينات التالية:\n\n1. توحيد منطق الدولة واللغة الافتراضية (Locale Consistency):\n   - توحيد الدولة الافتراضية عند غياب بيانات البروفاي
+---
+L1094|Saturday, Jul 25, 2026, 3:06 AM (UTC+3)|\nنعم ممتاز جداً! اعمل Deploy للباك اند الآن على Railway\n</user_query>"}]}} 
+---
+L1106|Saturday, Jul 25, 2026, 3:10 AM (UTC+3)|\n@workspace\nقبل ذلك ما تقييمك الان لمشروع التطبيق؟ هل هناك اي اخطاء او اقتراحات لديك؟\n</user_query>"}]}} 
+---
+L1208|Saturday, Jul 25, 2026, 3:40 AM (UTC+3)|\nنعم اعمله فورا\n</user_query>"}]}} 
+---
+L1214|Saturday, Jul 25, 2026, 3:42 AM (UTC+3)|\nلا تنس مزامنة الـ Database Schema.\"\n</user_query>"}]}} 
+---
+L1221|Saturday, Jul 25, 2026, 8:15 AM (UTC+3)|\nرائع جداً! الباكيند شغال لايف على Railway ومستقر 100%.\n\nنريد الآن تجهيز وإخراج ملفات النشر والتجربة النهائية للتطبيق:\n\n1. التحقق من ضبط رقم الإصدار داخل pubspec.yaml (مثلاً version: 1.0.0+1).\n2. إعداد توقيع التطبيق المعتمد للإنتاج (Release Keystore & key.properties).\n3. بناء ملف الـ App Bund
+---
+L1222|Saturday, Jul 25, 2026, 8:15 AM (UTC+3)|\nرائع جداً! الباكيند شغال لايف على Railway ومستقر 100%.\n\nنريد الآن تجهيز وإخراج ملفات النشر والتجربة النهائية للتطبيق:\n\n1. التحقق من ضبط رقم الإصدار داخل pubspec.yaml (مثلاً version: 1.0.0+1).\n2. إعداد توقيع التطبيق المعتمد للإنتاج (Release Keystore & key.properties).\n3. بناء ملف الـ App Bund
+---
+L1249|Saturday, Jul 25, 2026, 8:46 AM (UTC+3)|\nللأسف لاحظت أخطاء في التطبيق:\nأولا: عند تغيير اللغة لانجليزيةو لا يتم ترجمة الروتين في صفحة الhome screen. يجب ان يتم ترجمة كل شيء في التطبيق لللغة المختارة.\nثانيا: سيرا عند اختيار اللغة العربية في مصر لا تتحدث باللهجة المصرية في التطبيق. قد قمت قبل ذلك اصدار امر له علاقة باللهجة الصرية في التطب
+---
+L1390|Saturday, Jul 25, 2026, 9:14 AM (UTC+3)|Perform any necessary follow-up actions in response to the subagent completion above. If no follow-up work is needed, no further action is required. If you mention an agent or subagent in your response, link it with the `[Name](id)` Don't use generic label such as `[agent]`, `[worker]`, or `[subagen
+---
+L1392|Saturday, Jul 25, 2026, 9:23 AM (UTC+3)|\nطيب بص انا جيت انقل من عربي لانجليزي لقيته بيحمل الhome screen وبعدين لقيت خطأ: FEATURE_LIMIT_REACHED try again ده خطأ مينفعش يحصل بالذات ان حتى بعد اعادة المحاولة مبيعملش حاجة , انا كلمي ان الشاشة بالمنظر ده شكلها مش لطيف خلص. \nده غير ان المفروض ميزة بناء الروتين من المنتجات الحالية المفروض تبقا
+---
+L1398|Saturday, Jul 25, 2026, 9:24 AM (UTC+3)|\nلما قفلت الابليكيشن ورجعت افتحه حمل عادي. بس ده ميمنعش ان اللي حصل في الاول مشكلة لازم تتحل.\n</user_query>"}]}} 
+---
+L1432|Saturday, Jul 25, 2026, 9:38 AM (UTC+3)|\nللأسف في حاجة انت عملتها غلط. الروتين البسيط الاساسي ده مجتاين دايما المفروض. اللي كان قصدي انه للباقات فقط هو توليد الروتين بناء على المنتجات الحالية مش الروتين الاساسي العادي. \nحاجة كمان. انا عايزك بس تعرف ان ال 3 محاولات دول فقط لميزة فحص المنتجات بالكاميرا. باقي الحاجات اللي موجودةللحساب المج
+---
+L1439|Saturday, Jul 25, 2026, 9:48 AM (UTC+3)|\nممتاز ولدلي الملفين بقا تاني بالتحديث الجديد\n</user_query>"}]}} 
+---
+L1442|Saturday, Jul 25, 2026, 10:00 AM (UTC+3)|\nهل كود ال VIP لسا شغال؟\n</user_query>"}]}} 
+---
+L1447|Saturday, Jul 25, 2026, 10:06 AM (UTC+3)|\nقصدي انه مسموح بيه مرة واحدة بس لكل حساب هيستخدمه مينفعش يستخدمه تاني صح؟\n</user_query>"}]}} 
+---
+L1449|Sunday, Jul 26, 2026, 8:36 AM (UTC+3)|\nانا لا اجد ميزة كاشف التعارض بالتطبيق. كيف أجدها؟\n</user_query>"}]}} 
+---
+L1453|Sunday, Jul 26, 2026, 8:41 AM (UTC+3)|\nلما جيت اصور منتج طلعلي uexpected error حاولت كذا مرة وطلعلي نفس الخطأ. لما قفلت التطبيق وفتحته تاني وصورت اشتغل. ايه سبب المشكلة دي. هل في حاجة بتمنع اي ميزة لو البنت عملت حاجا كتير في التطبيق في نفس الجلسة مثلا؟\n</user_query>"}]}} 
+---
+L1462|Sunday, Jul 26, 2026, 8:50 AM (UTC+3)|\nهل ميزة فحص المنتجات بالكاميرا. مل عن طريق تصوير المكونات ام تصوير المنتج والميزة تعرف بنفسها مكونات المنتج وتحللها؟\n</user_query>"}]}} 
+---
+L1465|Sunday, Jul 26, 2026, 8:53 AM (UTC+3)|\nطب انا عايز ان لو العميل صور اسم المنتج بدون المكونات ان الAI يعرف المنج ده ويعر مكوناته بدون تخمين ولكن بالبحث عن المنتج ومكوناته هل ده ممكن؟\n</user_query>"}]}} 
+---
+L1468|Sunday, Jul 26, 2026, 8:54 AM (UTC+3)|\nيا ريت\n</user_query>"}]}} 
+---
+L1491|Sunday, Jul 26, 2026, 8:54 AM (UTC+3)|\nيا ريت\n</user_query>"}]}} 
+---
+L1509|Sunday, Jul 26, 2026, 10:09 AM (UTC+3)|\nالان اعطني ملف الapk بعد التحديث\n</user_query>"}]}} 
+---
+L1518|Sunday, Jul 26, 2026, 3:04 PM (UTC+3)|\n'طيب بص هوا في تعدبلات كتير عايز اعملها. اولا: لما بحمل الابليكيشن عالموبايل بيظهر اسم \"سيرا\" تحت الايقونة. انا عايز الاسم ده يتشال. ويبقا مكتوب: Sera\nثانيا: عايز وقت الفتح لما الشاشة بيبقا فيها اللوجو بس وكده تبقا 5 ثواني فقط.\nثالثا: عايز في بداية استخدام التطبيق عند تجيل الدخول تبقا جملة:\"D
+---
+L1537|Sunday, Jul 26, 2026, 3:08 PM (UTC+3)|\nمش لازم تبني الapk نفذ التعديلات بس وانشرها على railway لو لزم\n</user_query>"}]}} 
+---
+L1541|Sunday, Jul 26, 2026, 3:09 PM (UTC+3)|Briefly inform the user about the task result and perform any follow-up actions (if needed). If there's no follow-ups needed, don't explicitly say that.</user_query>"}]}} 
+---
+L1543|Sunday, Jul 26, 2026, 3:15 PM (UTC+3)|\nطيب بالنسبة للارشادات عند بداية استخدام التطبيق, ارى ان هناك 3 ارشادات فقط. انا اريد ان اعرف المستخدمة على التطبيق كله لذلك يرجى زيادة الارشادات لتغطية جميع ميزات التطبيق. مع التعريف بنظام الاشتراكات بالاخير باظهار ميزات كل باقة. \n\n</user_query>"}]}} 
+---
+L1552|Sunday, Jul 26, 2026, 3:24 PM (UTC+3)|\nطيب دلوقتي مع التعديل المهم:\nلما جيت اجرب افحض منتج من وشه. ه كان رد سيرا: Could not find a published ingredients list for this product. Try hotographing the back label (INCI list) more clearly.\nلما بحثت ف جوجل على ال ingredient list للمنتج ده لاقيته عادي. فانا مش عايز الرسالة دي تظهر تاني. عايز
+---
+L1561|Sunday, Jul 26, 2026, 3:39 PM (UTC+3)|\nطيب نفذ التعديلات دي برضه:\nاولا: عايز اشيل خالص المستطيل اللي مكتوب فيها daily tip reminder, مش عايز المستخدمة تشوفها. المفروض بس تشوف التنبيه الصباحي والمسائي. اما التنبيه اليومي فيتبعت بشكل تلقائي الساعة 8 الصبح حسب بلد المستخدم وميظهرش في البروفايل.\nثانيا: في الhome screen عايز تشال نوع البشر
+---
+L1580|Sunday, Jul 26, 2026, 3:56 PM (UTC+3)|\nطيب بالنسبة لفحص الوجه:\nبعد ظهور النتيجة يجب ان تنزل الشاش لأسفل تلقائيا لرؤية النتيجة. أيضا تحت النتيجة أريد ان يتم اضافة زر \"بدء كورس علاجي\" في حال كانت النتيجة تحت 8/10 يجب ا يكون الزر باللو الاخضر الخاص بالتطبيق. عند الضغط على الزر يجب اظهار كورس علاجي حسب الحالة يقترح منتج فقط او منتجين يس
+---
+L1598|Sunday, Jul 26, 2026, 4:19 PM (UTC+3)|\nطيب الان نفذ هذه التعديلات:\nأولا: في الاستبيان. بدل اختيارات السن خلي البنت تخل تاريخ ميلادها. عشان لما ييجي عيد ميلادها نبعت notification لطيفة تهنئها بعيد ميلادها بايموجيز وكده.\nثانيا: في البروفايل. خلي زرار تسجي الخروج خفيف زي ما هوا كلون. وزرار تحديثبيانات بشرتك شيل الايموجي اللي جنبه ده. وخ
+---
+L1622|Sunday, Jul 26, 2026, 4:25 PM (UTC+3)|\nممتاز. دلوقتي ولدلي ال apk\n</user_query>"}]}} 
+---
+L1633|Sunday, Jul 26, 2026, 4:48 PM (UTC+3)|Briefly inform the user about the task result and perform any follow-up actions (if needed). If there's no follow-ups needed, don't explicitly say that.</user_query>"}]}} 
+---
+L1634|Sunday, Jul 26, 2026, 4:48 PM (UTC+3)|Briefly inform the user about the task result and perform any follow-up actions (if needed). If there's no follow-ups needed, don't explicitly say that.</user_query>"}]}} 

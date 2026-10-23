@@ -1,0 +1,227 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../l10n/app_localizations.dart';
+import '../../models/scan_history_item.dart';
+import '../../providers/auth_provider.dart';
+import '../../providers/language_provider.dart';
+import '../../providers/scan_history_provider.dart';
+import '../theme.dart';
+import '../widgets/ciloria_badge.dart';
+import 'scan_history_detail_screen.dart';
+
+class ScanHistoryScreen extends StatefulWidget {
+  const ScanHistoryScreen({super.key});
+
+  @override
+  State<ScanHistoryScreen> createState() => _ScanHistoryScreenState();
+}
+
+class _ScanHistoryScreenState extends State<ScanHistoryScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+  }
+
+  Future<void> _load() async {
+    final token = context.read<AuthProvider>().token;
+    if (token == null) {
+      return;
+    }
+    final languageCode = context.read<LanguageProvider>().locale.languageCode;
+    await context.read<ScanHistoryProvider>().loadHistory(
+      token: token,
+      languageCode: languageCode,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final ciloria = context.sera;
+    final provider = context.watch<ScanHistoryProvider>();
+
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.scanHistoryTitle)),
+      body: RefreshIndicator(
+        onRefresh: _load,
+        child: provider.isLoading && !provider.hasLoaded
+            ? ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                children: [
+                  SizedBox(
+                    height: MediaQuery.sizeOf(context).height * 0.35,
+                    child: const Center(child: CiloriaBadge(size: 72)),
+                  ),
+                ],
+              )
+            : provider.errorMessage != null
+            ? ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.all(SeraColors.spacingLg),
+                children: [
+                  Text(
+                    l10n.localizeServerMessage(provider.errorMessage!),
+                    style: theme.textTheme.bodyMedium,
+                  ),
+                  const SizedBox(height: SeraColors.spacingMd),
+                  FilledButton(onPressed: _load, child: Text(l10n.homeRetry)),
+                ],
+              )
+            : provider.items.isEmpty
+            ? ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.all(SeraColors.spacingLg),
+                children: [
+                  const SizedBox(height: 48),
+                  const Center(child: CiloriaBadge(size: 96)),
+                  const SizedBox(height: SeraColors.spacingMd),
+                  Text(
+                    l10n.scanHistoryEmpty,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              )
+            : ListView.separated(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(
+                  SeraColors.spacingMd,
+                  SeraColors.spacingSm,
+                  SeraColors.spacingMd,
+                  SeraColors.spacingLg,
+                ),
+                itemCount: provider.items.length,
+                separatorBuilder: (_, _) =>
+                    const SizedBox(height: SeraColors.spacingSm + 2),
+                itemBuilder: (context, index) {
+                  final item = provider.items[index];
+                  return _ScanHistoryCard(
+                    item: item,
+                    dateLabel: _formatDate(item.scanDate),
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => ScanHistoryDetailScreen(item: item),
+                        ),
+                      );
+                    },
+                    sera: ciloria,
+                  );
+                },
+              ),
+      ),
+    );
+  }
+
+  String _formatDate(DateTime date) {
+    final local = date.toLocal();
+    final y = local.year;
+    final m = local.month.toString().padLeft(2, '0');
+    final d = local.day.toString().padLeft(2, '0');
+    final h = local.hour.toString().padLeft(2, '0');
+    final min = local.minute.toString().padLeft(2, '0');
+    return '$y-$m-$d $h:$min';
+  }
+}
+
+class _ScanHistoryCard extends StatelessWidget {
+  const _ScanHistoryCard({
+    required this.item,
+    required this.dateLabel,
+    required this.onTap,
+    required this.sera,
+  });
+
+  final ScanHistoryItem item;
+  final String dateLabel;
+  final VoidCallback onTap;
+  final SeraThemeExtension sera;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final l10n = context.l10n;
+    final isSafe = item.isSafe;
+
+    return Material(
+      color: colorScheme.surface,
+      borderRadius: BorderRadius.circular(SeraColors.radiusMd),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(SeraColors.spacingMd),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
+                  color: isSafe ? sera.safeGreenBg : sera.warningRedBg,
+                  borderRadius: BorderRadius.circular(SeraColors.radiusSm),
+                ),
+                child: Icon(
+                  Icons.science_outlined,
+                  color: isSafe ? sera.safeGreen : sera.warningRedText,
+                ),
+              ),
+              const SizedBox(width: SeraColors.spacingSm + 2),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item.productLabel,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: colorScheme.primary,
+                      ),
+                      softWrap: true,
+                      maxLines: 3,
+                      overflow: TextOverflow.visible,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      dateLabel,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      l10n.scanSafetyScore(item.safetyScore),
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Container(
+                width: 12,
+                height: 12,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: isSafe ? sera.safeGreen : sera.warningRed,
+                  boxShadow: [
+                    BoxShadow(
+                      color: (isSafe ? sera.safeGreen : sera.warningRed)
+                          .withValues(alpha: 0.35),
+                      blurRadius: 4,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

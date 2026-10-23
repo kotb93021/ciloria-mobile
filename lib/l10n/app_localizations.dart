@@ -1,0 +1,2157 @@
+import 'package:flutter/material.dart';
+
+class AppLocalizations {
+
+  AppLocalizations(this.locale);
+
+  final Locale locale;
+
+  bool get isArabic => locale.languageCode == 'ar';
+
+  static AppLocalizations of(BuildContext context) {
+
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+
+      _AppLocalizationsDelegate();
+
+  String get appName => isArabic ? 'سيلوريا' : 'Ciloria';
+
+  String get loginWelcome => isArabic ? 'مرحباً بكِ في سيلوريا' : 'Welcome to Ciloria';
+
+  String get loginSubtitle => isArabic
+
+      ? 'سجّلي دخولكِ لمتابعة رحلتكِ في العناية بالبشرة'
+
+      : 'Sign in to continue your skincare journey';
+
+  String get emailLabel => isArabic ? 'البريد الإلكتروني' : 'Email';
+
+  String get passwordLabel => isArabic ? 'كلمة المرور' : 'Password';
+
+  String get loginButton => isArabic ? 'تسجيل الدخول' : 'Sign in';
+
+  String get forgotPasswordLink =>
+      isArabic ? 'نسيتِ كلمة السر؟' : 'Forgot password?';
+
+  String get forgotPasswordTitle =>
+      isArabic ? 'نسيان كلمة السر' : 'Forgot password';
+
+  String get forgotPasswordSubtitle => isArabic
+      ? 'اكتبي إيميلكِ وهنبعتلكِ رابط لإعادة تعيين كلمة السر.'
+      : 'Enter your email and we’ll send a reset link.';
+
+  String get forgotPasswordSubmit =>
+      isArabic ? 'إرسال رابط الاستعادة' : 'Send reset link';
+
+  String get forgotPasswordSentMessage => isArabic
+      ? 'لو الإيميل ده مسجل عندنا، هيوصلك رابط الاستعادة خلال دقايق.'
+      : 'If that email is registered with us, a reset link will arrive shortly.';
+
+  String get resetPasswordTitle =>
+      isArabic ? 'إعادة تعيين كلمة السر' : 'Reset password';
+
+  String get resetPasswordSubtitle => isArabic
+      ? 'اختاري كلمة سر جديدة لحسابكِ.'
+      : 'Choose a new password for your account.';
+
+  String get newPasswordLabel =>
+      isArabic ? 'كلمة السر الجديدة' : 'New password';
+
+  String get resetPasswordSubmit =>
+      isArabic ? 'حفظ كلمة السر' : 'Save password';
+
+  String get resetPasswordSuccess => isArabic
+      ? 'تم تحديث كلمة السر بنجاح. تقدري تسجّلي دخولكِ دلوقتي.'
+      : 'Password updated. You can sign in now.';
+
+  String get resetPasswordError => isArabic
+      ? 'تعذر تحديث كلمة السر. الرابط قد يكون منتهيًا.'
+      : 'Could not reset password. The link may have expired.';
+
+  String get verifyEmailTitle =>
+      isArabic ? 'تحققي من إيميلكِ 📩' : 'Check your email 📩';
+
+  String verifyEmailBody(String email) => isArabic
+      ? 'بعتنالكِ رسالة تأكيد على\n$email\nافتحيها واضغطي «تأكيد إيميلي».'
+      : 'We sent a confirmation link to\n$email\nOpen it and tap “Confirm my email”.';
+
+  String get verifyEmailContinue =>
+      isArabic ? 'كمّلي للتطبيق' : 'Continue to the app';
+
+  String get resendVerificationButton =>
+      isArabic ? 'إعادة إرسال' : 'Resend email';
+
+  String resendVerificationCooldown(int seconds) {
+    final m = seconds ~/ 60;
+    final s = seconds % 60;
+    if (isArabic) {
+      return 'إعادة الإرسال بعد ${m.toString().padLeft(1, '0')}:${s.toString().padLeft(2, '0')}';
+    }
+    return 'Resend in ${m.toString().padLeft(1, '0')}:${s.toString().padLeft(2, '0')}';
+  }
+
+  String get resendVerificationSent => isArabic
+      ? 'لو الإيميل محتاج تحقق، هيوصلك رابط خلال دقايق.'
+      : 'If verification is needed, a link will arrive shortly.';
+
+  String get homeVerifyEmailBanner => isArabic
+      ? 'لسه مأكدتيش إيميلكِ — افتحي الرسالة واضغطي التأكيد عشان حسابكِ يبقى محمي.'
+      : 'Please confirm your email — open the message and tap confirm to keep your account safe.';
+
+  String get homeVerifyEmailResend =>
+      isArabic ? 'إعادة إرسال' : 'Resend';
+  String get registerButton => isArabic ? 'إنشاء حساب' : 'Create account';
+  String get registerWelcome =>
+      isArabic ? 'انضمي إلى سيلوريا' : 'Join Ciloria';
+  String get registerSubtitle => isArabic
+      ? 'أنشئي حسابكِ ثم أكملي استبيان البشرة المخصص'
+      : 'Create your account, then complete your skin profile';
+  String get fullNameLabel => isArabic ? 'الاسم الكامل' : 'Full name';
+  String get fullNameRequired =>
+      isArabic ? 'يرجى إدخال الاسم' : 'Please enter your name';
+  String get confirmPasswordLabel =>
+      isArabic ? 'تأكيد كلمة المرور' : 'Confirm password';
+  String get passwordMismatch => isArabic
+      ? 'كلمتا المرور غير متطابقتين'
+      : 'Passwords do not match';
+  String get registerSuccess => isArabic
+      ? 'تم إنشاء حسابكِ بنجاح ✨'
+      : 'Your account was created ✨';
+  String get errorRegisterFailed => isArabic
+      ? 'تعذر إنشاء الحساب. حاولي مرة أخرى.'
+      : 'Could not create your account. Please try again.';
+  String get alreadyHaveAccount => isArabic
+      ? 'لديكِ حساب؟ سجّلي الدخول'
+      : 'Already have an account? Sign in';
+  String get noAccountYet => isArabic
+      ? 'ليس لديكِ حساب؟ سجّلي الآن'
+      : "Don't have an account? Sign up";
+
+  String get noAccountYetPrefix => isArabic
+      ? 'ليس لديكِ حساب؟ '
+      : "Don't have an account? ";
+
+  String get noAccountYetSignUp =>
+      isArabic ? 'سجّلي الآن' : 'Sign up';
+
+  String get emailRequired =>
+
+      isArabic ? 'يرجى إدخال البريد الإلكتروني' : 'Please enter your email';
+
+  String get emailInvalid =>
+
+      isArabic ? 'يرجى إدخال بريد إلكتروني صحيح' : 'Please enter a valid email';
+
+  String get passwordRequired =>
+
+      isArabic ? 'يرجى إدخال كلمة المرور' : 'Please enter your password';
+
+  String get passwordMinLength => isArabic
+
+      ? 'كلمة المرور يجب أن تكون 6 أحرف على الأقل'
+
+      : 'Password must be at least 6 characters';
+
+  String get loginSuccess =>
+
+      isArabic ? 'مرحباً بكِ في سيلوريا ✨' : 'Welcome to Ciloria ✨';
+
+  String get profileTitle => isArabic ? 'الملف الشخصي' : 'Profile';
+
+  String get profileDefaultUser =>
+
+      isArabic ? 'مستخدمة سيلوريا' : 'Ciloria member';
+
+  String get profileSkinSection =>
+
+      isArabic ? 'تفاصيل البشرة والهرمونات' : 'Skin & cycle details';
+
+  String get languageLabel => isArabic ? 'اللغة' : 'Language';
+
+  String get languageArabic => 'العربية';
+
+  String get languageEnglish => 'English';
+
+  String get countryLabel => isArabic ? 'الدولة' : 'Country';
+
+  String get countryPickerTitle =>
+      isArabic ? 'اختاري دولتك' : 'Select your country';
+
+  String get countryPickerSubtitle => isArabic
+      ? 'بيحدد أسلوب كلام سيلوريا معاكِ والعروض السعرية المناسبة لدولتك'
+      : "Determines Ciloria's tone of voice with you and pricing for your region";
+
+  String get countryUpdateSuccess =>
+      isArabic ? 'تم تحديث دولتك بنجاح.' : 'Your country was updated.';
+
+  String get countryUpdateFailed => isArabic
+      ? 'تعذر تحديث الدولة، حاولي مرة أخرى.'
+      : 'Could not update your country, please try again.';
+
+  String get profileAccountSection => isArabic ? 'حسابكِ' : 'Your account';
+
+  String get profileNotificationsTitle => isArabic
+      ? 'تذكيرات الروتين'
+      : 'Routine reminders';
+
+  String get profileNotificationsSubtitle => isArabic
+      ? 'تنبيهات روتين الصباح والمساء فقط'
+      : 'Morning and evening routine reminders only';
+
+  String get profileNotificationsDenied => isArabic
+      ? 'لم نتمكّن من تفعيل التنبيهات. اسمحي بالإشعارات من إعدادات الجهاز.'
+      : 'Couldn’t enable reminders. Please allow notifications in system settings.';
+
+  String get profileSubscriptionTitle =>
+      isArabic ? 'الاشتراكات وباقات سيلوريا' : 'Ciloria subscriptions';
+
+  String get profileSubscriptionSubtitle =>
+      isArabic ? 'مجاني · Standard · VIP' : 'Free · Standard · VIP';
+
+  String subscriptionTierLabel(String tier) {
+    switch (tier.toLowerCase()) {
+      case 'standard':
+        return isArabic ? 'سيلوريا العادية' : 'Ciloria Standard';
+      case 'vip':
+      case 'luxury':
+        return isArabic ? 'سيلوريا VIP' : 'Ciloria VIP';
+      default:
+        return isArabic ? 'مجاني' : 'Free';
+    }
+  }
+
+  String get subscriptionTitle =>
+      isArabic ? 'عالم سيلوريا' : 'Enter Ciloria';
+
+  String get subscriptionHeadline => isArabic
+      ? 'اختاري الباقة التي تليق ببشرتكِ'
+      : 'Choose the plan that fits your glow';
+
+  String get subscriptionSubtitle => isArabic
+      ? 'افتحي فحص المكونات، روتينكِ المخصص، ومزايا VIP بلمسة ناعمة.'
+      : 'Unlock scans, your personalized routine, and VIP tools with a soft touch.';
+
+  String get subscriptionDiscountBadge =>
+      isArabic ? 'خصم لفترة محدودة' : 'Limited-time offer';
+
+  String subscriptionFreeQuota(int remaining) => isArabic
+      ? 'متبقّي لديكِ $remaining من 3 فحوصات مجانية هذا الشهر'
+      : '$remaining of 3 free scans remaining this month';
+
+  String get subscriptionBillingMonthly => isArabic ? 'شهري' : 'Monthly';
+
+  // 10 months billed instead of 12 for annual plans — a real ~17% saving.
+  String get subscriptionBillingYearly =>
+      isArabic ? 'سنوي (وفّري 17%)' : 'Yearly (save 17%)';
+
+  String get subscriptionStandardTitle =>
+      isArabic ? 'سيلوريا العادية 🌸' : 'Ciloria Standard 🌸';
+
+  String get subscriptionVipTitle =>
+      isArabic ? 'سيلوريا VIP ✨' : 'Ciloria VIP ✨';
+
+  String get subscriptionVipBadge => isArabic ? 'VIP' : 'VIP';
+
+  String get subscriptionStandardF1 => isArabic
+      ? 'فحوصات منتجات غير محدودة ♾️'
+      : 'Unlimited product scans ♾️';
+
+  String get subscriptionStandardF2 => isArabic
+      ? 'تحليل تفصيلي للمكونات والبدائل الثلاثة'
+      : 'Detailed ingredient analysis + 3 alternatives';
+
+  String get subscriptionStandardF3 => isArabic
+      ? 'تتبع الروتين الصباحي والمسائي وتنبيهات يومية'
+      : 'Morning & evening routine tracking with daily alerts';
+
+  String get subscriptionStandardF4 => isArabic
+      ? 'فحص الوجه لتتبّع نضارة بشرتكِ'
+      : 'Face scan to track your skin’s glow';
+
+  String get subscriptionVipF1 => isArabic
+      ? 'جميع مزايا الباقة العادية +'
+      : 'Everything in Standard, plus:';
+
+  String get subscriptionVipF2 => isArabic
+      ? 'كاشف تعارض المواد المتقدم وتنبيهات الأمان ✨'
+      : 'Advanced ingredient conflict checker & safety alerts ✨';
+
+  String get subscriptionVipF3 => isArabic
+      ? 'كورس علاجي مخصّص بعد فحص الوجه ✨'
+      : 'Personalized treatment course after face scan ✨';
+
+  String get subscriptionVipF4 => isArabic
+      ? 'معالجة أسرع على السيرفر (Fast-Lane AI)'
+      : 'Faster processing (Fast-Lane AI)';
+
+  String get subscriptionVipF5 => isArabic
+      ? 'شارة البروفايل الـ VIP ✨ (Ciloria VIP Member)'
+      : 'VIP profile badge ✨ (Ciloria VIP Member)';
+
+  String get conflictCheckerTitle => isArabic
+      ? 'كاشف تعارض المواد ✨'
+      : 'Ingredient conflict checker ✨';
+
+  String get conflictCheckerVipOnly => isArabic
+      ? 'كاشف التعارض المتقدم متاح لمشتركات سيلوريا VIP.'
+      : 'Advanced conflict checker is available on Ciloria VIP.';
+
+  /// Compact teaser on scan results when conflicts are soft-gated for non-VIP.
+  String get conflictCheckerVipBadge => isArabic
+      ? '🔒 كاشفة التعارض متاحة في VIP'
+      : '🔒 Conflict checker available on VIP';
+
+  /// Legacy alias.
+  String get conflictCheckerLuxuryOnly => conflictCheckerVipOnly;
+
+  String get profileVipBadge =>
+      isArabic ? 'Ciloria VIP Member ✨' : 'Ciloria VIP Member ✨';
+
+  String featureLockedTitle(String planName) => isArabic
+      ? 'هذه الميزة مخصصة لمشتركي باقة $planName ✨'
+      : 'This feature is for $planName subscribers ✨';
+
+  String featureLockedBody(String planName) => isArabic
+      ? 'رقّي اشتراكك إلى $planName لفتح هذه الميزة والاستمتاع بتجربة سيلوريا الكاملة.'
+      : 'Upgrade to $planName to unlock this feature and enjoy the full Ciloria experience.';
+
+  String get featureLockedUpgradeCta =>
+      isArabic ? 'ترقية الحساب الآن' : 'Upgrade now';
+
+  String get featureLockedUpgradeRequired => isArabic
+      ? 'هذه الميزة تتطلب ترقية الباقة.'
+      : 'This feature requires a plan upgrade.';
+
+  String get featureLimitReached => isArabic
+      ? 'وصلتي للحد الشهري من هذه الميزة. جرّبي مرة أخرى الشهر الجاي، أو رقّي باقتكِ لمواصلة الاستخدام.'
+      : "You've reached this month's limit for this feature. Try again next month, or upgrade your plan to continue.";
+
+  String get faceScanTitle =>
+      isArabic ? 'فحص الوجه وتطور البشرة' : 'Face scan & skin progress';
+
+  String get faceScanSubtitle => isArabic
+      ? 'خلي وجهكِ في منتصف الكادر — هنلتقط الصورة تلقائيًا لما يكون الوضع جاهز.'
+      : 'Keep your face centered — we’ll capture automatically when you’re ready.';
+
+  String get faceScanCta =>
+      isArabic ? 'بدء فحص الوجه' : 'Start face scan';
+
+  String get faceScanAnalyzing =>
+      isArabic ? 'بنحلّل…' : 'Analyzing…';
+
+  String get faceScanLiveHint => isArabic
+      ? 'ثبّتي وجهكِ في المنتصف بهدوء'
+      : 'Hold still with your face centered';
+
+  String get faceScanLightingTip => isArabic
+      ? 'قربي شوية من مصدر ضوء'
+      : 'Move a little closer to a light source';
+
+  String get faceScanRetryLive =>
+      isArabic ? 'إعادة الفحص الحي' : 'Scan again';
+
+  String get faceScanCameraError => isArabic
+      ? 'تعذر فتح الكاميرا. تأكدي من السماح بالوصول للكاميرا.'
+      : 'Could not open the camera. Please allow camera access.';
+
+  String get faceScanAcne => isArabic ? 'صفاء البشرة' : 'Clarity';
+
+  String get faceScanPigmentation =>
+      isArabic ? 'التصبغات' : 'Pigmentation';
+
+  String get faceScanRadiance => isArabic ? 'النضارة' : 'Radiance';
+
+  String get faceScanOverall => isArabic ? 'التقييم العام' : 'Overall';
+
+  String get faceScanSkinAgeLabel =>
+      isArabic ? 'عمر البشرة المقدّر' : 'Estimated skin age';
+
+  String faceScanSkinAgeValue(int years) =>
+      isArabic ? 'حوالي $years سنة' : 'About $years years';
+
+  String get faceScanHistoryTitle =>
+      isArabic ? 'سجل تطور البشرة' : 'Skin progress history';
+
+  String get faceScanError => isArabic
+      ? 'تعذر تحليل صورة الوجه. حاولي مرة أخرى.'
+      : 'Could not analyze the face photo. Please try again.';
+
+  String get faceScanHomeButton =>
+      isArabic ? 'فحص الوجه' : 'Face scan';
+
+  String get skinTypeDetectTitle =>
+      isArabic ? 'نوع البشرة والحساسية' : 'Skin type & sensitivity';
+
+  String get skinTypeDetectHomeButton =>
+      isArabic ? 'نوع بشرتك' : 'Skin type';
+
+  String get skinTypeChoiceHeadline =>
+      isArabic ? 'عايزة تعرفي نوع بشرتك إزاي؟' : 'How do you want to learn your skin type?';
+
+  String get skinTypeChoiceSubtitle => isArabic
+      ? 'اختاري الاستبيان السريع أو الفحص البصري من الكاميرا.'
+      : 'Choose a quick quiz or a live camera check.';
+
+  String get skinTypeChoiceQuiz =>
+      isArabic ? 'استبيان سريع' : 'Quick questionnaire';
+
+  String get skinTypeChoiceQuizHint => isArabic
+      ? '٥ أسئلة بسيطة عن إحساس بشرتك وردود فعلها.'
+      : 'Five short questions about how your skin feels and reacts.';
+
+  String get skinTypeChoiceVisual =>
+      isArabic ? 'فحص بصري فوري' : 'Instant visual check';
+
+  String get skinTypeChoiceVisualHint => isArabic
+      ? 'سيلفي حي — سيلوريا تقرأ اللمعان والمسام والاحمرار.'
+      : 'Live selfie — Ciloria reads shine, pores, and redness cues.';
+
+  String get skinTypeQuizTitle =>
+      isArabic ? 'استبيان نوع البشرة' : 'Skin type quiz';
+
+  String skinTypeQuizProgress(int current, int total) => isArabic
+      ? 'سؤال $current من $total'
+      : 'Question $current of $total';
+
+  String get skinTypeQuizNext => isArabic ? 'التالي' : 'Next';
+
+  String get skinTypeQuizSeeResult =>
+      isArabic ? 'شوفي النتيجة' : 'See result';
+
+  String get skinTypeScanTitle =>
+      isArabic ? 'فحص بصري لنوع البشرة' : 'Visual skin-type check';
+
+  String get skinTypeScanSubtitle => isArabic
+      ? 'ثبّتي وشكِ في الإطار — هنلتقط الصورة تلقائيًا ونحدد النوع والحساسية.'
+      : 'Hold your face in the frame — we’ll capture automatically and classify type + sensitivity.';
+
+  String get skinTypeScanAnalyzing =>
+      isArabic ? 'بنقرأ بشرتكِ…' : 'Reading your skin…';
+
+  String get skinTypeScanLowConfidence => isArabic
+      ? 'الصورة مش واضحة كفاية. قرّبي وشكِ للضوء وحاولي تاني.'
+      : 'Photo wasn’t clear enough. Move closer to the light and try again.';
+
+  String get skinTypeScanError => isArabic
+      ? 'تعذّر تحليل نوع البشرة. جرّبي مرة أخرى.'
+      : 'Couldn’t analyze skin type. Please try again.';
+
+  String get skinTypeResultTitle =>
+      isArabic ? 'نتيجة نوع بشرتك' : 'Your skin-type result';
+
+  String skinTypeConfidence(int percent) => isArabic
+      ? 'ثقة التحليل: $percent٪'
+      : 'Analysis confidence: $percent%';
+
+  String get skinTypeSaveToProfile =>
+      isArabic ? 'احفظي في ملفك الشخصي' : 'Save to your profile';
+
+  String get skinTypeConfirmUpdate =>
+      isArabic ? 'أكّدي تحديث الملف' : 'Confirm profile update';
+
+  String get skinTypeCompareTitle =>
+      isArabic ? 'مقارنة مع ملفكِ الحالي' : 'Compared with your profile';
+
+  String skinTypeComparePrevious(String skinType, String sensitivity) =>
+      isArabic
+          ? 'كنتِ مسجّلة: $skinType — $sensitivity'
+          : 'Previously saved: $skinType — $sensitivity';
+
+  String skinTypeCompareNew(String skinType, String sensitivity) => isArabic
+      ? 'النتيجة الجديدة: $skinType — $sensitivity'
+      : 'New result: $skinType — $sensitivity';
+
+  String get skinTypeCompareHint => isArabic
+      ? 'التحديث هيغيّر نوع البشرة والحساسية في ملفكِ. لو حابة تفضّلي القديم، اضغطي «خلي القديم».'
+      : 'Updating will change skin type and sensitivity on your profile. Tap “Keep previous” to leave it as is.';
+
+  String get skinTypeKeepPrevious =>
+      isArabic ? 'خلي القديم' : 'Keep previous';
+
+  String get skinTypeMatchesProfile => isArabic
+      ? 'النتيجة مطابقة لما في ملفكِ بالفعل ✨'
+      : 'This matches what’s already on your profile ✨';
+
+  String get skinTypeSaved => isArabic
+      ? 'تم تحديث نوع البشرة والحساسية في ملفكِ.'
+      : 'Skin type and sensitivity updated on your profile.';
+
+  String get skinTypeSavedShort => isArabic ? 'اتحفظ ✓' : 'Saved ✓';
+
+  String get skinTypeSaveFailed => isArabic
+      ? 'ما قدرناش نحفظ النتيجة. حاولي تاني.'
+      : 'Couldn’t save the result. Please try again.';
+
+  String get skinTypeDone => isArabic ? 'تم' : 'Done';
+
+  String get skinTypeProfileCta => isArabic
+      ? 'اكتشفي نوع بشرتكِ والحساسية'
+      : 'Discover your skin type & sensitivity';
+
+  String get faceShapeHomeButton =>
+      isArabic ? 'شكل الوجه' : 'Face shape';
+
+  String get faceShapeScreenTitle =>
+      isArabic ? 'فحص شكل الوجه' : 'Face shape check';
+
+  String get faceShapeSubtitle => isArabic
+      ? 'التقطي سيلفي واضحة من الأمام — سيلوريا تحدد شكل وجهكِ.'
+      : 'Take a clear front selfie — Ciloria will classify your face shape.';
+
+  String get faceShapeAnalyze =>
+      isArabic ? 'اكتشفي شكل وجهكِ' : 'Discover my face shape';
+
+  String get faceShapePickCamera =>
+      isArabic ? 'الكاميرا' : 'Camera';
+
+  String get faceShapePickGallery =>
+      isArabic ? 'المعرض' : 'Gallery';
+
+  String get faceShapeShareButton =>
+      isArabic ? 'شارك النتيجة' : 'Share result';
+
+  String get faceShapeError => isArabic
+      ? 'تعذّر تحليل شكل الوجه. جرّبي صورة أوضح.'
+      : 'Couldn’t analyze face shape. Try a clearer photo.';
+
+  String get faceShapeLowConfidence => isArabic
+      ? 'الصورة مش واضحة كفاية لتحديد شكل وجهك بدقة، جربي تاني بإضاءة أوضح ووجه مواجه للكاميرا مباشرة'
+      : 'The photo isn’t clear enough to determine your face shape accurately. Try again with brighter light and your face straight toward the camera.';
+
+  String get faceShapeCoinsBanner => isArabic
+      ? 'أول فحص! ربحتِ 20 عملة ✨'
+      : 'First check! You earned 20 coins ✨';
+
+  String get faceShapeCueLabel =>
+      isArabic ? 'أبرز ملمح' : 'Key cue';
+
+  String get faceShapeBrandMark => 'Ciloria';
+
+  String faceShapeTitle(String shape) {
+    return switch (shape.toLowerCase()) {
+      'oval' => isArabic ? 'وجه بيضاوي' : 'Oval face',
+      'round' => isArabic ? 'وجه دائري' : 'Round face',
+      'square' => isArabic ? 'وجه مربّع' : 'Square face',
+      'heart' => isArabic ? 'وجه قلبي' : 'Heart-shaped face',
+      'diamond' => isArabic ? 'وجه ماسي' : 'Diamond face',
+      'oblong' => isArabic ? 'وجه مستطيل' : 'Oblong face',
+      _ => isArabic ? 'شكل وجهكِ' : 'Your face shape',
+    };
+  }
+
+  String faceShapeDescription(String shape) {
+    return switch (shape.toLowerCase()) {
+      'oval' => isArabic
+          ? 'توازن ناعم بين الجبهة والخدود والذقن — شكل مرن وسهل التنسيق.'
+          : 'A soft balance of forehead, cheeks, and chin — versatile and easy to style.',
+      'round' => isArabic
+          ? 'خطوط منحنية وعرض قريب من الطول — مظهر ممتلئ وشبابي.'
+          : 'Curved lines with similar width and length — full and youthful.',
+      'square' => isArabic
+          ? 'فك عريض وجبهة قوية بزوايا واضحة — حضور واثق.'
+          : 'A strong jaw and forehead with defined angles — confident presence.',
+      'heart' => isArabic
+          ? 'جبهة أعرض وذقن أنعم — شكل رومانسي وبارز عند الخدود.'
+          : 'A wider forehead tapering to a softer chin — romantic and cheekbone-forward.',
+      'diamond' => isArabic
+          ? 'عظام خد بارزة مع جبهة وذقن أضيق — توهّج هندسي أنيق.'
+          : 'High cheekbones with a narrower forehead and chin — sleek and sculpted.',
+      'oblong' => isArabic
+          ? 'وجه أطول من عرضه مع خط فك لطيف — إطلالة ممشوقة.'
+          : 'Longer than wide with a gentle jawline — elongated elegance.',
+      _ => isArabic
+          ? 'شكل وجهكِ فريد — استخدميه كدليل لتنسيق المكياج.'
+          : 'Your face shape is unique — use it as a makeup-harmony guide.',
+    };
+  }
+
+  String faceShapeWhy(String shape) {
+    return switch (shape.toLowerCase()) {
+      'oval' => isArabic
+          ? 'لأن نسب وجهكِ متوازنة من الجبهة حتى الذقن بدون زوايا حادة.'
+          : 'Because your proportions stay balanced from forehead to chin without sharp angles.',
+      'round' => isArabic
+          ? 'لأن عرض الخدود قريب من طول الوجه والخطوط ناعمة ومستديرة.'
+          : 'Because cheek width is close to face length with soft, rounded contours.',
+      'square' => isArabic
+          ? 'لأن عرض الجبهة والفك متقاربان مع زوايا فك أوضح.'
+          : 'Because forehead and jaw width are similar with a more angular jaw.',
+      'heart' => isArabic
+          ? 'لأن الجبهة أعرض نسبيًا والذقن أنحف وأدق.'
+          : 'Because the forehead reads wider while the chin tapers finer.',
+      'diamond' => isArabic
+          ? 'لأن أوسع نقطة عند عظام الخد والجبهة والذقن أضيق.'
+          : 'Because cheekbones are the widest point with a narrower forehead and chin.',
+      'oblong' => isArabic
+          ? 'لأن طول الوجه أوضح من عرضه والفك يبقى لطيفًا.'
+          : 'Because face length stands out over width with a softer jaw.',
+      _ => isArabic
+          ? 'بناءً على نسب الجبهة والخدود والذقن في صورتكِ.'
+          : 'Based on forehead, cheek, and chin proportions in your photo.',
+    };
+  }
+
+  String faceShapeSuits(String shape) {
+    return switch (shape.toLowerCase()) {
+      'oval' => isArabic
+          ? 'يناسبكِ أغلب قصات الحواجب والكونتور الخفيف — جرّبي لمسة برونزر على الخد.'
+          : 'Most brow shapes and soft contour suit you — try a light bronzer on the cheeks.',
+      'round' => isArabic
+          ? 'ارفعي الحواجب قليلاً وركّزي الهايلايتر أعلى الخد لإطالة بصرية.'
+          : 'Lift brows slightly and place highlighter high on the cheek for length.',
+      'square' => isArabic
+          ? 'ليّني الزوايا بكونتور منحني على الفك وخدود وردية ناعمة.'
+          : 'Soften angles with curved jaw contour and soft rosy cheeks.',
+      'heart' => isArabic
+          ? 'وازني الجبهة بشعر خفيف على الجوانب وركّزي اللمعان على الذقن.'
+          : 'Balance the forehead with soft side pieces and a touch of glow on the chin.',
+      'diamond' => isArabic
+          ? 'خفّفي عرض الخد بكونتور تحت العظمة وهايلايتر على الجبهة والذقن.'
+          : 'Ease cheek width with contour under the bone and glow on forehead and chin.',
+      'oblong' => isArabic
+          ? 'أضيفي عرضًا بصريًا بخدود أفقية وحواجب أقصر قليلًا.'
+          : 'Add visual width with horizontal blush and slightly shorter brows.',
+      _ => isArabic
+          ? 'اختاري مكياجًا يبرز توازن نسبكِ ويبقى لطيفًا على بشرتكِ.'
+          : 'Choose makeup that balances your proportions and stays kind to your skin.',
+    };
+  }
+
+  String faceShapeShareCaption(String shape) {
+    final title = faceShapeTitle(shape);
+    return isArabic
+        ? 'شكل وجهي مع سيلوريا: $title ✨'
+        : 'My face shape with Ciloria: $title ✨';
+  }
+
+  String get colorAnalysisHomeButton =>
+      isArabic ? 'تحليل الألوان' : 'Color analysis';
+
+  String get colorAnalysisScreenTitle =>
+      isArabic ? 'تحليل الألوان الشخصية' : 'Personal color analysis';
+
+  String get colorAnalysisSubtitle => isArabic
+      ? 'سيلفي بإضاءة طبيعية — سيلوريا تحدّد الـ undertone وموسمك اللوني.'
+      : 'A selfie in natural light — Ciloria finds your undertone and color season.';
+
+  String get colorAnalysisReuseSelfieHint => isArabic
+      ? 'هنستخدم نفس صورتك من فحص شكل الوجه. لو صورتها في إضاءة طبيعية (قرب شباك أو بره)، هتكون دقيقة لتحليل الألوان. لو صورتها بإضاءة لمبة، الأفضل نصور صورة جديدة لدقة أعلى'
+      : 'We’ll use the same photo from your face-shape check. If you took it in natural light (near a window or outdoors), it should be accurate for color analysis. If it was under lamp/artificial light, a new photo is better for higher accuracy.';
+
+  String get colorAnalysisReuseSamePhoto =>
+      isArabic ? 'استخدمي نفس الصورة' : 'Use the same photo';
+
+  String get colorAnalysisReuseTakeNew =>
+      isArabic ? 'صوّري صورة جديدة' : 'Take a new photo';
+
+  String get colorAnalysisAnalyze =>
+      isArabic ? 'اكتشفي ألوانكِ' : 'Discover my colors';
+
+  String get colorAnalysisPickCamera =>
+      isArabic ? 'الكاميرا' : 'Camera';
+
+  String get colorAnalysisPickGallery =>
+      isArabic ? 'المعرض' : 'Gallery';
+
+  String get colorAnalysisShareButton =>
+      isArabic ? 'شارك النتيجة' : 'Share result';
+
+  String get colorAnalysisError => isArabic
+      ? 'تعذّر تحليل الألوان. جرّبي صورة أوضح بإضاءة طبيعية.'
+      : 'Couldn’t analyze colors. Try a clearer photo in natural light.';
+
+  String get colorAnalysisLowConfidence => isArabic
+      ? 'الصورة مش واضحة كفاية لتحليل ألوانك بدقة. جربي تاني بإضاءة طبيعية أوضح (ضوء الشمس قرب نافذة) — الإضاءة الاصطناعية الصفراء أو القوية بتأثر على دقة undertone والموسم.'
+      : 'The photo isn’t clear enough for accurate color analysis. Try again in brighter natural daylight near a window — artificial/yellow lighting especially throws off undertone and season accuracy.';
+
+  String get colorAnalysisCoinsBanner => isArabic
+      ? 'أول تحليل ألوان! ربحتِ 20 عملة ✨'
+      : 'First color analysis! You earned 20 coins ✨';
+
+  String get colorAnalysisBrandMark => 'Ciloria';
+
+  String get colorAnalysisUndertoneHeading =>
+      isArabic ? 'الـ Undertone' : 'Undertone';
+
+  String get colorAnalysisPaletteHeading =>
+      isArabic ? 'لوحة ألوانكِ' : 'Your palette';
+
+  String get colorAnalysisVipLockedTitle => isArabic
+      ? 'الموسم التفصيلي (12 موسم) لـ VIP'
+      : '12-season detail is VIP';
+
+  String get colorAnalysisVipLockedBody => isArabic
+      ? 'باقتكِ الحالية تعرض الموسم الأساسي (4 مواسم). رقّي لـ VIP لتشوفي النوع الفرعي الدقيق ولوحة ألوانه الكاملة.'
+      : 'Your plan shows the basic 4-season type. Upgrade to VIP for your precise 12-season subtype and its full palette.';
+
+  String get profileColorSeasonTitle =>
+      isArabic ? 'موسمك اللوني' : 'Color season';
+
+  String colorUndertoneLabel(String undertone) {
+    return switch (undertone.toLowerCase()) {
+      'warm' => isArabic ? 'دافئ (Warm)' : 'Warm',
+      'cool' => isArabic ? 'بارد (Cool)' : 'Cool',
+      'neutral' => isArabic ? 'محايد (Neutral)' : 'Neutral',
+      _ => isArabic ? 'غير محدد' : 'Unspecified',
+    };
+  }
+
+  String colorSeasonBasicLabel(String season) {
+    return switch (season.toLowerCase()) {
+      'spring' => isArabic ? 'ربيع' : 'Spring',
+      'summer' => isArabic ? 'صيف' : 'Summer',
+      'autumn' => isArabic ? 'خريف' : 'Autumn',
+      'winter' => isArabic ? 'شتاء' : 'Winter',
+      _ => isArabic ? 'موسمك اللوني' : 'Your color season',
+    };
+  }
+
+  String colorSeasonDetailedLabel(String season) {
+    return switch (season.toLowerCase()) {
+      'light_spring' => isArabic ? 'ربيع فاتح' : 'Light Spring',
+      'true_spring' => isArabic ? 'ربيع صافٍ' : 'True Spring',
+      'bright_spring' => isArabic ? 'ربيع مشرق' : 'Bright Spring',
+      'light_summer' => isArabic ? 'صيف فاتح' : 'Light Summer',
+      'true_summer' => isArabic ? 'صيف صافٍ' : 'True Summer',
+      'soft_summer' => isArabic ? 'صيف ناعم' : 'Soft Summer',
+      'soft_autumn' => isArabic ? 'خريف ناعم' : 'Soft Autumn',
+      'true_autumn' => isArabic ? 'خريف صافٍ' : 'True Autumn',
+      'deep_autumn' => isArabic ? 'خريف عميق' : 'Deep Autumn',
+      'deep_winter' => isArabic ? 'شتاء عميق' : 'Deep Winter',
+      'true_winter' => isArabic ? 'شتاء صافٍ' : 'True Winter',
+      'bright_winter' => isArabic ? 'شتاء مشرق' : 'Bright Winter',
+      _ => colorSeasonBasicLabel(season),
+    };
+  }
+
+  String colorSeasonBasicDescription(String season) {
+    return switch (season.toLowerCase()) {
+      'spring' => isArabic
+          ? 'ألوان دافئة ومشرقة تضيء بشرتكِ — مرجان، خوخي، وأخضر تفاحي.'
+          : 'Warm, clear colors that light up your skin — coral, peach, and apple green.',
+      'summer' => isArabic
+          ? 'ألوان باردة وناعمة — وردي دخاني، لافندر، وأزرق رمادي هادئ.'
+          : 'Cool, soft colors — dusty rose, lavender, and quiet blue-gray.',
+      'autumn' => isArabic
+          ? 'ألوان ترابية غنية — خردل، زيتوني، ونحاسي يدفّئ ملامحكِ.'
+          : 'Rich earthy tones — mustard, olive, and copper that warm your features.',
+      'winter' => isArabic
+          ? 'تباين عالي وألوان نقية — أحمر جريء، كحلي، وأبيض ناصع.'
+          : 'High contrast and pure hues — bold red, navy, and crisp white.',
+      _ => isArabic
+          ? 'لوحة تناسب توازن ألوان بشرتكِ وشعركِ.'
+          : 'A palette that balances your skin and hair coloring.',
+    };
+  }
+
+  String colorSeasonDetailedDescription(String season) {
+    return switch (season.toLowerCase()) {
+      'light_spring' => isArabic
+          ? 'نسخة فاتحة من الربيع: ألوان شفافة وخفيفة بدون عمق ثقيل.'
+          : 'A light Spring subtype: sheer, airy colors without heavy depth.',
+      'true_spring' => isArabic
+          ? 'ربيع كلاسيكي دافئ ومشرق — توهّج واضح وصافٍ.'
+          : 'Classic warm, clear Spring — bright and sunny glow.',
+      'bright_spring' => isArabic
+          ? 'ربيع عالي التوهّج: ألوان زاهية ونظيفة مع لمسة باردة خفيفة.'
+          : 'High-clarity Spring: vivid, clean colors with a hint of cool brightness.',
+      'light_summer' => isArabic
+          ? 'صيف فاتح وناعم: ورديات وأزرق فاتح بلطف.'
+          : 'A light, soft Summer: gentle pinks and airy blues.',
+      'true_summer' => isArabic
+          ? 'صيف كلاسيكي بارد ومتوازن — أناقة هادئة.'
+          : 'Classic cool, balanced Summer — quiet elegance.',
+      'soft_summer' => isArabic
+          ? 'صيف مطفأ: ألوان رمادية-وردية منخفضة التشبع.'
+          : 'Muted Summer: soft gray-rose tones with low saturation.',
+      'soft_autumn' => isArabic
+          ? 'خريف ناعم: ترابيات لطيفة أقل حدة من الخريف العميق.'
+          : 'Soft Autumn: gentle earth tones softer than deep Autumn.',
+      'true_autumn' => isArabic
+          ? 'خريف كلاسيكي دافئ وغني — ذهبي ونحاسي.'
+          : 'Classic warm, rich Autumn — gold and copper.',
+      'deep_autumn' => isArabic
+          ? 'خريف عميق: درجات داكنة وكثيفة مع دفء واضح.'
+          : 'Deep Autumn: dense, dark tones with clear warmth.',
+      'deep_winter' => isArabic
+          ? 'شتاء عميق: تباين قوي وألوان داكنة نقية.'
+          : 'Deep Winter: strong contrast and pure dark hues.',
+      'true_winter' => isArabic
+          ? 'شتاء كلاسيكي بارد ونقي — أسود، أبيض، وأحمر جريء.'
+          : 'Classic cool, clear Winter — black, white, and bold red.',
+      'bright_winter' => isArabic
+          ? 'شتاء مشرق: ألوان عالية التشبع مع بريق حاد.'
+          : 'Bright Winter: high-saturation colors with sharp clarity.',
+      _ => colorSeasonBasicDescription(season),
+    };
+  }
+
+  String colorAnalysisShareCaption(String undertone, String season) {
+    return isArabic
+        ? 'تحليلي اللوني مع سيلوريا: $season · $undertone ✨'
+        : 'My Ciloria color analysis: $season · $undertone ✨';
+  }
+
+  String get treatmentCourseStartCta =>
+      isArabic ? 'بدء كورس علاجي' : 'Start treatment course';
+
+  String get treatmentCourseVipOnly => isArabic
+      ? 'الكورس العلاجي متاح لمشتركات سيلوريا VIP.'
+      : 'The treatment course is available on Ciloria VIP.';
+
+  String get treatmentCourseLoading => isArabic
+      ? 'سيلوريا بتجهّز كورسكِ العلاجي…'
+      : 'Ciloria is preparing your treatment course…';
+
+  String get treatmentCourseError => isArabic
+      ? 'تعذر إنشاء الكورس العلاجي. حاولي مرة أخرى.'
+      : 'Could not create the treatment course. Please try again.';
+
+  String get treatmentCourseProductsTitle => isArabic
+      ? 'منتجات الكورس (منتج أو اتنين بس)'
+      : 'Course products (1–2 only)';
+
+
+
+
+  String get treatmentCourseActiveTitle =>
+      isArabic ? 'كورس تطور البشرة ✨' : 'Skin progress course ✨';
+
+  String treatmentCourseDayLabel(int day, int total) => isArabic
+      ? 'اليوم $day من $total'
+      : 'Day $day of $total';
+
+  String treatmentCourseCheckInsLabel(int count) => isArabic
+      ? '$count صورة متابعة'
+      : '$count progress photos';
+
+  String get treatmentCourseContinueCta =>
+      isArabic ? 'تصوير متابعة' : 'Take progress photo';
+
+  String get treatmentCourseEndedTitle => isArabic
+      ? 'انتهت مدة الكورس العلاجي 💛'
+      : 'Your treatment course has ended 💛';
+
+  String get treatmentCourseEndedBody => isArabic
+      ? 'اضغطي لمشاهدة صورة قبل وبعد ومتابعة النتيجة.'
+      : 'Tap to view your before & after and see the result.';
+
+  String get treatmentCourseEndedNeedMore => isArabic
+      ? 'انتهى الكورس. لمتابعة قبل/بعد لازم تكوني صوّرتي الوجه 5 مرات على الأقل خلال الـ15 يوم.'
+      : 'Course ended. Before/after unlocks after at least 5 face photos during the 15 days.';
+
+  String get treatmentCourseCompareTitle =>
+      isArabic ? 'قبل وبعد 🪞' : 'Before & after 🪞';
+
+  String get treatmentCourseBefore => isArabic ? 'قبل' : 'Before';
+
+  String get treatmentCourseAfter => isArabic ? 'بعد' : 'After';
+
+  String get subscriptionChooseStandard =>
+      isArabic ? 'اشتركي في سيلوريا العادية الآن' : 'Subscribe to Ciloria Standard';
+
+  String get subscriptionChooseVip =>
+      isArabic ? 'اشتركي في سيلوريا VIP الآن' : 'Subscribe to Ciloria VIP';
+
+  String get subscriptionChooseLuxury => subscriptionChooseVip;
+
+  String get subscriptionPaymentsComingSoon => isArabic
+      ? 'تعذر بدء الدفع الآن. تحققي من إعدادات Paymob أو جرّبي لاحقاً.'
+      : 'Could not start checkout. Check Paymob setup or try again later.';
+
+  String get subscriptionCheckoutError => isArabic
+      ? 'تعذر إنشاء جلسة الدفع. حاولي مرة أخرى.'
+      : 'Could not create the payment session. Please try again.';
+
+  String get subscriptionStatusError => isArabic
+      ? 'تعذر التحقق من حالة الاشتراك.'
+      : 'Could not verify subscription status.';
+
+  String get subscriptionPayTitle =>
+      isArabic ? 'إتمام الدفع' : 'Complete payment';
+
+  String get subscriptionActivatedCard => isArabic
+      ? 'تم تفعيل اشتراك سيلوريا بنجاح ✨'
+      : 'Ciloria subscription activated successfully ✨';
+
+  String get subscriptionPaymentFailed => isArabic
+      ? 'لم تكتمل عملية الدفع. يمكنك المحاولة مجدداً.'
+      : 'Payment was not completed. You can try again.';
+
+  String get subscriptionPromoTitle => isArabic
+      ? 'كود الخصم / الدعوة'
+      : 'Promo / invite code';
+
+  String get subscriptionPromoHint =>
+      isArabic ? 'أدخلي كود الدعوة' : 'Enter invite code';
+
+  String get subscriptionPromoActivate =>
+      isArabic ? 'تفعيل' : 'Activate';
+
+  String get subscriptionPromoInvalid => isArabic
+      ? 'الكود غير صالح. تحققي منه وحاولي مجدداً.'
+      : 'Invalid code. Please check and try again.';
+
+  String get subscriptionConfettiTitle => isArabic
+      ? 'مرحباً بكِ في سيلوريا VIP ✨'
+      : 'Welcome to Ciloria VIP ✨';
+
+  String get subscriptionConfettiBody => isArabic
+      ? 'تم تفعيل باقة VIP مجاناً لمدة 3 أشهر. استمتعي بكل المزايا الفاخرة.'
+      : 'VIP is unlocked free for 3 months. Enjoy every premium perk.';
+
+  String get subscriptionConfettiCta =>
+      isArabic ? 'ابدئي الرحلة' : 'Start exploring';
+
+  String subscriptionActiveLabel(String tier, DateTime? expiresAt) {
+    final name = subscriptionTierLabel(tier);
+    if (expiresAt == null) {
+      return isArabic ? 'باقتكِ الحالية: $name' : 'Current plan: $name';
+    }
+    final date =
+        '${expiresAt.year}-${expiresAt.month.toString().padLeft(2, '0')}-${expiresAt.day.toString().padLeft(2, '0')}';
+    return isArabic
+        ? 'باقتكِ الحالية: $name حتى $date'
+        : 'Current plan: $name until $date';
+  }
+
+  String get profileNotificationMorningTime =>
+      isArabic ? 'وقت تنبيه الصباح' : 'Morning reminder time';
+
+  String get profileNotificationEveningTime =>
+      isArabic ? 'وقت تنبيه المساء' : 'Evening reminder time';
+
+  String get profileNotificationDailyTipTitle =>
+      isArabic ? 'التنبيه اليومي (النصيحة)' : 'Daily tip reminder';
+
+  String get profileNotificationDailyTipFixed => isArabic
+      ? 'ثابت على الساعة 8:00 صباحاً'
+      : 'Fixed at 8:00 AM';
+
+  String get profileSkinTypeTitle => isArabic ? 'نوع البشرة' : 'Skin type';
+
+  String get profileFaceShapeTitle =>
+      isArabic ? 'شكل الوجه' : 'Face shape';
+
+  String get profileSensitivityTitle =>
+
+      isArabic ? 'مستوى الحساسية' : 'Sensitivity';
+
+  String get profileCycleLengthTitle =>
+
+      isArabic ? 'مدة الدورة' : 'Cycle length';
+
+  String get profilePeriodLengthTitle =>
+
+      isArabic ? 'مدة الطمث' : 'Period length';
+
+  String get profileLastPeriodTitle =>
+
+      isArabic ? 'تاريخ آخر دورة' : 'Last period date';
+
+  String get profileUpdateSkin =>
+
+      isArabic ? 'تحديث بيانات بشرتكِ' : 'Update skin profile';
+
+  String get profileLogout => isArabic ? 'تسجيل الخروج' : 'Sign out';
+
+  String get profileDeleteAccount =>
+      isArabic ? 'حذف حسابي' : 'Delete my account';
+
+  String get semanticsDeleteAccount =>
+      isArabic ? 'حذف حسابي' : 'Delete my account';
+
+  String get profileDeleteAccountTitle =>
+      isArabic ? 'حذف الحساب نهائيًا؟' : 'Delete your account permanently?';
+
+  String get profileDeleteAccountBody => isArabic
+      ? 'هنحذف بيانات بشرتكِ، الروتين، الفحوصات، الشات، وسجل استخدامكِ من سيرفراتنا. القرار نهائي ومش هينفع تتراجعي عنه.\n\nمهم: لو عندكِ اشتراك نشط من متجر التطبيقات، حذف الحساب من Ciloria لا يلغي الاشتراك تلقائيًا — ألغي الاشتراك من إعدادات المتجر على جهازكِ لو حابة توقفيه.'
+      : 'We’ll delete your skin profile, routines, scans, chat, and usage data from our servers. This can’t be undone.\n\nImportant: if you have an active app-store subscription, deleting your Ciloria account does not cancel that subscription — cancel it in your device’s App Store or Google Play settings if you want billing to stop.';
+
+  String get profileDeleteAccountPasswordLabel =>
+      isArabic ? 'أدخلي كلمة السر للتأكيد' : 'Re-enter your password to confirm';
+
+  String get profileDeleteAccountConfirmCta =>
+      isArabic ? 'نعم، احذفي حسابي' : 'Yes, delete my account';
+
+  String get profileDeleteAccountPasswordRequired =>
+      isArabic ? 'كلمة السر مطلوبة' : 'Password is required';
+
+  String get profileDeleteAccountWrongPassword => isArabic
+      ? 'كلمة السر مش صحيحة'
+      : 'That password isn’t correct';
+
+  String get deleteAccountError => isArabic
+      ? 'ما قدرناش نحذف الحساب دلوقتي. حاولي تاني.'
+      : 'We couldn’t delete the account right now. Please try again.';
+
+  String get supportTitle => isArabic ? 'الدعم الفني' : 'Support';
+
+  String get supportSubtitle => isArabic
+      ? 'قوليلنا إيه اللي محتاجة مساعدة فيه — هنرد عليكِ على إيميلكِ.'
+      : 'Tell us what you need help with — we’ll reply to your email.';
+
+  String get supportEmailLabel => isArabic ? 'إيميلكِ' : 'Your email';
+
+  String get supportEmailInvalid =>
+      isArabic ? 'اكتبي إيميل صالح' : 'Enter a valid email';
+
+  String get supportSubjectLabel => isArabic ? 'الموضوع' : 'Subject';
+
+  String get supportSubjectInvalid => isArabic
+      ? 'اكتبي موضوعًا أوضح شوية'
+      : 'Please enter a clearer subject';
+
+  String get supportBodyLabel => isArabic ? 'وصف المشكلة' : 'Describe the issue';
+
+  String get supportBodyInvalid => isArabic
+      ? 'اكتبي تفاصيل أكتر عن المشكلة'
+      : 'Please add a bit more detail';
+
+  String get supportSendButton => isArabic ? 'إرسال' : 'Send';
+
+  String get supportSuccessMessage => isArabic
+      ? 'وصلتنا رسالتك، هنرد عليكِ خلال 24-48 ساعة على إيميلك 🌸'
+      : 'We got your message — we’ll reply to your email within 24–48 hours 🌸';
+
+  String get supportSendError => isArabic
+      ? 'تعذّر إرسال الرسالة دلوقتي. حاولي بعد شوية.'
+      : 'Couldn’t send the message right now. Please try again shortly.';
+
+  String supportMetaHint(String tier, String version) => isArabic
+      ? 'هيوصل مع الرسالة: اشتراككِ ($tier) ونسخة التطبيق ($version).'
+      : 'We’ll include your plan ($tier) and app version ($version).';
+
+  String get profileLogoutTitle => isArabic ? 'تسجيل الخروج' : 'Sign out';
+
+  String get profileLogoutConfirm => isArabic
+
+      ? 'هل أنتِ متأكدة من تسجيل الخروج؟'
+
+      : 'Are you sure you want to sign out?';
+
+  String get cancel => isArabic ? 'إلغاء' : 'Cancel';
+
+  /// Icon-only controls — TalkBack / VoiceOver labels (also used as tooltips).
+  String get semanticsShowPassword =>
+      isArabic ? 'إظهار كلمة المرور' : 'Show password';
+
+  String get semanticsHidePassword =>
+      isArabic ? 'إخفاء كلمة المرور' : 'Hide password';
+
+  String get semanticsBack => isArabic ? 'رجوع' : 'Back';
+
+  String get semanticsClosePayment =>
+      isArabic ? 'إغلاق الدفع' : 'Close payment';
+
+  String get unspecified => isArabic ? 'غير محدد' : 'Not set';
+
+
+
+
+  String get sessionExpired => isArabic
+
+      ? 'انتهت الجلسة. يرجى تسجيل الدخول مجدداً.'
+
+      : 'Your session expired. Please sign in again.';
+
+  String get onboardingPickAnswer => isArabic
+
+      ? 'الرجاء اختيار إجابة لمساعدتكِ بشكل أفضل ✨'
+
+      : 'Please choose an answer so we can personalize your experience ✨';
+
+  String get onboardingStepSkinTitle =>
+      isArabic ? 'ما نوع بشرتكِ؟' : 'What is your skin type?';
+
+  String get onboardingStepSkinSubtitle => isArabic
+      ? 'اختياركِ يساعدنا على تخصيص روتين العناية المناسب لكِ.'
+      : 'Your choice helps us personalize the right skincare routine for you.';
+
+  String get onboardingStepSensitivityTitle => isArabic
+      ? 'هل بشرتكِ حساسة؟'
+      : 'Is your skin sensitive?';
+
+  String get onboardingStepSensitivitySubtitle => isArabic
+      ? 'البشرة الحساسة تحتاج مكونات لطيفة وخالية من المهيجات.'
+      : 'Sensitive skin benefits from gentle, non-irritating ingredients.';
+
+  String get onboardingStepCycleTitle => isArabic
+      ? 'معلومات الدورة الشهرية'
+      : 'Menstrual cycle details';
+
+  String get onboardingStepCycleSubtitle => isArabic
+      ? 'هذه البيانات تساعدنا على ربط العناية بمراحل دورتكِ.'
+      : 'This helps us align skincare tips with your cycle phases.';
+
+  String get onboardingSensitiveYes => isArabic ? 'نعم' : 'Yes';
+
+  String get onboardingSensitiveYesSub => isArabic
+      ? 'تظهر احمراراً أو تهيجاً بسهولة'
+      : 'I get redness or irritation easily';
+
+  String get onboardingSensitiveNo => isArabic ? 'لا' : 'No';
+
+  String get onboardingSensitiveNoSub => isArabic
+      ? 'بشرتي تتحمل معظم المنتجات'
+      : 'My skin tolerates most products';
+
+  String get onboardingCycleLengthLabel =>
+      isArabic ? 'مدة الدورة (يوم)' : 'Cycle length (days)';
+
+  String get onboardingPeriodLengthLabel =>
+      isArabic ? 'مدة الطمث (يوم)' : 'Period length (days)';
+
+  String get onboardingLastPeriodLabel =>
+      isArabic ? 'تاريخ آخر دورة' : 'Last period start date';
+
+  String get onboardingPickDateHint => isArabic
+      ? 'اضغطي لاختيار التاريخ'
+      : 'Tap to choose a date';
+
+  String get onboardingLastPeriodHelp => onboardingLastPeriodLabel;
+
+  String get onboardingBack => isArabic ? 'رجوع' : 'Back';
+
+  String get onboardingNext => isArabic ? 'التالي' : 'Next';
+
+  String get onboardingFinish =>
+      isArabic ? 'اكتشفي روتينكِ' : 'See my routine';
+
+  String get onboardingCycleLengthInvalid => isArabic
+      ? 'مدة الدورة يجب أن تكون بين 20 و 45 يوماً.'
+      : 'Cycle length must be between 20 and 45 days.';
+
+  String get onboardingPeriodLengthInvalid => isArabic
+      ? 'مدة الطمث يجب أن تكون بين 2 و 10 أيام.'
+      : 'Period length must be between 2 and 10 days.';
+
+  String get onboardingLastPeriodRequired => isArabic
+      ? 'يرجى اختيار تاريخ آخر دورة.'
+      : 'Please select your last period start date.';
+
+  String get onboardingProfileSaveFailed => isArabic
+      ? 'تعذر حفظ ملف البشرة.'
+      : 'Could not save your skin profile.';
+
+  String get homeGreeting => isArabic ? 'مرحباً بكِ ✨' : 'Welcome ✨';
+
+  String homeGreetingNamed(String name) {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) {
+      return homeGreeting;
+    }
+    final first = trimmed.split(RegExp(r'\s+')).first;
+    return isArabic ? 'مرحباً يا $first 💕' : 'Hi $first 💕';
+  }
+
+  /// Time-aware personal greeting for the Home hero (name + time of day).
+  String homeGreetingForNow(String name) {
+    final hour = DateTime.now().hour;
+    final trimmed = name.trim();
+    final first = trimmed.isEmpty
+        ? ''
+        : trimmed.split(RegExp(r'\s+')).first;
+
+    if (isArabic) {
+      final salam = hour < 12
+          ? 'صباح الخير'
+          : hour < 17
+          ? 'نهاركِ سعيد'
+          : hour < 22
+          ? 'مساء الخير'
+          : 'تصبحين على خير';
+      if (first.isEmpty) {
+        return '$salam 💕';
+      }
+      return '$salam يا $first 💕';
+    }
+
+    final salam = hour < 12
+        ? 'Good morning'
+        : hour < 17
+        ? 'Good afternoon'
+        : hour < 22
+        ? 'Good evening'
+        : 'Good night';
+    if (first.isEmpty) {
+      return '$salam 💕';
+    }
+    return '$salam, $first 💕';
+  }
+
+  String get homeSubtitle => isArabic
+      ? 'روتينكِ اليومي مخصص لكِ بناءً على تحليل سيلوريا'
+      : 'Your daily routine, personalized by Ciloria';
+
+  String get homeScanOrbTitle =>
+      isArabic ? 'افحصي منتجكِ' : 'Scan your product';
+
+  String get homeScanOrbSubtitle => isArabic
+      ? 'صوري قائمة المكونات… وسيلوريا تحللها بلطف'
+      : 'Photograph the ingredients — Ciloria analyzes them gently';
+
+  String get homeShortcutRoutine => isArabic ? 'الروتين' : 'Routine';
+
+
+  String get cycleTimelineTitle =>
+      isArabic ? 'تايملاين دورتكِ' : 'Your cycle timeline';
+
+  String cycleTimelineDay(int day, int length) => isArabic
+      ? 'اليوم $day من $length'
+      : 'Day $day of $length';
+
+  String get cyclePhaseMenstrual =>
+      isArabic ? 'مرحلة الحيض' : 'Menstrual phase';
+  String get cyclePhaseFollicular =>
+      isArabic ? 'المرحلة الجريبية' : 'Follicular phase';
+  String get cyclePhaseOvulation =>
+      isArabic ? 'مرحلة التبويض' : 'Ovulation phase';
+  String get cyclePhaseLuteal =>
+      isArabic ? 'المرحلة الأصفرية' : 'Luteal phase';
+
+  String get cycleHintMenstrual => isArabic
+      ? 'بشرة حساسة أكتر — لطفي الروتين وركّزي على الترطيب الهادئ.'
+      : 'Skin can feel more sensitive — keep the routine gentle and hydrating.';
+  String get cycleHintFollicular => isArabic
+      ? 'طاقة البشرة بتطلع تاني — وقت مناسب للتفتيح والفيتامينات.'
+      : 'Skin energy rises again — a nice window for brightening actives.';
+  String get cycleHintOvulation => isArabic
+      ? 'غالباً بشرة أنضر دلوقتي — حافظي على التوازن من غير مبالغة.'
+      : 'Skin often looks its brightest — keep balance without overdoing actives.';
+  String get cycleHintLuteal => isArabic
+      ? 'ممكن تظهر حبوب أو دهون — ثبّتي الروتين واهتمي بالتهدئة.'
+      : 'Breakouts or oiliness may show up — stay consistent and soothing.';
+
+  String routineCycleBanner(String phaseName, String reason) => isArabic
+      ? 'غيّرنا روتينك شوية بسبب مرحلتك الحالية $phaseName — $reason'
+      : 'We gently adjusted your routine for your current $phaseName — $reason';
+
+  String get routineCycleReasonMenstrual => isArabic
+      ? 'خفّفنا تكرار المكونات القوية وركّزنا على الترطيب اللطيف'
+      : 'we dialed down strong actives and focused on gentle hydration';
+
+  String get routineCycleReasonFollicular => isArabic
+      ? 'بشرتكِ بتتحمّل أكتر، فرفعنا تكرار المكونات الفعّالة تدريجيًا'
+      : 'your skin usually tolerates more, so we gently increased active frequency';
+
+  String get routineCycleReasonOvulation => isArabic
+      ? 'روتينك الأساسي فضل زي ما هو تقريبًا من غير تعديل كبير'
+      : 'your baseline routine stays mostly the same with minimal change';
+
+  String get routineCycleReasonLuteal => isArabic
+      ? 'ركّزنا على تنظيف أعمق شوية وتوازن الزيوت، وتجنبنا المنتجات التقيلة'
+      : 'we leaned into slightly deeper cleanse and oil balance, avoiding heavy formulas';
+
+  String get routineCycleBannerDismiss =>
+      isArabic ? 'إخفاء' : 'Dismiss';
+
+  String get routineCycleBannerShowAgain => isArabic
+      ? 'عرض ملاحظة الدورة'
+      : 'Show cycle note';
+
+  String get cycleTimelineLeftInPhase =>
+      isArabic ? 'متبقي في المرحلة' : 'Left in this phase';
+
+  String get cycleTimelineUntilPeriod =>
+      isArabic ? 'لحد الدورة الجاية' : 'Until next period';
+
+  String cycleTimelineDaysCount(int days) {
+    if (isArabic) {
+      if (days <= 0) {
+        return 'اليوم';
+      }
+      if (days == 1) {
+        return 'يوم واحد';
+      }
+      if (days == 2) {
+        return 'يومان';
+      }
+      if (days >= 3 && days <= 10) {
+        return '$days أيام';
+      }
+      return '$days يوم';
+    }
+    if (days <= 0) {
+      return 'Today';
+    }
+    if (days == 1) {
+      return '1 day';
+    }
+    return '$days days';
+  }
+
+
+  String get homeLoading => isArabic
+
+      ? 'سيلوريا تجهّز روتينكِ...'
+
+      : 'Ciloria is preparing your routine...';
+
+  String get homeEmptyRoutineTitle => isArabic
+      ? 'روتينكِ لسه بيتحضّر'
+      : 'Your routine isn’t ready yet';
+
+  String get homeEmptyRoutineBody => isArabic
+      ? 'اضغطي إعادة المحاولة وهنجهّزلكِ روتين صباحي ومسائي مناسب لبشرتكِ.'
+      : 'Tap try again and we’ll build a morning and evening routine for your skin.';
+
+  String get routineMorningCompleteMessage => isArabic
+      ? 'روتينك الصباحي خلص، عاشت الأيادي 🌸'
+      : 'Morning routine done — well done 🌸';
+
+  String get routineEveningCompleteMessage => isArabic
+      ? 'روتينك المسائي خلص، عاشت الأيادي 🌙'
+      : 'Evening routine done — well done 🌙';
+
+  String get homeMorningRoutine =>
+
+      isArabic ? 'روتين صباحي' : 'Morning routine';
+
+  String get homeEveningRoutine =>
+
+      isArabic ? 'روتين مسائي' : 'Evening routine';
+
+  String get homeExpertAdvice => isArabic
+      ? 'نصيحة سيلوريا اليومية 💡'
+      : 'Ciloria daily tip 💡';
+
+  String get weatherWeekShow =>
+      isArabic ? 'شوفي باقي الأسبوع' : 'See the rest of the week';
+
+  String get weatherWeekHide =>
+      isArabic ? 'إخفاء نظرة الأسبوع' : 'Hide week outlook';
+
+  /// Short weekday label for the tip-card strip (`DateTime.weekday`: Mon=1 … Sun=7).
+  String weatherWeekdayShort(int weekday) {
+    if (isArabic) {
+      return switch (weekday) {
+        DateTime.monday => 'إثن',
+        DateTime.tuesday => 'ثلا',
+        DateTime.wednesday => 'أرب',
+        DateTime.thursday => 'خمي',
+        DateTime.friday => 'جمع',
+        DateTime.saturday => 'سبت',
+        DateTime.sunday => 'أحد',
+        _ => '',
+      };
+    }
+    return switch (weekday) {
+      DateTime.monday => 'Mon',
+      DateTime.tuesday => 'Tue',
+      DateTime.wednesday => 'Wed',
+      DateTime.thursday => 'Thu',
+      DateTime.friday => 'Fri',
+      DateTime.saturday => 'Sat',
+      DateTime.sunday => 'Sun',
+      _ => '',
+    };
+  }
+
+  String get comfortPromptTitle =>
+      isArabic ? 'بشرتك حاسة إزاي؟' : 'How does your skin feel?';
+
+  String get comfortPromptSubtitle => isArabic
+      ? 'اختياري تمامًا — تقدري تتخطي في أي وقت'
+      : 'Totally optional — you can skip anytime';
+
+  String get comfortPromptComfortable =>
+      isArabic ? 'مرتاحة 🙂' : 'Comfortable 🙂';
+
+  String get comfortPromptIrritated =>
+      isArabic ? 'فيها شوية تهيج' : 'A little irritated';
+
+  String get comfortPromptSkip => isArabic ? 'تخطي' : 'Skip';
+
+  String get irritationNoticeTitle =>
+      isArabic ? 'لاحظنا حاجة' : 'We noticed something';
+
+  String irritationNoticeProductBody(
+    String productName,
+    int hits,
+    int total,
+  ) =>
+      isArabic
+          ? 'المنتج «$productName» ظهر في $hits من $total مرات قريبة من إشارات تهيج. مش تأكيد — مجرد ملاحظة هادية للمتابعة.'
+          : '“$productName” showed up in $hits of $total uses near irritation signals. Not a diagnosis — just a gentle note to watch.';
+
+  String irritationNoticeIngredientBody(
+    String ingredient,
+    int hits,
+    int total,
+  ) =>
+      isArabic
+          ? 'المكوّن «$ingredient» ظهر مشتركًا في منتجات ارتبطت بـ $hits من $total استخدامات قريبة من تهيج. أضفناه لقائمة مشتبهات الشخصية بهدوء.'
+          : '“$ingredient” showed up across products linked in $hits of $total uses near irritation. We quietly added it to your personal watch list.';
+
+  String get personalSuspectsTitle => isArabic
+      ? 'مكونات مشتبه فيها شخصيًا'
+      : 'Personal ingredient watch list';
+
+  String get personalSuspectsEmpty => isArabic
+      ? 'لسه مفيش مكونات هنا. محقق التهيج بيضيف ملاحظات بس بعد عتبة واضحة.'
+      : 'Nothing here yet. The irritation detective only adds notes after a clear threshold.';
+
+  String get irritationScanAccuracyTip => isArabic
+      ? 'امسحي منتجاتك عشان دقة أعلى في اكتشاف التهيج'
+      : 'Scan your products for higher irritation-detection accuracy';
+
+  String personalSuspectScanHit(String names) => isArabic
+      ? 'المنتج ده فيه مكوّن من قائمة المشتبهات الشخصية عندكِ: $names. خدي بالك بهدوء — مش حكم نهائي.'
+      : 'This product includes something from your personal watch list: $names. A gentle heads-up — not a final verdict.';
+
+  String get homeMorningSection =>
+      isArabic ? 'الصباح ☀️' : 'Morning ☀️';
+
+  String get homeEveningSection =>
+      isArabic ? 'المساء 🌙' : 'Evening 🌙';
+
+  String get homeOwnedProductsButton => isArabic
+      ? 'توليد روتين من منتجاتي الحالية 🧴'
+      : 'Build routine from my products 🧴';
+
+  String get homeRoutineSourceProfile => isArabic
+      ? 'روتين الملف الشخصي'
+      : 'Profile routine';
+
+  String get homeRoutineSourceProducts => isArabic
+      ? 'روتين منتجاتي'
+      : 'My products routine';
+
+  String get homeSwitchToProfileRoutine => isArabic
+      ? 'العودة لروتين الملف الشخصي'
+      : 'Back to profile routine';
+
+  String get homeSwitchToProductsRoutine => isArabic
+      ? 'عرض روتين المنتجات المحفوظ'
+      : 'Show saved products routine';
+
+  String get homeMissingStepsTitle => isArabic
+      ? 'خطوات أساسية ناقصة'
+      : 'Missing essentials';
+
+
+
+
+  String get ownedProductsMissingTitle => isArabic
+      ? 'منتجات ناقصة في روتينكِ'
+      : 'Missing items in your routine';
+
+  String get ownedProductsMissingBody => isArabic
+      ? 'سيلوريا لاحظت خطوات أساسية غير مغطاة بمنتجاتكِ الحالية. أضيفي المنتجات الناقصة لرفّكِ ثم أعيدي بناء الروتين.'
+      : 'Ciloria noticed essential steps not covered by your current products. Add the missing items to your shelf, then rebuild the routine.';
+
+  String get dialogOk => isArabic ? 'حسناً' : 'OK';
+
+  String get scanHistoryTitle =>
+      isArabic ? 'أرشيف الفحوصات' : 'Scan history';
+
+  String get scanHistoryEmpty => isArabic
+      ? 'لم تفحصي أي منتج بعد. ابدئي بفحص أول منتج من شاشة الفحص.'
+      : 'No scans yet. Start from the scan screen.';
+
+  String get scanHistoryReportTitle =>
+      isArabic ? 'تقرير الفحص' : 'Scan report';
+
+  String get scanHistoryOpen =>
+      isArabic ? 'أرشيف الفحوصات' : 'Scan archive';
+
+  String get scanBadgeSafe => isArabic ? 'آمن' : 'Safe';
+
+  String get scanBadgeCaution => isArabic ? 'حذر' : 'Caution';
+
+  String get scanHistoryLoadError => isArabic
+      ? 'تعذر تحميل أرشيف الفحوصات.'
+      : 'Could not load scan history.';
+
+  String get ownedProductsTitle => isArabic
+      ? 'رف منتجاتي'
+      : 'My product shelf';
+
+  String get ownedProductsSubtitle => isArabic
+      ? 'أدخلي أسماء المنتجات التي تملكينها أو اختاري من الأرشيف، وسيلوريا ترتّب لكِ جدولاً آمناً.'
+      : 'Enter product names or pick from your scan archive, and Ciloria will schedule them safely.';
+
+  String get ownedProductsHint => isArabic
+      ? 'مثال: غسول CeraVe، سيروم Niacinamide، مرطب La Roche...'
+      : 'e.g. CeraVe cleanser, niacinamide serum, La Roche moisturizer...';
+
+  String get ownedProductsFromArchive => isArabic
+      ? 'من أرشيف الفحوصات'
+      : 'From scan archive';
+
+  String get ownedProductsNoArchive => isArabic
+      ? 'لا توجد منتجات في الأرشيف بعد.'
+      : 'No archived products yet.';
+
+  String get ownedProductsBuildButton => isArabic
+      ? 'بناء الروتين المخصص 🧪'
+      : 'Build my custom routine 🧪';
+
+  String get ownedProductsEmptyError => isArabic
+      ? 'أضيفي منتجاً واحداً على الأقل.'
+      : 'Add at least one product.';
+
+  String get routineFromProductsError => isArabic
+      ? 'تعذر بناء الروتين من منتجاتك.'
+      : 'Could not build a routine from your products.';
+
+  String get dailyTipLoadError => isArabic
+      ? 'تعذر تحميل النصيحة اليومية.'
+      : 'Could not load today\'s tip.';
+
+  String get homeRetry => isArabic ? 'إعادة المحاولة' : 'Try again';
+
+  String get homeScanTooltip =>
+
+      isArabic ? 'فحص المكونات' : 'Scan ingredients';
+
+  String get homeProfileTooltip =>
+
+      isArabic ? 'الملف الشخصي' : 'Profile';
+
+  String get skinYour => isArabic ? 'بشرتكِ' : 'Your skin';
+
+  String skinTypeLabel(String? skinType) {
+
+    return switch (skinType?.toLowerCase()) {
+
+      'oily' => isArabic ? 'بشرة دهنية' : 'Oily skin',
+
+      'dry' => isArabic ? 'بشرة جافة' : 'Dry skin',
+
+      'combination' => isArabic ? 'بشرة مختلطة' : 'Combination skin',
+
+      'normal' => isArabic ? 'بشرة عادية' : 'Normal skin',
+
+      'sensitive' => isArabic ? 'بشرة حساسة' : 'Sensitive skin',
+
+      _ => skinYour,
+
+    };
+
+  }
+
+  String skinTypeShort(String? skinType) {
+
+    return switch (skinType?.toLowerCase()) {
+
+      'oily' => isArabic ? 'دهنية' : 'Oily',
+
+      'dry' => isArabic ? 'جافة' : 'Dry',
+
+      'combination' => isArabic ? 'مختلطة' : 'Combination',
+
+      'normal' => isArabic ? 'عادية' : 'Normal',
+
+      'sensitive' => isArabic ? 'حساسة' : 'Sensitive',
+
+      _ => unspecified,
+
+    };
+
+  }
+
+  String sensitivityLabel(String? value) {
+
+    final normalized = value?.toLowerCase() ?? '';
+
+    if (normalized.contains('high') ||
+
+        normalized.contains('sensitive') ||
+
+        normalized.contains('حساس')) {
+
+      return isArabic ? 'حساسية عالية' : 'High sensitivity';
+
+    }
+
+    if (normalized.contains('medium') ||
+        normalized.contains('moderate') ||
+        normalized.contains('متوسط')) {
+      return isArabic ? 'حساسية متوسطة' : 'Moderate sensitivity';
+    }
+
+    if (normalized.contains('low') ||
+
+        normalized.contains('normal') ||
+
+        normalized.contains('غير')) {
+
+      return isArabic ? 'حساسية منخفضة' : 'Low sensitivity';
+
+    }
+
+    return unspecified;
+
+  }
+
+  String daysUnit(int? days) {
+
+    if (days == null) {
+
+      return '--';
+
+    }
+
+    return isArabic ? '$days يوم' : '$days days';
+
+  }
+
+  String get scanTitle => isArabic ? 'فحص المكونات' : 'Ingredient scan';
+
+  String get scanCaptureTitle => isArabic
+      ? 'صوّري المنتج بوضوح'
+      : 'Photograph your product clearly';
+
+  String get scanCaptureSubtitle => isArabic
+      ? 'سيلوريا تقرأ اسم المنتج أو قائمة المكونات، وتبحث عن التركيبة الحقيقية قبل التحليل.'
+      : 'Ciloria reads the product name or ingredients list, looks up the real formula, then analyzes it.';
+
+  String get scanCameraButton =>
+
+      isArabic ? 'تصوير بالكاميرا 📸' : 'Take photo 📸';
+
+  String get scanGalleryButton =>
+
+      isArabic ? 'اختيار من الاستوديو 🖼️' : 'Choose from gallery 🖼️';
+
+  String get scanChangeImage =>
+
+      isArabic ? 'تغيير الصورة' : 'Change image';
+
+  String get scanStartButton =>
+
+      isArabic ? 'ابدئي الفحص 🧪' : 'Start scan 🧪';
+
+  String get scanAnalyzing => isArabic
+
+      ? 'سيلوريا تقرأ المكونات\nوتحللها كيميائياً... ⏳'
+
+      : 'Ciloria is reading and analyzing\ningredients... ⏳';
+
+  String get scanVerdictSafe => isArabic
+
+      ? '🟢 آمن تماماً للشراء'
+
+      : '🟢 Safe to buy';
+
+  String get scanVerdictUnsafe => isArabic
+
+      ? '🔴 احذري! يحتوي مواد مقلقة'
+
+      : '🔴 Caution — concerning ingredients';
+
+  String scanSafetyScore(int score) => isArabic
+
+      ? 'درجة الأمان: $score / 10'
+
+      : 'Safety score: $score / 10';
+
+  String get scanPharmacistTitle =>
+
+      isArabic ? 'قرار الصيدلانية' : 'Pharmacist verdict';
+
+  String get scanAvoidTitle =>
+
+      isArabic ? 'مواد يُفضّل تجنبها' : 'Ingredients to avoid';
+
+  String get scanHarmfulTitle =>
+
+      isArabic ? 'المكونات المقلقة' : 'Concerning ingredients';
+
+  String get scanNoHarmful => isArabic
+
+      ? 'لم يتم رصد مكونات ضارة واضحة لهذا المنتج بناءً على نوع بشرتكِ.'
+
+      : 'No clearly harmful ingredients were found for your skin type.';
+
+  String get scanAnotherProduct =>
+
+      isArabic ? 'فحص منتج آخر' : 'Scan another product';
+
+  String get scanAlternativesTitle => isArabic
+      ? 'بدائل سيلوريا المخصصة لكِ 🌸'
+      : 'Ciloria picks for you 🌸';
+
+  String get scanNaturalTipTitle => isArabic
+      ? 'لمسة سيلوريا الطبيعية 🌿'
+      : "Ciloria's natural touch 🌿";
+
+  String scanTemplateVerdictSafe(int score, String skinLabel) => isArabic
+      ? 'درجة الأمان $score/10 — للبشرة ال$skinLabel دي التركيبة مناسبة بشكل عام. تقدري تكملي فيه مع روتينكِ، ولو حصل تهيج خففي الاستخدام.'
+      : 'Safety score $score/10 — for $skinLabel skin, this formula looks suitable overall. You can keep it in your routine, and ease off if irritation appears.';
+
+  String scanTemplateVerdictMismatch(int score, String skinLabel) => isArabic
+      ? 'درجة الأمان $score/10 — التركيبة مش مثالية للبشرة ال$skinLabel. الأفضل تختاري بديل ألطف من اقتراحات سيلوريا تحت.'
+      : 'Safety score $score/10 — this formula isn’t ideal for $skinLabel skin. A gentler option from Ciloria’s picks below is safer.';
+
+  String scanTemplateVerdictFlags(
+    int score,
+    String skinLabel,
+    int count,
+    String topFlag,
+  ) {
+    final flagBit = topFlag.trim().isEmpty
+        ? ''
+        : (isArabic ? ' (أولها: $topFlag)' : ' (starting with $topFlag)');
+    return isArabic
+        ? 'درجة الأمان $score/10 — رصدنا $count مكون(ات) مقلقة للبشرة ال$skinLabel$flagBit. راجعى القائمة تحت قبل الشراء.'
+        : 'Safety score $score/10 — we found $count concerning ingredient(s) for $skinLabel skin$flagBit. Review the list below before buying.';
+  }
+
+  String scanTemplateVerdictMismatchAndFlags(
+    int score,
+    String skinLabel,
+    int count,
+    String topFlag,
+  ) {
+    final flagBit = topFlag.trim().isEmpty
+        ? ''
+        : (isArabic ? ' وأبرزها $topFlag' : ', notably $topFlag');
+    return isArabic
+        ? 'درجة الأمان $score/10 — التركيبة مش متوافقة كويس مع البشرة ال$skinLabel، وفيه $count مكون(ات) مقلقة$flagBit. خدي بالك قبل الاستخدام.'
+        : 'Safety score $score/10 — not a great fit for $skinLabel skin, with $count concerning ingredient(s)$flagBit. Proceed carefully.';
+  }
+
+  String scanTemplateNaturalTipSafe(String skinLabel) => isArabic
+      ? 'لمسة لطيفة للبشرة ال$skinLabel: بعد التنظيف، جرّبي ماء ورد أو جل ألوفيرا خفيف — بلا ليمون أو خل أو صودا.'
+      : 'Gentle touch for $skinLabel skin: after cleansing, try rose water or light aloe gel — skip lemon, vinegar, or baking soda.';
+
+  /// No concerning flags — product just doesn't fit this skin type.
+  String scanTemplateNaturalTipCaution(String skinLabel) => isArabic
+      ? 'للبشرة ال$skinLabel دلوقتي: هدّي الحاجز بجل ألوفيرا أو كمادات شاي أخضر فاتر قصيرة، وقللي الأحماض مؤقتًا.'
+      : 'For $skinLabel skin right now: calm the barrier with aloe gel or a short lukewarm green-tea compress, and pause strong acids temporarily.';
+
+  String scanTemplateNaturalTipDrying(String skinLabel) => isArabic
+      ? 'للبشرة ال$skinLabel بعد مكوّن مجفف: رجّعي الترطيب والحاجز بجل ألوفيرا أو زيت جوجوبا خفيف، وابتعدي عن غسول رغوي قوي كام يوم.'
+      : 'For $skinLabel skin after a drying ingredient: restore moisture and barrier with aloe gel or light jojoba oil, and skip harsh foaming cleansers for a few days.';
+
+  String scanTemplateNaturalTipFragrance(String skinLabel) => isArabic
+      ? 'للبشرة ال$skinLabel بعد مكوّن معطر/مهيج: هدّي بجل ألوفيرا أو ماء ورد بلا عطر، وتجنبي أي منتج بريحة إضافية كام يوم.'
+      : 'For $skinLabel skin after a fragrance/irritant: soothe with plain aloe or unscented rose water, and avoid any extra-scented products for a few days.';
+
+  String scanTemplateNaturalTipComedogenic(String skinLabel) => isArabic
+      ? 'للبشرة ال$skinLabel بعد مكوّن قد يسد المسام: نظّفي بلطف بغسول كريمي خفيف، وكمادة شاي أخضر فاتر قصيرة — من غير فرك قوي.'
+      : 'For $skinLabel skin after a pore-clogging ingredient: cleanse gently with a creamy wash and a short lukewarm green-tea compress — no scrubbing.';
+
+  String scanTemplateAltReason(String categoryKey, String skinLabel) {
+    return switch (categoryKey) {
+      'best_overall' => isArabic
+          ? 'اختيار سيلوريا الأقوى لجودة احترافية مناسبة للبشرة ال$skinLabel.'
+          : 'Ciloria’s strongest pick for professional-quality care suited to $skinLabel skin.',
+      'best_value' => isArabic
+          ? 'توازن ذكي بين الجودة والسعر للبشرة ال$skinLabel.'
+          : 'A smart balance of quality and price for $skinLabel skin.',
+      'best_budget' => isArabic
+          ? 'خيار موفر ولطيف ولسه فعّال لروتين البشرة ال$skinLabel.'
+          : 'A budget-friendly option that stays gentle and effective for $skinLabel skin.',
+      _ => isArabic
+          ? 'مقترح سيلوريا المناسب للبشرة ال$skinLabel.'
+          : 'A Ciloria pick matched to $skinLabel skin.',
+    };
+  }
+
+  String alternativeCategoryLabel(String categoryKey) {
+    return switch (categoryKey) {
+      'best_overall' => isArabic
+          ? 'الأفضل على الإطلاق 🌟'
+          : 'Best overall 🌟',
+      'best_value' => isArabic
+          ? 'أفضل قيمة مقابل سعر ⚖️'
+          : 'Best value ⚖️',
+      'best_budget' => isArabic
+          ? 'الخيار الاقتصادي الموفر 💰'
+          : 'Best budget 💰',
+      _ => isArabic ? 'مقترح سيلوريا' : 'Ciloria pick',
+    };
+  }
+
+  String get onboardingStepAgeTitle =>
+      isArabic ? 'متى تاريخ ميلادكِ؟' : 'When is your birthday?';
+
+  String get onboardingStepAgeSubtitle => isArabic
+      ? 'هنخصص الترشيحات لعمركِ، وفي عيد ميلادكِ نبعتلكِ تهنية لطيفة 🎂'
+      : 'We’ll tailor recommendations to your age, and send a sweet note on your birthday 🎂';
+
+  String get onboardingBirthDateLabel =>
+      isArabic ? 'تاريخ الميلاد' : 'Date of birth';
+
+  String get onboardingBirthDateHint =>
+      isArabic ? 'اختاري تاريخ ميلادكِ' : 'Pick your date of birth';
+
+  String get onboardingBirthDateRequired => isArabic
+      ? 'يرجى اختيار تاريخ ميلادكِ.'
+      : 'Please select your date of birth.';
+
+  String get profileAgeTitle => isArabic ? 'تاريخ الميلاد' : 'Birthday';
+
+  String ageRangeLabel(String? code) {
+    return switch (code) {
+      'under_18' => isArabic ? 'أقل من 18' : 'Under 18',
+      '18_24' => '18–24',
+      '25_34' => '25–34',
+      '35_44' => '35–44',
+      '45_plus' => isArabic ? '45+' : '45+',
+      _ => unspecified,
+    };
+  }
+
+  String get authLoadingProfile =>
+
+      isArabic ? 'جاري تحميل ملفكِ...' : 'Loading your profile...';
+
+  String get routineGenerateError => isArabic
+
+      ? 'حدث خطأ أثناء توليد الروتين.'
+
+      : 'Something went wrong while generating your routine.';
+
+  String get scanAnalyzeError => isArabic
+
+      ? 'حدث خطأ أثناء تحليل الصورة.'
+
+      : 'Something went wrong while analyzing the image.';
+
+  String get errorInvalidServerResponse => isArabic
+      ? 'استجابة غير صالحة من السيرفر.'
+      : 'Invalid response from the server.';
+
+  String get errorLoginFailed => isArabic
+      ? 'فشل تسجيل الدخول. حاول مرة أخرى.'
+      : 'Sign-in failed. Please try again.';
+
+  String get errorFetchProfile => isArabic
+      ? 'تعذر جلب ملف البشرة.'
+      : 'Could not load your skin profile.';
+
+  String get errorSaveProfile => isArabic
+      ? 'تعذر حفظ ملف البشرة.'
+      : 'Could not save your skin profile.';
+
+  String get errorGenerateRoutine => isArabic
+      ? 'تعذر توليد الروتين.'
+      : 'Could not generate your routine.';
+
+
+
+  String get errorAnalyzeProduct => isArabic
+      ? 'تعذر تحليل صورة المنتج.'
+      : 'Could not analyze the product image.';
+
+  String get scanImageUnclear => isArabic
+      ? 'تعذر قراءة قائمة المكونات من الصورة. حاولي تصويرها بوضوح أكبر.'
+      : 'Could not read the ingredients from the photo. Try a clearer, closer shot of the ingredients list.';
+
+  String get scanIngredientsNotFound => isArabic
+      ? 'تعذر التعرف على المنتج أو مكوناته من الصورة. جرّبي تصوير أوضح لاسم المنتج أو قائمة المكونات (INCI).'
+      : 'Could not identify this product or its ingredients from the photo. Try a clearer shot of the product name or INCI list.';
+
+  String scanIngredientsSourceNote(String sourceLabel) {
+    if (isArabic) {
+      final label = sourceLabel.trim().isEmpty ? 'مصدر موثوق' : sourceLabel;
+      return 'تم جلب المكونات من البحث ($label) — مش من تخمين.';
+    }
+    final label =
+        sourceLabel.trim().isEmpty ? 'a trusted source' : sourceLabel;
+    return 'Ingredients were looked up from $label — not guessed.';
+  }
+
+  String get scanImageTooLarge => isArabic
+      ? 'حجم الصورة كبير جداً. برجاء رفع صورة أصغر من 8 ميجابايت.'
+      : 'The photo is too large. Please use an image smaller than 8 MB.';
+
+  String get scanImageEmpty => isArabic
+      ? 'الصورة المرسلة فارغة.'
+      : 'The photo was empty. Please take another shot.';
+
+  String get errorNotFoundRoute => isArabic
+      ? 'المسار المطلوب غير موجود على السيرفر.'
+      : 'The requested endpoint was not found on the server.';
+
+  String get errorServerInternal => isArabic
+      ? 'خطأ داخلي في السيرفر. جرّبي تسجيل الخروج وإعادة الدخول، ثم أعيدي المحاولة.'
+      : 'Server error. Try signing out, signing in again, then retry.';
+
+  String get errorConnectionTimeout => isArabic
+      ? 'انتهت مهلة الاتصال. حاول مرة أخرى.'
+      : 'Connection timed out. Please try again.';
+
+  String get errorNoConnection => isArabic
+      ? 'تعذر الاتصال بالسيرفر. تحقق من الإنترنت.'
+      : 'Could not reach the server. Check your internet connection.';
+
+  String get errorUnexpected => isArabic
+      ? 'حدث خطأ غير متوقع. حاول مرة أخرى.'
+      : 'An unexpected error occurred. Please try again.';
+
+  String get errorTokenMissing => isArabic
+      ? 'لم يتم استلام التوكن من السيرفر.'
+      : 'No authentication token was received from the server.';
+
+  String get errorUserIdMissing => isArabic
+      ? 'تعذر استخراج معرف المستخدم من التوكن.'
+      : 'Could not read your user ID from the token.';
+
+  String get errorCheckProfileFailed => isArabic
+      ? 'تعذر التحقق من ملف البشرة.'
+      : 'Could not verify your skin profile.';
+
+  String get errorSaveProfileFailed => isArabic
+      ? 'حدث خطأ أثناء حفظ ملف البشرة.'
+      : 'Something went wrong while saving your skin profile.';
+
+  String get loadingDefault => isArabic ? 'جاري التحميل...' : 'Loading...';
+
+  bool isUnauthorizedError(String message, {int? statusCode}) {
+    if (statusCode == 401) {
+      return true;
+    }
+    final lower = message.toLowerCase();
+    if (isArabic) {
+      return message.contains('انتهت صلاحية التوكن') ||
+          message.contains('توكن غير صالح') ||
+          message.contains('انتهت الجلسة');
+    }
+    return lower.contains('session expired') ||
+        lower.contains('unauthorized') ||
+        lower.contains('invalid token') ||
+        lower.contains('not authenticated');
+  }
+
+  bool _messageLooksArabic(String message) =>
+      RegExp(r'[\u0600-\u06FF]').hasMatch(message);
+
+  bool _messageLooksLatin(String message) =>
+      RegExp(r'[a-zA-Z]').hasMatch(message);
+
+  String localizeServerMessage(String message, {int? statusCode}) {
+    if (isUnauthorizedError(message, statusCode: statusCode)) {
+      return sessionExpired;
+    }
+    final lower = message.toLowerCase();
+    if (lower.contains('paymob') ||
+        lower.contains('not configured') ||
+        (lower.contains('payment') && lower.contains('key'))) {
+      return subscriptionCheckoutError;
+    }
+    if (isArabic && _messageLooksLatin(message) && !_messageLooksArabic(message)) {
+      return errorUnexpected;
+    }
+    if (!isArabic && _messageLooksArabic(message)) {
+      return errorUnexpected;
+    }
+    return message;
+  }
+
+  // App onboarding tour (first-launch product tour).
+  String get tourSkip => isArabic ? 'تخطي' : 'Skip';
+  String get tourNext => isArabic ? 'التالي' : 'Next';
+  String get tourGetStarted => isArabic ? 'البدء الآن' : 'Get Started';
+
+  String get tourWelcomeTitle =>
+      isArabic ? 'مرحباً بكِ في سيلوريا ✨' : 'Welcome to Ciloria ✨';
+  String get tourWelcomeBody => isArabic
+      ? 'صديقتك الذكية للعناية بالبشرة: فحص منتجات، روتين يومي، ونصائح مخصصة لبشرتكِ.'
+      : 'Your smart skincare companion: product scans, daily routines, and advice tailored to your skin.';
+
+  String get tourScanTitle =>
+      isArabic ? 'فحص المنتج بالكاميرا 📸' : 'Camera product scan 📸';
+  String get tourScanBody => isArabic
+      ? 'صوّري قائمة المكونات أو واجهة المنتج — سيلوريا تقرأ INCI أو تبحث عن التركيبة الحقيقية، ثم تحلل الأمان والبدائل.'
+      : 'Photograph the INCI list or the front label — Ciloria reads ingredients or looks up the real formula, then analyzes safety and alternatives.';
+
+  String get tourConflictTitle =>
+      isArabic ? 'كاشف تعارض المواد ⚠️' : 'Ingredient conflict checker ⚠️';
+  String get tourConflictBody => isArabic
+      ? 'تنبيهات لو منتج جديد يتعارض مع حاجة عندكِ في الروتين أو سجل الفحوصات — متاح في باقة VIP.'
+      : 'Get alerts when a new product clashes with something already in your routine or scan history — available on VIP.';
+
+  String get tourRoutineTitle =>
+      isArabic ? 'روتينكِ اليومي 🌸' : 'Your daily routine 🌸';
+  String get tourRoutineBody => isArabic
+      ? 'روتين صباح ومساء مخصص من ملف بشرتكِ، مع تتبّع الخطوات وتنبيهات لطيفة.'
+      : 'A morning and evening routine built from your skin profile, with step tracking and gentle reminders.';
+
+  String get tourTipTitle =>
+      isArabic ? 'نصيحة سيلوريا اليومية 💡' : 'Ciloria daily tip 💡';
+  String get tourTipBody => isArabic
+      ? 'كل يوم نصيحة قصيرة تناسب بشرتكِ — متاحة للمجاني ومدمجة في الصفحة الرئيسية.'
+      : 'A short tip every day for your skin — free for everyone and right on your home screen.';
+
+  String get tourShelfTitle =>
+      isArabic ? 'روتين من منتجاتكِ 🧴' : 'Routine from your products 🧴';
+  String get tourShelfBody => isArabic
+      ? 'أدخلي اللي عندكِ في الدولاب وسيلوريا ترتّب جدول آمن — متاح لمشتركات Standard وVIP.'
+      : 'Add what you already own and Ciloria builds a safe schedule — available on Standard and VIP.';
+
+  String get tourFaceTitle =>
+      isArabic ? 'فحص الوجه وتطور البشرة 🪞' : 'Face scan & skin progress 🪞';
+  String get tourFaceBody => isArabic
+      ? 'التقطي سيلفي واضح لتتبّعي الحبوب والتصبغات والنضارة عبر الوقت — Standard وVIP.'
+      : 'Take a clear selfie to track acne, pigmentation, and radiance over time — Standard and VIP.';
+
+
+
+  String get tourProfileTitle =>
+      isArabic ? 'ملف بشرتكِ 📋' : 'Your skin profile 📋';
+  String get tourProfileBody => isArabic
+      ? 'استبيان قصير عن نوع البشرة والحساسية والدورة — عشان كل تحليل ونصيحة تبقى مخصوصة ليكِ.'
+      : 'A short questionnaire on skin type, sensitivity, and cycle — so every analysis and tip stays personal to you.';
+
+  String get tourPlansTitle =>
+      isArabic ? 'باقات الاشتراك 💎' : 'Subscription plans 💎';
+  String get tourPlansBody => isArabic
+      ? 'اختاري اللي يناسبكِ. تبدأي مجاناً، وترقّي لما تحتاجي مزايا أكتر.'
+      : 'Pick what fits you. Start free, then upgrade when you want more.';
+
+  String get tourPlanFreeTitle => isArabic ? 'مجاني' : 'Free';
+  List<String> get tourPlanFreeFeatures => isArabic
+      ? const [
+          '٣ فحوصات منتجات شهرياً',
+          'روتين من ملف البشرة',
+          'نصيحة يومية',
+        ]
+      : const [
+          '3 product scans per month',
+          'Profile-based routine',
+          'Daily tip',
+        ];
+
+  String get tourPlanStandardTitle =>
+      isArabic ? 'سيلوريا العادية' : 'Ciloria Standard';
+  List<String> get tourPlanStandardFeatures => isArabic
+      ? const [
+          'فحوصات منتجات غير محدودة',
+          'تحليل مفصّل + ٣ بدائل',
+          'روتين من منتجاتكِ',
+          'فحص الوجه',
+          'تتبّع الروتين والتنبيهات',
+        ]
+      : const [
+          'Unlimited product scans',
+          'Detailed analysis + 3 alternatives',
+          'Routine from your products',
+          'Face scan',
+          'Routine tracking & alerts',
+        ];
+
+  String get tourPlanVipTitle => isArabic ? 'سيلوريا VIP' : 'Ciloria VIP';
+  List<String> get tourPlanVipFeatures => isArabic
+      ? const [
+          'كل مزايا العادية',
+          'كاشف تعارض المواد المتقدم',
+          'كورس علاجي مخصّص بعد فحص الوجه',
+          'معالجة أسرع (Fast-Lane AI)',
+          'شارة VIP في البروفايل',
+        ]
+      : const [
+          'Everything in Standard',
+          'Advanced ingredient conflict checker',
+          'Personalized treatment course after face scan',
+          'Faster processing (Fast-Lane AI)',
+          'VIP profile badge',
+        ];
+
+  // Home showcase overlay (feature-discovery coach marks after questionnaire).
+  String get showcaseGotIt => isArabic ? 'فهمتُ' : 'Got it';
+  String get showcaseNext => isArabic ? 'التالي' : 'Next';
+
+  String get showcaseScanTitle => isArabic ? 'فحص المنتج ✨' : 'Product scan ✨';
+  String get showcaseScanBody => isArabic
+      ? 'من زر الفحص فوق تصوّري المنتج. سيلوريا تقرأ المكونات أو تبحث عن التركيبة الحقيقية، ثم تحلل الأمان وتقترح بدائل مناسبة.'
+      : 'Use the scan button above to photograph a product. Ciloria reads ingredients or looks up the real formula, then checks safety and suggests alternatives.';
+
+  String get showcaseFaceTitle => isArabic ? 'فحص الوجه 🌸' : 'Face scan 🌸';
+  String get showcaseFaceBody => isArabic
+      ? 'التقطي سيلفي واضح لتتبّعي الحبوب والتصبغات والنضارة عبر الوقت. متاح لمشتركات Standard وVIP.'
+      : 'Take a clear selfie to track acne, pigmentation, and radiance over time. Available on Standard and VIP.';
+
+
+
+  String get showcaseRoutineTitle =>
+      isArabic ? 'روتينكِ اليومي 🌸' : 'Your daily routine 🌸';
+  String get showcaseRoutineBody => isArabic
+      ? 'في الصفحة الرئيسية تلاقي روتين صباح ومساء مخصص من ملف بشرتكِ، مع تتبّع الخطوات وتنبيهات لطيفة.'
+      : 'On Home you’ll find a morning and evening routine built from your skin profile, with step tracking and gentle reminders.';
+
+  String get showcaseTipTitle =>
+      isArabic ? 'نصيحة سيلوريا اليومية 💡' : 'Ciloria daily tip 💡';
+  String get showcaseTipBody => isArabic
+      ? 'كل يوم نصيحة قصيرة تناسب بشرتكِ — متاحة للمجاني ومدمجة في الصفحة الرئيسية.'
+      : 'A short tip every day for your skin — free for everyone and right on your home screen.';
+
+  String get showcaseShelfTitle =>
+      isArabic ? 'روتين من منتجاتكِ 🧴' : 'Routine from your products 🧴';
+  String get showcaseShelfBody => isArabic
+      ? 'أدخلي اللي عندكِ في الدولاب وسيلوريا ترتّب جدول آمن من منتجاتكِ الحالية. متاح لمشتركات Standard وVIP.'
+      : 'Add what you already own and Ciloria builds a safe schedule from your shelf. Available on Standard and VIP.';
+
+  String get showcaseConflictTitle =>
+      isArabic ? 'كاشف تعارض المواد ⚠️' : 'Ingredient conflict checker ⚠️';
+  String get showcaseConflictBody => isArabic
+      ? 'تنبيهات لو منتج جديد يتعارض مع حاجة عندكِ في الروتين أو سجل الفحوصات — ميزة VIP.'
+      : 'Get alerts when a new product clashes with something already in your routine or scan history — a VIP feature.';
+
+  String get showcaseProfileTitle =>
+      isArabic ? 'ملف بشرتكِ 📋' : 'Your skin profile 📋';
+  String get showcaseProfileBody => isArabic
+      ? 'من هنا تقدري تعدّلي نوع البشرة والحساسية والدورة، وتتابعي الاشتراك والإعدادات.'
+      : 'Update skin type, sensitivity, and cycle here, and manage subscription and settings.';
+
+  String get showcasePlansTitle =>
+      isArabic ? 'باقات الاشتراك 💎' : 'Subscription plans 💎';
+  String get showcasePlansBody {
+    String bullets(List<String> features) =>
+        features.map((f) => '• $f').join('\n');
+    if (isArabic) {
+      return 'تبدأي مجاناً، وترقّي لما تحتاجي مزايا أكتر.\n\n'
+          'مجاني:\n${bullets(tourPlanFreeFeatures)}\n\n'
+          'سيلوريا العادية:\n${bullets(tourPlanStandardFeatures)}\n\n'
+          'سيلوريا VIP:\n${bullets(tourPlanVipFeatures)}';
+    }
+    return 'Start free, then upgrade when you want more.\n\n'
+        'Free:\n${bullets(tourPlanFreeFeatures)}\n\n'
+        'Ciloria Standard:\n${bullets(tourPlanStandardFeatures)}\n\n'
+        'Ciloria VIP:\n${bullets(tourPlanVipFeatures)}';
+  }
+}
+
+class _AppLocalizationsDelegate
+
+    extends LocalizationsDelegate<AppLocalizations> {
+
+  const _AppLocalizationsDelegate();
+
+  @override
+
+  bool isSupported(Locale locale) =>
+
+      locale.languageCode == 'ar' || locale.languageCode == 'en';
+
+  @override
+
+  Future<AppLocalizations> load(Locale locale) async {
+
+    return AppLocalizations(locale);
+
+  }
+
+  @override
+
+  bool shouldReload(covariant LocalizationsDelegate<AppLocalizations> old) =>
+
+      false;
+
+}
+
+extension AppLocalizationsContext on BuildContext {
+
+  AppLocalizations get l10n => AppLocalizations.of(this);
+
+}
+

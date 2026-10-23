@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <radialGradient id="dtPearl" cx="0.35" cy="0.3" r="0.75">
+      <stop stop-color="#FFFFFF"/>
+      <stop offset="0.35" stop-color="#F5E4E8"/>
+      <stop offset="1" stop-color="#E8B4BC"/>
+    </radialGradient>
+    <linearGradient id="dtLeaf" x1="34" y1="20" x2="52" y2="50" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#9BB584"/>
+      <stop offset="1" stop-color="#6E8262"/>
+    </linearGradient>
+    <filter id="dtShadow" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="2" stdDeviation="1.5" flood-color="#6E8262" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+  <g filter="url(#dtShadow)">
+    <ellipse cx="43" cy="36" rx="8" ry="13.5" transform="rotate(28 43 36)" fill="url(#dtLeaf)"/>
+    <rect x="26" y="38" width="11" height="11" rx="3.5" fill="#9AAD8C"/>
+    <circle cx="29" cy="27" r="13.5" fill="url(#dtPearl)"/>
+    <circle cx="24.5" cy="22" r="3.5" fill="#FFFFFF" fill-opacity="0.72"/>
+  </g>
+</svg>

@@ -1,0 +1,1125 @@
+﻿import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../data/routine_storage.dart';
+import '../../models/routine.dart';
+import '../../models/routine_source.dart';
+
+import '../../core/services/notification_service.dart';
+import '../../data/api_service.dart';
+import '../../data/weather_service.dart';
+import '../../providers/auth_provider.dart';
+
+import '../../providers/profile_provider.dart';
+
+import '../../providers/irritation_provider.dart';
+
+import '../../providers/language_provider.dart';
+
+import '../../providers/routine_provider.dart';
+
+import '../../providers/scan_history_provider.dart';
+
+import '../../l10n/app_localizations.dart';
+import '../../utils/feature_gate.dart';
+import '../../utils/cycle_timeline.dart';
+import '../theme.dart';
+import '../widgets/ciloria_badge.dart';
+import '../widgets/cycle_timeline_card.dart';
+import '../widgets/cycle_routine_banner.dart';
+import '../widgets/daily_tip_card.dart';
+import '../widgets/home_showcase_overlay.dart';
+import '../widgets/irritation_notice_card.dart';
+import '../widgets/routine_checklist_section.dart';
+import '../widgets/treatment_progress_card.dart';
+import '../../providers/treatment_course_provider.dart';
+import 'face_scan_screen.dart';
+import 'owned_products_routine_screen.dart';
+import 'profile_screen.dart';
+import 'scan_screen.dart';
+import 'skin_type_choice_screen.dart';
+
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  String? _dailyTip;
+  String? _tipLanguageCode;
+  List<WeatherDayOutlook> _weatherWeek = const [];
+  final _scanKey = GlobalKey();
+  final _faceKey = GlobalKey();
+  final _profileKey = GlobalKey();
+  final _routineKey = GlobalKey();
+  bool _cycleBannerVisible = true;
+  String? _cycleBannerPhaseKey;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _loadRoutine();
+      _loadDailyTip();
+      _loadTreatmentCourse();
+      _loadIrritationContext();
+      _maybeShowShowcase();
+      _syncCycleBannerVisibility();
+    });
+  }
+
+  Future<void> _loadIrritationContext() async {
+    if (!mounted) {
+      return;
+    }
+    final auth = context.read<AuthProvider>();
+    final userId = auth.userId;
+    final token = auth.token;
+    await context.read<IrritationProvider>().load(userId);
+    if (token != null && mounted) {
+      final languageCode =
+          context.read<LanguageProvider>().locale.languageCode;
+      final history = context.read<ScanHistoryProvider>();
+      // Irritation matching only needs recent scans (server-side 120d window).
+      await history.loadHistory(
+        token: token,
+        languageCode: languageCode,
+        limit: 50,
+        days: 120,
+      );
+    }
+  }
+
+  Future<void> _syncCycleBannerVisibility() async {
+    final userId = context.read<AuthProvider>().userId;
+    final profile = context.read<ProfileProvider>().profile;
+    final routine = context.read<RoutineProvider>().routine;
+    if (userId == null) {
+      return;
+    }
+    final phaseKey = (routine?.cyclePhase.isNotEmpty == true &&
+            routine!.cyclePhase != 'normal')
+        ? routine.cyclePhase
+        : RoutineStorage.resolveCyclePhaseKey(profile);
+    final dismissed =
+        await RoutineStorage.readDismissedCycleBannerPhase(userId);
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _cycleBannerPhaseKey = phaseKey;
+      _cycleBannerVisible = dismissed != phaseKey;
+    });
+  }
+
+  Future<void> _dismissCycleBanner(String phaseKey) async {
+    final userId = context.read<AuthProvider>().userId;
+    if (userId != null) {
+      await RoutineStorage.saveDismissedCycleBannerPhase(userId, phaseKey);
+    }
+    if (!mounted) {
+      return;
+    }
+    setState(() => _cycleBannerVisible = false);
+  }
+
+  Future<void> _restoreCycleBanner(String phaseKey) async {
+    final userId = context.read<AuthProvider>().userId;
+    if (userId != null) {
+      await RoutineStorage.clearDismissedCycleBannerPhase(userId);
+    }
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _cycleBannerPhaseKey = phaseKey;
+      _cycleBannerVisible = true;
+    });
+  }
+
+  Future<void> _loadTreatmentCourse() async {
+    if (!mounted) {
+      return;
+    }
+    final userId = context.read<AuthProvider>().userId;
+    await context.read<TreatmentCourseProvider>().load(userId);
+  }
+
+  Future<void> _maybeShowShowcase() async {
+    await Future<void>.delayed(const Duration(milliseconds: 450));
+    if (!mounted) {
+      return;
+    }
+    final l10n = context.l10n;
+    await HomeShowcaseOverlay.show(
+      context: context,
+      steps: [
+        ShowcaseStep(
+          key: _scanKey,
+          title: l10n.showcaseScanTitle,
+          body: l10n.showcaseScanBody,
+        ),
+        ShowcaseStep(
+          key: _faceKey,
+          title: l10n.showcaseFaceTitle,
+          body: l10n.showcaseFaceBody,
+        ),
+        ShowcaseStep(
+          title: l10n.showcaseRoutineTitle,
+          body: l10n.showcaseRoutineBody,
+        ),
+        ShowcaseStep(title: l10n.showcaseTipTitle, body: l10n.showcaseTipBody),
+        ShowcaseStep(
+          title: l10n.showcaseShelfTitle,
+          body: l10n.showcaseShelfBody,
+        ),
+        ShowcaseStep(
+          title: l10n.showcaseConflictTitle,
+          body: l10n.showcaseConflictBody,
+        ),
+        ShowcaseStep(
+          key: _profileKey,
+          title: l10n.showcaseProfileTitle,
+          body: l10n.showcaseProfileBody,
+        ),
+        ShowcaseStep(
+          title: l10n.showcasePlansTitle,
+          body: l10n.showcasePlansBody,
+        ),
+      ],
+    );
+  }
+
+  void _syncTipLanguageIfNeeded(String languageCode) {
+    if (_tipLanguageCode == languageCode) {
+      return;
+    }
+    _tipLanguageCode = languageCode;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) {
+        return;
+      }
+      final userId = context.read<AuthProvider>().userId;
+      if (userId == null) {
+        return;
+      }
+      final cached = await RoutineStorage.readDailyTipForToday(
+        userId,
+        languageCode: languageCode,
+      );
+      if (!mounted) {
+        return;
+      }
+      if (cached != null && cached.trim().isNotEmpty) {
+        setState(() => _dailyTip = cached);
+      } else {
+        setState(() => _dailyTip = null);
+        await _loadDailyTip();
+      }
+    });
+  }
+
+  Future<void> _loadDailyTip() async {
+    final authProvider = context.read<AuthProvider>();
+
+    final token = authProvider.token;
+    final userId = authProvider.userId;
+
+    if (token == null || userId == null) {
+      return;
+    }
+
+    final languageCode = context.read<LanguageProvider>().locale.languageCode;
+
+    // Week strip always refreshes from Open-Meteo (independent of tip cache).
+    WeatherSnapshot? weather;
+    try {
+      weather = await WeatherService().fetchForCountry(
+        authProvider.countryCode,
+      );
+      if (mounted && weather != null && weather.week.isNotEmpty) {
+        setState(() => _weatherWeek = weather!.week);
+      }
+    } catch (_) {
+      // Optional enrichment — tip still loads without week icons.
+    }
+
+    final cached = await RoutineStorage.readDailyTipForToday(
+      userId,
+      languageCode: languageCode,
+    );
+    if (cached != null && cached.trim().isNotEmpty) {
+      if (mounted) {
+        setState(() => _dailyTip = cached);
+      }
+      await NotificationService.instance.updateDailyTipBody(
+        tip: cached,
+        languageCode: languageCode,
+        countryCode: authProvider.countryCode,
+      );
+      return;
+    }
+
+    try {
+      weather ??= await WeatherService().fetchForCountry(
+        authProvider.countryCode,
+      );
+      final tip = await ApiService().getTodayInsight(
+        token: token,
+        languageCode: languageCode,
+        temperature: weather?.temperature,
+        humidity: weather?.humidity,
+        uvIndex: weather?.uvIndex,
+        weatherCondition: weather?.condition,
+      );
+
+      await RoutineStorage.saveDailyTip(
+        userId,
+        tip,
+        languageCode: languageCode,
+      );
+      await NotificationService.instance.updateDailyTipBody(
+        tip: tip,
+        languageCode: languageCode,
+        countryCode: authProvider.countryCode,
+      );
+
+      if (mounted) {
+        setState(() {
+          _dailyTip = tip;
+          if (weather != null && weather.week.isNotEmpty) {
+            _weatherWeek = weather.week;
+          }
+        });
+      }
+    } catch (_) {
+      // Fallback to routine expert advice when insight API unavailable.
+    }
+  }
+
+  Future<void> _loadRoutine({bool force = false}) async {
+    final authProvider = context.read<AuthProvider>();
+
+    final profileProvider = context.read<ProfileProvider>();
+
+    final routineProvider = context.read<RoutineProvider>();
+
+    final token = authProvider.token;
+    final userId = authProvider.userId;
+
+    if (token == null || userId == null || routineProvider.isLoading) {
+      return;
+    }
+
+    if (!force &&
+        routineProvider.hasLoaded &&
+        routineProvider.routine != null &&
+        routineProvider.errorMessage == null) {
+      await _syncCycleBannerVisibility();
+      return;
+    }
+
+    if (force) {
+      routineProvider.clearError();
+    }
+
+    final languageCode = context.read<LanguageProvider>().locale.languageCode;
+
+    await routineProvider.ensureHomeRoutine(
+      userId: userId,
+
+      token: token,
+
+      profile: profileProvider.profile,
+
+      languageCode: languageCode,
+    );
+    await _syncCycleBannerVisibility();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final ciloria = context.sera;
+    final l10n = context.l10n;
+    final languageCode = context.watch<LanguageProvider>().locale.languageCode;
+    _syncTipLanguageIfNeeded(languageCode);
+    final profileProvider = context.watch<ProfileProvider>();
+    final routineProvider = context.watch<RoutineProvider>();
+    final auth = context.watch<AuthProvider>();
+
+    final tipText = (_dailyTip ?? routineProvider.routine?.expertAdvice ?? '')
+        .trim();
+    final scanHistory =
+        context.watch<ScanHistoryProvider>().itemsWithinDays(120);
+    final irritation = context.watch<IrritationProvider>();
+    final shelfProducts = routineProvider.productsList;
+
+    final showVerifyBanner = auth.isAuthenticated && !auth.emailVerified;
+
+    return Scaffold(
+      backgroundColor: SeraColors.offWhite,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                SeraColors.spacingMd,
+                SeraColors.spacingMd,
+                SeraColors.spacingMd,
+                SeraColors.spacingSm,
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  IconButton(
+                    key: _scanKey,
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const ScanScreen(),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.document_scanner_outlined),
+                    color: SeraColors.blushPinkDeep,
+                    tooltip: l10n.homeScanTooltip,
+                  ),
+                  IconButton(
+                    key: _faceKey,
+                    onPressed: () async {
+                      final allowed = await ensureStandardAccess(context);
+                      if (!allowed || !context.mounted) {
+                        return;
+                      }
+                      await Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const FaceScanScreen(),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.face_retouching_natural),
+                    color: SeraColors.blushPinkDeep,
+                    tooltip: l10n.faceScanHomeButton,
+                  ),
+                  IconButton(
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const SkinTypeChoiceScreen(),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.water_drop_outlined),
+                    color: SeraColors.blushPinkDeep,
+                    tooltip: l10n.skinTypeDetectHomeButton,
+                  ),
+                  IconButton(
+                    key: _profileKey,
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const ProfileScreen(),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.person_outline_rounded),
+                    color: SeraColors.blushPinkDeep,
+                    tooltip: l10n.homeProfileTooltip,
+                  ),
+                ],
+              ),
+            ),
+            if (showVerifyBanner)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  SeraColors.spacingMd,
+                  0,
+                  SeraColors.spacingMd,
+                  SeraColors.spacingSm,
+                ),
+                child: _EmailVerifyBanner(
+                  onResend: () async {
+                    final email = auth.email;
+                    if (email == null) {
+                      return;
+                    }
+                    final message = await auth.resendVerification(
+                      email: email,
+                      languageCode: languageCode,
+                    );
+                    if (!context.mounted) {
+                      return;
+                    }
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          message ??
+                              auth.errorMessage ??
+                              l10n.resendVerificationSent,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            Expanded(
+              child: RefreshIndicator(
+                color: colorScheme.secondary,
+                onRefresh: () async {
+                  await _loadDailyTip();
+                  await auth.refreshEmailVerificationStatus(
+                    languageCode: languageCode,
+                  );
+                },
+                child: CustomScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  slivers: [
+                    SliverToBoxAdapter(
+                      child: _buildHeader(theme, colorScheme, ciloria, l10n, auth),
+                    ),
+                    const SliverToBoxAdapter(
+                      child: SizedBox(height: SeraColors.spacingSm),
+                    ),
+                    SliverToBoxAdapter(
+                      child: CycleTimelineCard(
+                        profile: profileProvider.profile,
+                      ),
+                    ),
+                    const SliverToBoxAdapter(
+                      child: SizedBox(height: SeraColors.spacingSm + 4),
+                    ),
+                    const SliverToBoxAdapter(child: TreatmentProgressCard()),
+                    if (routineProvider.isLoading &&
+                        routineProvider.routine == null)
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: _buildLoadingState(
+                          theme,
+                          colorScheme,
+                          ciloria,
+                          l10n,
+                        ),
+                      )
+                    else if (routineProvider.routine != null)
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(
+                          SeraColors.spacingMd,
+                          SeraColors.spacingMd,
+                          SeraColors.spacingMd,
+                          112,
+                        ),
+                        sliver: SliverList(
+                          delegate: SliverChildListDelegate([
+                            KeyedSubtree(
+                              key: _routineKey,
+                              child: _buildRoutineSourceSwitcher(
+                                context,
+                                l10n,
+                                routineProvider,
+                              ),
+                            ),
+                            const SizedBox(height: SeraColors.spacingSm),
+                            _buildCycleRoutineHeader(
+                              context,
+                              l10n,
+                              profileProvider.profile,
+                              routineProvider.routine!,
+                            ),
+                            const SizedBox(height: SeraColors.spacingMd),
+                            OutlinedButton.icon(
+                              onPressed: () async {
+                                final allowed =
+                                    await ensureStandardAccess(context);
+                                if (!allowed || !context.mounted) {
+                                  return;
+                                }
+                                Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) =>
+                                        const OwnedProductsRoutineScreen(),
+                                  ),
+                                );
+                              },
+                              style: OutlinedButton.styleFrom(
+                                minimumSize: const Size(0, 52),
+                              ),
+                              icon: const Icon(Icons.inventory_2_outlined),
+                              label: Text(
+                                l10n.homeOwnedProductsButton,
+                                softWrap: true,
+                                maxLines: 2,
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
+                            const SizedBox(height: SeraColors.spacingLg),
+                            RoutineChecklistSection(
+                              slot: RoutineChecklistSlot.morning,
+                              title: l10n.homeMorningSection,
+                              steps: routineProvider.routine!.morningStepsBrief,
+                              accent: ciloria.morningAccent,
+                              shelfProducts: shelfProducts,
+                              scanHistory: scanHistory,
+                            ),
+                            const SizedBox(height: SeraColors.spacingLg),
+                            RoutineChecklistSection(
+                              slot: RoutineChecklistSlot.evening,
+                              title: l10n.homeEveningSection,
+                              steps: routineProvider.routine!.nightStepsBrief,
+                              accent: ciloria.nightAccent,
+                              shelfProducts: shelfProducts,
+                              scanHistory: scanHistory,
+                            ),
+                            if (irritation.topFinding != null) ...[
+                              const SizedBox(height: SeraColors.spacingMd),
+                              IrritationNoticeCard(
+                                finding: irritation.topFinding!,
+                              ),
+                            ],
+                            if (tipText.isNotEmpty) ...[
+                              const SizedBox(height: SeraColors.spacingMd),
+                              DailyTipCard(
+                                tip: tipText,
+                                week: _weatherWeek,
+                              ),
+                            ],
+                            if (routineProvider
+                                .routine!
+                                .missingEssentialSteps
+                                .isNotEmpty) ...[
+                              const SizedBox(height: SeraColors.spacingMd),
+                              _buildMissingStepsCard(
+                                context,
+                                theme,
+                                colorScheme,
+                                ciloria,
+                                l10n,
+                                routineProvider.routine!.missingEssentialSteps,
+                              ),
+                            ],
+                          ]),
+                        ),
+                      )
+                    else if (routineProvider.errorMessage != null)
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: _buildErrorState(
+                          theme,
+                          colorScheme,
+                          l10n,
+                          routineProvider.errorMessage!,
+                        ),
+                      )
+                    else
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: _buildEmptyRoutineState(
+                          theme,
+                          colorScheme,
+                          l10n,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHeader(
+    ThemeData theme,
+    ColorScheme colorScheme,
+    SeraThemeExtension ciloria,
+    AppLocalizations l10n,
+    AuthProvider authProvider,
+  ) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.fromLTRB(
+        SeraColors.spacingMd,
+        SeraColors.spacingSm,
+        SeraColors.spacingMd,
+        SeraColors.spacingSm + 2,
+      ),
+      padding: const EdgeInsets.all(SeraColors.spacingLg),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            colorScheme.primaryContainer,
+            ciloria.cardFill,
+          ],
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
+        ),
+        borderRadius: BorderRadius.circular(SeraColors.radiusLg),
+        boxShadow: [
+          BoxShadow(
+            color: colorScheme.primary.withValues(alpha: 0.12),
+            blurRadius: 18,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const CiloriaBadge(size: 36),
+              const SizedBox(width: SeraColors.spacingSm),
+              Expanded(
+                child: Text(
+                  l10n.homeGreetingNamed(authProvider.displayFirstName),
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    color: colorScheme.primary,
+                    fontWeight: FontWeight.w700,
+                  ),
+                  textAlign: TextAlign.start,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: SeraColors.spacingSm),
+          Text(
+            l10n.homeSubtitle,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+            ),
+            textAlign: TextAlign.start,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLoadingState(
+    ThemeData theme,
+    ColorScheme colorScheme,
+    SeraThemeExtension ciloria,
+    AppLocalizations l10n,
+  ) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: SeraColors.spacingMd),
+
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+
+        children: [
+          const CiloriaBadge(size: 72),
+
+          const SizedBox(height: SeraColors.spacingMd),
+
+          Text(
+            l10n.homeLoading,
+            style: theme.textTheme.titleMedium?.copyWith(
+              color: colorScheme.primary,
+            ),
+            textAlign: TextAlign.start,
+          ),
+
+          const SizedBox(height: SeraColors.spacingLg),
+
+          _buildSkeletonCard(ciloria),
+
+          const SizedBox(height: SeraColors.spacingSm + 2),
+
+          _buildSkeletonCard(ciloria),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSkeletonCard(SeraThemeExtension ciloria) {
+    return Container(
+      height: 140,
+
+      decoration: BoxDecoration(
+        color: ciloria.cardFill,
+
+        borderRadius: BorderRadius.circular(SeraColors.radiusMd),
+      ),
+
+      padding: const EdgeInsets.all(SeraColors.spacingMd),
+
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+
+        children: [
+          Container(
+            height: 14,
+
+            width: 120,
+
+            decoration: BoxDecoration(
+              color: SeraColors.creamDark,
+
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
+
+          const SizedBox(height: SeraColors.spacingMd),
+
+          Container(
+            height: 10,
+
+            width: double.infinity,
+
+            decoration: BoxDecoration(
+              color: SeraColors.creamDark,
+
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
+
+          const SizedBox(height: SeraColors.spacingSm),
+
+          Container(
+            height: 10,
+
+            width: 220,
+
+            decoration: BoxDecoration(
+              color: SeraColors.creamDark,
+
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEmptyRoutineState(
+    ThemeData theme,
+    ColorScheme colorScheme,
+    AppLocalizations l10n,
+  ) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: SeraColors.spacingLg),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const CiloriaBadge(size: 96),
+          const SizedBox(height: SeraColors.spacingMd),
+          Text(
+            l10n.homeEmptyRoutineTitle,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.titleMedium?.copyWith(
+              color: colorScheme.primary,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: SeraColors.spacingSm),
+          Text(
+            l10n.homeEmptyRoutineBody,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+              height: 1.45,
+            ),
+          ),
+          const SizedBox(height: SeraColors.spacingMd),
+          FilledButton(
+            onPressed: () => _loadRoutine(force: true),
+            child: Text(l10n.homeRetry),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildErrorState(
+    ThemeData theme,
+
+    ColorScheme colorScheme,
+
+    AppLocalizations l10n,
+
+    String message,
+  ) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(SeraColors.spacingLg),
+
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+
+          children: [
+            Icon(
+              Icons.cloud_off_outlined,
+
+              size: 48,
+
+              color: colorScheme.onSurfaceVariant,
+            ),
+
+            const SizedBox(height: SeraColors.spacingSm + 2),
+
+            Text(
+              l10n.localizeServerMessage(message),
+
+              textAlign: TextAlign.start,
+
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+              ),
+            ),
+
+            const SizedBox(height: SeraColors.spacingMd),
+
+            FilledButton(
+              onPressed: () {
+                _loadRoutine(force: true);
+              },
+
+              child: Text(l10n.homeRetry),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCycleRoutineHeader(
+    BuildContext context,
+    AppLocalizations l10n,
+    Map<String, dynamic>? profile,
+    Routine routine,
+  ) {
+    final phaseKey = (routine.cyclePhase.isNotEmpty &&
+            routine.cyclePhase != 'normal')
+        ? routine.cyclePhase
+        : RoutineStorage.resolveCyclePhaseKey(profile);
+    final phase = cyclePhaseFromKey(phaseKey);
+    if (phase == null) {
+      return const SizedBox.shrink();
+    }
+
+    final showBanner = routine.cycleAdjusted &&
+        phase != CyclePhase.ovulation &&
+        _cycleBannerVisible &&
+        (_cycleBannerPhaseKey == null || _cycleBannerPhaseKey == phaseKey);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            CyclePhaseBadge(
+              phase: phase,
+              onTap: showBanner
+                  ? null
+                  : (routine.cycleAdjusted && phase != CyclePhase.ovulation)
+                      ? () => _restoreCycleBanner(phaseKey)
+                      : null,
+            ),
+            if (!showBanner &&
+                routine.cycleAdjusted &&
+                phase != CyclePhase.ovulation) ...[
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  l10n.routineCycleBannerShowAgain,
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        color: SeraColors.textSecondary,
+                      ),
+                ),
+              ),
+            ],
+          ],
+        ),
+        if (showBanner) ...[
+          const SizedBox(height: SeraColors.spacingSm),
+          CycleRoutineBanner(
+            phase: phase,
+            onDismiss: () => _dismissCycleBanner(phaseKey),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildRoutineSourceSwitcher(
+    BuildContext context,
+
+    AppLocalizations l10n,
+
+    RoutineProvider routineProvider,
+  ) {
+    if (routineProvider.canSwitchRoutineSource) {
+      return SegmentedButton<RoutineSource>(
+        segments: [
+          ButtonSegment(
+            value: RoutineSource.profile,
+
+            label: Text(l10n.homeRoutineSourceProfile),
+
+            icon: const Icon(Icons.person_outline, size: 18),
+          ),
+
+          ButtonSegment(
+            value: RoutineSource.products,
+
+            label: Text(l10n.homeRoutineSourceProducts),
+
+            icon: const Icon(Icons.inventory_2_outlined, size: 18),
+          ),
+        ],
+
+        selected: {routineProvider.activeSource},
+
+        onSelectionChanged: (selection) {
+          final source = selection.first;
+
+          if (source == RoutineSource.profile) {
+            routineProvider.switchToProfileRoutine();
+          } else {
+            routineProvider.switchToProductsRoutine();
+          }
+        },
+      );
+    }
+
+    if (routineProvider.activeSource == RoutineSource.products &&
+        routineProvider.hasProfileRoutine) {
+      return Align(
+        alignment: AlignmentDirectional.centerStart,
+
+        child: TextButton.icon(
+          onPressed: () => routineProvider.switchToProfileRoutine(),
+
+          icon: const Icon(Icons.swap_horiz),
+
+          label: Text(l10n.homeSwitchToProfileRoutine),
+        ),
+      );
+    }
+
+    if (routineProvider.activeSource == RoutineSource.profile &&
+        routineProvider.hasProductsRoutine) {
+      return Align(
+        alignment: AlignmentDirectional.centerStart,
+
+        child: TextButton.icon(
+          onPressed: () => routineProvider.switchToProductsRoutine(),
+
+          icon: const Icon(Icons.inventory_2_outlined),
+
+          label: Text(l10n.homeSwitchToProductsRoutine),
+        ),
+      );
+    }
+
+    return const SizedBox.shrink();
+  }
+
+  Widget _buildMissingStepsCard(
+    BuildContext context,
+
+    ThemeData theme,
+
+    ColorScheme colorScheme,
+
+    SeraThemeExtension ciloria,
+
+    AppLocalizations l10n,
+
+    List<String> steps,
+  ) {
+    return Container(
+      width: double.infinity,
+
+      padding: const EdgeInsets.all(SeraColors.spacingMd),
+
+      decoration: BoxDecoration(
+        color: ciloria.warningRedBg,
+
+        borderRadius: BorderRadius.circular(SeraColors.radiusMd),
+
+        border: Border.all(color: ciloria.warningRedBorder),
+      ),
+
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+
+        children: [
+          Text(
+            l10n.homeMissingStepsTitle,
+
+            style: theme.textTheme.titleMedium?.copyWith(
+              color: ciloria.warningRedText,
+            ),
+          ),
+
+          const SizedBox(height: SeraColors.spacingSm),
+
+          ...steps.map(
+            (step) => Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+
+              child: Text('â€¢ $step', style: theme.textTheme.bodyMedium),
+            ),
+          ),
+
+        ],
+      ),
+    );
+  }
+
+}
+
+class _EmailVerifyBanner extends StatelessWidget {
+  const _EmailVerifyBanner({required this.onResend});
+
+  final Future<void> Function() onResend;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Container(
+      padding: const EdgeInsets.all(SeraColors.spacingMd),
+      decoration: BoxDecoration(
+        color: SeraColors.morningAccent.withValues(alpha: 0.9),
+        borderRadius: BorderRadius.circular(SeraColors.radiusMd),
+        border: Border.all(
+          color: SeraColors.warmOrange.withValues(alpha: 0.4),
+        ),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(Icons.mark_email_unread_outlined,
+              color: SeraColors.warmOrange),
+          const SizedBox(width: SeraColors.spacingSm),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.homeVerifyEmailBanner,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        height: 1.4,
+                        color: SeraColors.textBody,
+                      ),
+                ),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton(
+                    onPressed: () => onResend(),
+                    child: Text(l10n.homeVerifyEmailResend),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
