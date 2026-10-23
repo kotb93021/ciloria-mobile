@@ -1341,6 +1341,10 @@ class AppLocalizations {
   String get weatherWeekHide =>
       isArabic ? 'إخفاء نظرة الأسبوع' : 'Hide week outlook';
 
+  String get weatherWeekHeading => isArabic
+      ? 'إيه هيأثر على بشرتكِ الأسبوع ده'
+      : 'What will affect your skin this week';
+
   /// Short weekday label for the tip-card strip (`DateTime.weekday`: Mon=1 … Sun=7).
   String weatherWeekdayShort(int weekday) {
     if (isArabic) {

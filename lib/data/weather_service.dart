@@ -60,6 +60,55 @@ class WeatherDayOutlook {
   final WeatherDayKind kind;
 
   bool get isWarning => uvIndex != null && uvIndex! >= 7;
+
+  /// Higher = more attention needed for skin care this day.
+  int get attentionScore {
+    var score = 0;
+    final uv = uvIndex ?? 0;
+    final temp = temperature ?? 0;
+    final hum = humidity ?? 50;
+    if (uv >= 7) {
+      score += 3;
+    } else if (uv >= 6) {
+      score += 2;
+    }
+    if (temp >= 32 && hum < 40) score += 2;
+    if (hum < 35) score += 2;
+    if (hum >= 75) score += 1;
+    if (temp >= 35) score += 1;
+    return score;
+  }
+}
+
+/// Local, short actionable tip for a forecast day (not from the server tip).
+String weatherDayActionHint(
+  WeatherDayOutlook day, {
+  required bool isArabic,
+}) {
+  final uv = day.uvIndex ?? 0;
+  final temp = day.temperature ?? 0;
+  final hum = day.humidity ?? 50;
+  if (uv >= 6) {
+    return isArabic
+        ? 'أعيدي وضع واقي الشمس'
+        : 'Reapply sunscreen';
+  }
+  if (hum < 40 || (temp >= 32 && hum < 50)) {
+    return isArabic
+        ? 'مرطب أغنى شوية'
+        : 'Use a richer moisturizer';
+  }
+  if (temp >= 32) {
+    return isArabic
+        ? 'قوامات أخف'
+        : 'Prefer lighter textures';
+  }
+  if (hum >= 65) {
+    return isArabic
+        ? 'ترطيب خفيف وتهوية'
+        : 'Light hydration + breathable layers';
+  }
+  return isArabic ? 'روتينك العادي يكفي' : 'Your usual routine is fine';
 }
 
 enum WeatherDayKind {

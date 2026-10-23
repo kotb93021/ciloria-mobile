@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import '../../data/weather_service.dart';
 import '../../l10n/app_localizations.dart';
 import '../theme.dart';
-/// Daily tip text + optional expandable 6-day weather icon strip.
+
+/// Daily tip text + optional expandable 6-day weather outlook with actions.
 class DailyTipCard extends StatefulWidget {
   const DailyTipCard({
     super.key,
@@ -42,18 +43,12 @@ class _DailyTipCardState extends State<DailyTipCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.homeExpertAdvice.replaceAll(' 💡', ''),
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    color: SeraColors.sageGreenDeep,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ],
+          Text(
+            l10n.homeExpertAdvice.replaceAll(' 💡', ''),
+            style: theme.textTheme.titleSmall?.copyWith(
+              color: SeraColors.sageGreenDeep,
+              fontWeight: FontWeight.w700,
+            ),
           ),
           const SizedBox(height: SeraColors.spacingSm),
           Text(
@@ -71,7 +66,6 @@ class _DailyTipCardState extends State<DailyTipCard> {
                 onPressed: () => setState(() => _expanded = !_expanded),
                 style: TextButton.styleFrom(
                   foregroundColor: SeraColors.blushPinkDeep,
-                  // Keep compact horizontal padding (visual); enforce 48×48 tap.
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   minimumSize: const Size(48, 48),
                   tapTargetSize: MaterialTapTargetSize.padded,
@@ -83,9 +77,7 @@ class _DailyTipCardState extends State<DailyTipCard> {
                   size: 20,
                 ),
                 label: Text(
-                  _expanded
-                      ? l10n.weatherWeekHide
-                      : l10n.weatherWeekShow,
+                  _expanded ? l10n.weatherWeekHide : l10n.weatherWeekShow,
                   style: theme.textTheme.labelMedium?.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
@@ -97,7 +89,7 @@ class _DailyTipCardState extends State<DailyTipCard> {
               firstChild: const SizedBox(width: double.infinity),
               secondChild: Padding(
                 padding: const EdgeInsets.only(top: 8),
-                child: _WeekIconStrip(days: widget.week),
+                child: _WeekActionList(days: widget.week),
               ),
               crossFadeState: _expanded
                   ? CrossFadeState.showSecond
@@ -111,87 +103,93 @@ class _DailyTipCardState extends State<DailyTipCard> {
   }
 }
 
-class _WeekIconStrip extends StatelessWidget {
-  const _WeekIconStrip({required this.days});
+class _WeekActionList extends StatelessWidget {
+  const _WeekActionList({required this.days});
 
   final List<WeatherDayOutlook> days;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Row(
+    final theme = Theme.of(context);
+    final topScore =
+        days.map((d) => d.attentionScore).fold<int>(0, (a, b) => a > b ? a : b);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        for (final day in days)
-          Expanded(
-            child: _DayChip(
-              label: l10n.weatherWeekdayShort(day.date.weekday),
-              kind: day.kind,
-              warning: day.isWarning,
-            ),
+        Text(
+          l10n.weatherWeekHeading,
+          style: theme.textTheme.titleSmall?.copyWith(
+            color: SeraColors.blushPinkDeep,
+            fontWeight: FontWeight.w700,
           ),
+        ),
+        const SizedBox(height: 10),
+        for (final day in days) ...[
+          _DayActionRow(
+            day: day,
+            highlight: topScore > 0 && day.attentionScore == topScore,
+          ),
+          const SizedBox(height: 8),
+        ],
       ],
     );
   }
 }
 
-class _DayChip extends StatelessWidget {
-  const _DayChip({
-    required this.label,
-    required this.kind,
-    required this.warning,
-  });
+class _DayActionRow extends StatelessWidget {
+  const _DayActionRow({required this.day, required this.highlight});
 
-  final String label;
-  final WeatherDayKind kind;
-  final bool warning;
-
-  IconData get _icon => switch (kind) {
-        WeatherDayKind.highUv => Icons.wb_sunny_rounded,
-        WeatherDayKind.highHumidity => Icons.water_drop_rounded,
-        WeatherDayKind.hotDry => Icons.air_rounded,
-        WeatherDayKind.mild => Icons.wb_cloudy_outlined,
-      };
+  final WeatherDayOutlook day;
+  final bool highlight;
 
   @override
   Widget build(BuildContext context) {
-    final color = warning
-        ? SeraColors.blushPinkDeep
-        : SeraColors.sageGreenDeep;
-    final bg = warning
-        ? SeraColors.primaryPink.withValues(alpha: 0.14)
-        : SeraColors.sageGreenLight.withValues(alpha: 0.55);
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final action = weatherDayActionHint(day, isArabic: l10n.isArabic);
+    final label = l10n.weatherWeekdayShort(day.date.weekday);
+    final color = highlight ? SeraColors.blushPinkDeep : SeraColors.sageGreenDeep;
+    final bg = highlight
+        ? SeraColors.primaryPink.withValues(alpha: 0.12)
+        : SeraColors.sageGreenLight.withValues(alpha: 0.4);
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 2),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(SeraColors.radiusSm),
+        border: highlight
+            ? Border.all(color: SeraColors.blushPink.withValues(alpha: 0.5))
+            : null,
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: bg,
-              shape: BoxShape.circle,
-              border: warning
-                  ? Border.all(
-                      color: SeraColors.primaryPink.withValues(alpha: 0.45),
-                    )
-                  : null,
+          SizedBox(
+            width: 44,
+            child: Text(
+              label,
+              style: theme.textTheme.labelLarge?.copyWith(
+                color: color,
+                fontWeight: FontWeight.w700,
+              ),
             ),
-            child: Icon(_icon, size: 22, color: color),
           ),
-          const SizedBox(height: 4),
-          Text(
-            label,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: SeraColors.textSecondary,
-                  fontWeight: FontWeight.w600,
-                ),
-            maxLines: 2,
-            softWrap: true,
-            textAlign: TextAlign.center,
-            overflow: TextOverflow.visible,
+          Expanded(
+            child: Text(
+              action,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: SeraColors.textBody,
+                height: 1.35,
+                fontWeight: highlight ? FontWeight.w600 : FontWeight.w400,
+              ),
+            ),
           ),
+          if (highlight)
+            Icon(Icons.priority_high_rounded, size: 18, color: color),
         ],
       ),
     );
