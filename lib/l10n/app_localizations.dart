@@ -1076,6 +1076,13 @@ class AppLocalizations {
   String get onboardingStepSkinTitle =>
       isArabic ? 'ما نوع بشرتكِ؟' : 'What is your skin type?';
 
+  String get onboardingSkinTypeShortcut => isArabic
+      ? 'مش عارفة نوع بشرتك؟ اعرفيه من هنا'
+      : "Don't know your skin type? Check it here";
+
+  String get onboardingSkinTypeNotSure =>
+      isArabic ? 'مش متأكدة' : 'Not sure';
+
   String get onboardingStepSkinSubtitle => isArabic
       ? 'اختياركِ يساعدنا على تخصيص روتين العناية المناسب لكِ.'
       : 'Your choice helps us personalize the right skincare routine for you.';

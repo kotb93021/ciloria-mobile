@@ -9,8 +9,10 @@ import '../../providers/auth_provider.dart';
 import '../../providers/language_provider.dart';
 import '../../providers/profile_provider.dart';
 import '../../l10n/app_localizations.dart';
+import '../../models/skin_type_result.dart';
 import '../theme.dart';
 import '../widgets/sera_snackbar.dart';
+import 'skin_type_choice_screen.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -175,7 +177,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       languageCode: context.read<LanguageProvider>().locale.languageCode,
 
       data: {
-        'skin_type': _selectedSkinType!,
+        // "not_sure" is an onboarding UI value; API accepts standard ids only.
+        'skin_type': _selectedSkinType == 'not_sure'
+            ? 'combination'
+            : _selectedSkinType!,
         'sensitivity_level': _isSensitive! ? 'high' : 'low',
         'birth_date': _formatDate(_birthDate!),
         'cycle_length': cycleLength,
@@ -375,98 +380,65 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   ) {
     const options = [
       _SkinTypeOption(value: 'oily', icon: Icons.water_drop_outlined),
-
       _SkinTypeOption(value: 'dry', icon: Icons.wb_sunny_outlined),
-
       _SkinTypeOption(value: 'combination', icon: Icons.blur_on),
-
       _SkinTypeOption(value: 'normal', icon: Icons.spa_outlined),
     ];
 
     return ListView(
       padding: const EdgeInsets.symmetric(horizontal: SeraColors.spacingLg),
-
       children: [
         GridView.builder(
           shrinkWrap: true,
-
           physics: const NeverScrollableScrollPhysics(),
-
           itemCount: options.length,
-
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 2,
-
             crossAxisSpacing: SeraColors.spacingMd,
-
             mainAxisSpacing: SeraColors.spacingMd,
-
             childAspectRatio: 1.05,
           ),
-
           itemBuilder: (context, index) {
             final option = options[index];
-
             final isSelected = _selectedSkinType == option.value;
-
             final label = l10n.skinTypeShort(option.value);
-
             return InkWell(
               onTap: () => setState(() => _selectedSkinType = option.value),
-
               borderRadius: BorderRadius.circular(SeraColors.radiusMd),
-
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 220),
-
                 padding: const EdgeInsets.all(SeraColors.spacingMd),
-
                 decoration: BoxDecoration(
-                  color: isSelected
-                      ? SeraColors.lightPink
-                      : ciloria.cardFill,
-
+                  color: isSelected ? SeraColors.lightPink : ciloria.cardFill,
                   borderRadius: BorderRadius.circular(SeraColors.radiusMd),
-
                   border: Border.all(
                     color: isSelected
                         ? SeraColors.primaryPink
                         : Colors.transparent,
-
                     width: 2,
                   ),
-
                   boxShadow: [
                     if (isSelected)
                       BoxShadow(
                         color: SeraColors.primaryPink.withValues(alpha: 0.15),
-
                         blurRadius: 16,
-
                         offset: const Offset(0, 8),
                       ),
                   ],
                 ),
-
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
-
                   children: [
                     Icon(
                       option.icon,
-
                       size: 34,
-
                       color: isSelected
                           ? SeraColors.blushPinkDeep
                           : colorScheme.secondary,
                     ),
-
                     const SizedBox(height: SeraColors.spacingSm),
-
                     Text(
                       label,
-
                       style: theme.textTheme.titleMedium?.copyWith(
                         color: isSelected
                             ? SeraColors.blushPinkDeep
@@ -479,8 +451,66 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             );
           },
         ),
+        const SizedBox(height: SeraColors.spacingMd),
+        OutlinedButton(
+          onPressed: () => setState(() => _selectedSkinType = 'not_sure'),
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size.fromHeight(48),
+            foregroundColor: _selectedSkinType == 'not_sure'
+                ? SeraColors.blushPinkDeep
+                : SeraColors.textSecondary,
+            side: BorderSide(
+              color: _selectedSkinType == 'not_sure'
+                  ? SeraColors.blushPinkDeep
+                  : SeraColors.blushPink.withValues(alpha: 0.45),
+              width: _selectedSkinType == 'not_sure' ? 2 : 1,
+            ),
+          ),
+          child: Text(l10n.onboardingSkinTypeNotSure),
+        ),
+        const SizedBox(height: SeraColors.spacingSm),
+        TextButton(
+          onPressed: _openSkinTypeShortcut,
+          style: TextButton.styleFrom(
+            foregroundColor: SeraColors.blushPinkDeep,
+            minimumSize: const Size(48, 48),
+          ),
+          child: Text(
+            l10n.onboardingSkinTypeShortcut,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: SeraColors.blushPinkDeep,
+              decoration: TextDecoration.underline,
+              height: 1.35,
+            ),
+          ),
+        ),
       ],
     );
+  }
+
+  Future<void> _openSkinTypeShortcut() async {
+    // Onboarding: questionnaire only (no camera / no profile-update dialogs).
+    final result = await Navigator.of(context).push<SkinTypeResult>(
+      MaterialPageRoute<SkinTypeResult>(
+        builder: (_) => const SkinTypeChoiceScreen(
+          returnResultOnly: true,
+          allowCamera: false,
+        ),
+      ),
+    );
+    if (!mounted || result == null || !result.isReliable) {
+      return;
+    }
+    setState(() {
+      _selectedSkinType = result.skinType;
+      final sens = result.sensitivityLevel.trim().toLowerCase();
+      if (sens == 'high' || sens == 'sensitive') {
+        _isSensitive = true;
+      } else if (sens == 'low' || sens == 'normal') {
+        _isSensitive = false;
+      }
+    });
   }
 
   Widget _buildSensitivityStep(

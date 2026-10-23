@@ -7,7 +7,14 @@ import '../theme.dart';
 import 'skin_type_result_screen.dart';
 
 class SkinTypeQuizScreen extends StatefulWidget {
-  const SkinTypeQuizScreen({super.key});
+  const SkinTypeQuizScreen({
+    super.key,
+    this.returnResultOnly = false,
+  });
+
+  /// When true (onboarding), pop with [SkinTypeResult] instead of opening
+  /// the profile-update result screen.
+  final bool returnResultOnly;
 
   @override
   State<SkinTypeQuizScreen> createState() => _SkinTypeQuizScreenState();
@@ -34,6 +41,10 @@ class _SkinTypeQuizScreenState extends State<SkinTypeQuizScreen> {
       return;
     }
     final SkinTypeResult result = scoreSkinTypeQuiz(_answers);
+    if (widget.returnResultOnly) {
+      Navigator.of(context).pop(result);
+      return;
+    }
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
         builder: (_) => SkinTypeResultScreen(result: result),

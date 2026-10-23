@@ -1,13 +1,24 @@
 import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../models/skin_type_result.dart';
 import '../theme.dart';
 import 'skin_type_quiz_screen.dart';
 import 'skin_type_scan_screen.dart';
 
 /// Entry: choose questionnaire vs live visual classify.
 class SkinTypeChoiceScreen extends StatelessWidget {
-  const SkinTypeChoiceScreen({super.key});
+  const SkinTypeChoiceScreen({
+    super.key,
+    this.returnResultOnly = false,
+    this.allowCamera = true,
+  });
+
+  /// Onboarding: return [SkinTypeResult] via pop; skip profile-update dialogs.
+  final bool returnResultOnly;
+
+  /// Camera path only when authenticated + caller allows (quota checked upstream).
+  final bool allowCamera;
 
   @override
   Widget build(BuildContext context) {
@@ -58,27 +69,42 @@ class SkinTypeChoiceScreen extends StatelessWidget {
                 icon: Icons.checklist_rtl_rounded,
                 title: l10n.skinTypeChoiceQuiz,
                 subtitle: l10n.skinTypeChoiceQuizHint,
-                onTap: () {
-                  Navigator.of(context).push(
+                onTap: () async {
+                  if (returnResultOnly) {
+                    final result =
+                        await Navigator.of(context).push<SkinTypeResult>(
+                      MaterialPageRoute<SkinTypeResult>(
+                        builder: (_) =>
+                            const SkinTypeQuizScreen(returnResultOnly: true),
+                      ),
+                    );
+                    if (context.mounted && result != null) {
+                      Navigator.of(context).pop(result);
+                    }
+                    return;
+                  }
+                  await Navigator.of(context).push<void>(
                     MaterialPageRoute<void>(
                       builder: (_) => const SkinTypeQuizScreen(),
                     ),
                   );
                 },
               ),
-              const SizedBox(height: SeraColors.spacingMd),
-              _ChoiceCard(
-                icon: Icons.photo_camera_outlined,
-                title: l10n.skinTypeChoiceVisual,
-                subtitle: l10n.skinTypeChoiceVisualHint,
-                onTap: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const SkinTypeScanScreen(),
-                    ),
-                  );
-                },
-              ),
+              if (allowCamera && !returnResultOnly) ...[
+                const SizedBox(height: SeraColors.spacingMd),
+                _ChoiceCard(
+                  icon: Icons.photo_camera_outlined,
+                  title: l10n.skinTypeChoiceVisual,
+                  subtitle: l10n.skinTypeChoiceVisualHint,
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const SkinTypeScanScreen(),
+                      ),
+                    );
+                  },
+                ),
+              ],
             ],
           ),
         ),
