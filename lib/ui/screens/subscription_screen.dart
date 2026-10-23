@@ -376,6 +376,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen>
                                   l10n.subscriptionStandardF2,
                                   l10n.subscriptionStandardF3,
                                   l10n.subscriptionStandardF4,
+                                  l10n.subscriptionStandardF5,
                                 ],
                                 onTap: () => setState(
                                   () => _selected = SubscriptionTier.standard,
@@ -402,6 +403,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen>
                                   l10n.subscriptionVipF3,
                                   l10n.subscriptionVipF4,
                                   l10n.subscriptionVipF5,
+                                  l10n.subscriptionVipF6,
                                 ],
                                 onTap: () => setState(
                                   () => _selected = SubscriptionTier.vip,

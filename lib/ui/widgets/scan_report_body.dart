@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../models/chat_models.dart';
 import '../../models/scan_analysis_result.dart';
 import '../../providers/profile_provider.dart';
 import '../../utils/scan_copy_templates.dart';
 import '../theme.dart';
+import 'chat_entry_button.dart';
 import 'ingredient_conflict_banner.dart';
 import 'scan_alternative_cards.dart';
 
@@ -227,6 +229,16 @@ class ScanReportBody extends StatelessWidget {
             ),
           const SizedBox(height: SeraColors.spacingMd),
           _NaturalTipCard(tip: naturalTip),
+          const SizedBox(height: SeraColors.spacingSm),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: ChatEntryButton(
+              source: ChatSource.productScan,
+              contextId: result.scanId > 0 ? result.scanId : null,
+              label: l10n.chatAskAboutProduct,
+              compact: true,
+            ),
+          ),
           if (footer != null) ...[
             const SizedBox(height: SeraColors.spacingMd),
             footer!,

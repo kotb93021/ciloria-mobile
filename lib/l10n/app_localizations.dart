@@ -272,6 +272,10 @@ class AppLocalizations {
       ? 'فحص الوجه لتتبّع نضارة بشرتكِ'
       : 'Face scan to track your skin’s glow';
 
+  String get subscriptionStandardF5 => isArabic
+      ? '٣ ردود يومياً من سيلوريا في الشات'
+      : '3 Ciloria chat replies per day';
+
   String get subscriptionVipF1 => isArabic
       ? 'جميع مزايا الباقة العادية +'
       : 'Everything in Standard, plus:';
@@ -291,6 +295,10 @@ class AppLocalizations {
   String get subscriptionVipF5 => isArabic
       ? 'شارة البروفايل الـ VIP ✨ (Ciloria VIP Member)'
       : 'VIP profile badge ✨ (Ciloria VIP Member)';
+
+  String get subscriptionVipF6 => isArabic
+      ? '٢٠ رد يومياً من سيلوريا في الشات'
+      : '20 Ciloria chat replies per day';
 
   String get conflictCheckerTitle => isArabic
       ? 'كاشف تعارض المواد ✨'
@@ -2031,6 +2039,7 @@ class AppLocalizations {
           'روتين من منتجاتكِ',
           'فحص الوجه',
           'تتبّع الروتين والتنبيهات',
+          '٣ ردود يومياً من سيلوريا',
         ]
       : const [
           'Unlimited product scans',
@@ -2038,6 +2047,7 @@ class AppLocalizations {
           'Routine from your products',
           'Face scan',
           'Routine tracking & alerts',
+          '3 Ciloria chat replies / day',
         ];
 
   String get tourPlanVipTitle => isArabic ? 'سيلوريا VIP' : 'Ciloria VIP';
@@ -2048,6 +2058,7 @@ class AppLocalizations {
           'كورس علاجي مخصّص بعد فحص الوجه',
           'معالجة أسرع (Fast-Lane AI)',
           'شارة VIP في البروفايل',
+          '٢٠ رد يومياً من سيلوريا',
         ]
       : const [
           'Everything in Standard',
@@ -2055,6 +2066,7 @@ class AppLocalizations {
           'Personalized treatment course after face scan',
           'Faster processing (Fast-Lane AI)',
           'VIP profile badge',
+          '20 Ciloria chat replies / day',
         ];
 
   // Home showcase overlay (feature-discovery coach marks after questionnaire).
@@ -2118,6 +2130,161 @@ class AppLocalizations {
         'Free:\n${bullets(tourPlanFreeFeatures)}\n\n'
         'Ciloria Standard:\n${bullets(tourPlanStandardFeatures)}\n\n'
         'Ciloria VIP:\n${bullets(tourPlanVipFeatures)}';
+  }
+
+  // ── Chat v2 ──────────────────────────────────────────────────────────
+  String get chatTitle => isArabic ? 'سيلوريا' : 'Ciloria';
+
+  String get chatOpenTooltip =>
+      isArabic ? 'اسألي سيلوريا' : 'Ask Ciloria';
+
+  String get chatComposerHint => isArabic
+      ? 'اكتبي سؤالكِ عن البشرة…'
+      : 'Ask about your skin…';
+
+  String get chatSendTooltip => isArabic ? 'إرسال' : 'Send';
+
+  String get chatBackTooltip => isArabic ? 'رجوع' : 'Back';
+
+  String chatRemainingToday(int remaining, int limit) => isArabic
+      ? 'متبقي $remaining من $limit اليوم'
+      : 'Remaining $remaining of $limit today';
+
+  String chatResetsAtLocal(String localTime) => isArabic
+      ? 'يتعافى العداد $localTime'
+      : 'Resets at $localTime';
+
+  String get chatFreeLockedTitle => isArabic
+      ? 'الشات متاح مع الباقات'
+      : 'Chat unlocks with a plan';
+
+  String get chatFreeLockedBody => isArabic
+      ? 'ترقّي لباقة عادية أو VIP عشان تسألي سيلوريا عن روتينكِ وبشرتكِ.'
+      : 'Upgrade to Standard or VIP to ask Ciloria about your routine and skin.';
+
+  String get chatFreeLockedCta =>
+      isArabic ? 'عرض الباقات' : 'View plans';
+
+  String get chatStandardExhaustedTitle => isArabic
+      ? 'خلصتِ ردود النهارده'
+      : 'You’ve used today’s replies';
+
+  String get chatStandardExhaustedBody => isArabic
+      ? 'مع VIP تقدري تسألي أكتر كل يوم — أو ارجعي بعد وقت إعادة التعيين الظاهر تحت.'
+      : 'VIP gives more replies each day — or come back after the reset time below.';
+
+  String get chatStandardExhaustedCta =>
+      isArabic ? 'جرّبي VIP' : 'Try VIP';
+
+  String get chatVipExhaustedTitle =>
+      isArabic ? 'ارجعي بكرة 💛' : 'Come back tomorrow 💛';
+
+  String get chatVipExhaustedBody => isArabic
+      ? 'استهلكتِ ردود VIP لليوم. العداد يتصفّر في الوقت المحلي الظاهر.'
+      : 'You’ve used today’s VIP replies. The counter resets at the local time shown.';
+
+  String get chatRetentionNote => isArabic
+      ? 'المحادثات تُحذف تلقائياً بعد ٣٠ يوماً.'
+      : 'Conversations are deleted automatically after 30 days.';
+
+  String get chatMedicalDisclaimer => isArabic
+      ? 'سيلوريا ليست بديلاً عن الطبيبة.'
+      : 'Ciloria is not a replacement for a doctor.';
+
+  String get chatWaitASecond => isArabic
+      ? 'استني لحظة وجرّبي تاني 💛'
+      : 'Wait a second and try again 💛';
+
+  String get chatSendError => isArabic
+      ? 'ما قدرناش نبعت الرسالة. جرّبي تاني.'
+      : 'Couldn’t send the message. Please try again.';
+
+  String get chatStatusError => isArabic
+      ? 'تعذّر تحميل حالة الشات.'
+      : 'Couldn’t load chat status.';
+
+  String get chatHistoryError => isArabic
+      ? 'تعذّر تحميل المحادثة السابقة.'
+      : 'Couldn’t load previous chat.';
+
+  String get chatAskAboutRoutine => isArabic
+      ? 'اسألي سيلوريا عن الروتين'
+      : 'Ask Ciloria about this routine';
+
+  String get chatAskAboutFaceScan => isArabic
+      ? 'اسألي سيلوريا عن نتيجة الفحص'
+      : 'Ask Ciloria about this scan';
+
+  String get chatAskAboutProduct => isArabic
+      ? 'اسألي سيلوريا عن المنتج'
+      : 'Ask Ciloria about this product';
+
+  String get chatAskAboutTip =>
+      isArabic ? 'اسألي سيلوريا' : 'Ask Ciloria';
+
+  List<String> chatSuggestedQuestions(String source) {
+    switch (source) {
+      case 'owned_routine':
+        return isArabic
+            ? const [
+                'إزاي أنظّم خطوات الروتين لو بشرتي بتلمع؟',
+                'أنقص خطوة بالليل ولا أزوّد مرطب؟',
+                'في حاجة ناقصة في روتيني؟',
+              ]
+            : const [
+                'How should I order these routine steps if I’m oily?',
+                'Drop a night step or add more moisturizer?',
+                'Is anything missing from my routine?',
+              ];
+      case 'face_scan':
+        return isArabic
+            ? const [
+                'إيه أول حاجة أركّز عليها من نتيجة الفحص؟',
+                'روتين خفيف للحبوب من غير ما أجفّف بشرتي؟',
+                'إمتى أكرر فحص الوجه؟',
+              ]
+            : const [
+                'What’s the first thing to focus on from this scan?',
+                'Gentle acne routine without over-drying?',
+                'When should I repeat a face scan?',
+              ];
+      case 'product_scan':
+        return isArabic
+            ? const [
+                'ينفع المنتج ده مع نوع بشرتي؟',
+                'أحطه الصبح ولا بالليل؟',
+                'لو مش مناسب، بديل ألطف؟',
+              ]
+            : const [
+                'Is this product okay for my skin type?',
+                'Morning or night use?',
+                'If it’s not a fit, a gentler alternative?',
+              ];
+      case 'daily_tip':
+        return isArabic
+            ? const [
+                'وضّحيلي نصيحة اليوم أكتر',
+                'أطبّق النصيحة إزاي في روتيني؟',
+                'لو بشرتي حساسة، أعدّل إيه؟',
+              ]
+            : const [
+                'Explain today’s tip a bit more',
+                'How do I apply this tip in my routine?',
+                'If my skin is sensitive, what should I tweak?',
+              ];
+      default:
+        return isArabic
+            ? const [
+                'إيه أفضل مرطب خفيف لبشرتي؟',
+                'واقي الشمس لازم كل يوم؟',
+                'أعمل إيه لو بشرتي بتلمع قبل الدورة؟',
+              ]
+            : const [
+                'What’s a light moisturizer for my skin?',
+                'Do I need sunscreen every day?',
+                'What if my skin gets oilier before my period?',
+              ];
+    }
   }
 }
 

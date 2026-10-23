@@ -265,6 +265,7 @@ abstract final class SeraTheme {
 
     return ThemeData(
       useMaterial3: true,
+      fontFamily: 'NotoSansArabic',
       colorScheme: colorScheme,
       scaffoldBackgroundColor: SeraColors.offWhite,
       extensions: const [SeraThemeExtension.light],
@@ -275,6 +276,7 @@ abstract final class SeraTheme {
         scrolledUnderElevation: 0,
         centerTitle: false,
         titleTextStyle: TextStyle(
+          fontFamily: 'NotoSansArabic',
           color: SeraColors.blushPinkDeep,
           fontSize: 18,
           fontWeight: FontWeight.bold,

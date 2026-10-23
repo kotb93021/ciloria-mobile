@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../../data/api_service.dart';
 import '../../l10n/app_localizations.dart';
+import '../../models/chat_models.dart';
 import '../../models/face_scan_result.dart';
 import '../../models/subscription_tier.dart';
 import '../../models/treatment_course.dart';
@@ -16,6 +17,7 @@ import '../../providers/treatment_course_provider.dart';
 import '../../utils/feature_gate.dart';
 import '../../utils/skin_age_copy.dart';
 import '../theme.dart';
+import '../widgets/chat_entry_button.dart';
 import '../widgets/ciloria_badge.dart';
 import '../widgets/ciloria_live_face_scan.dart';
 import '../widgets/feature_gate_widget.dart';
@@ -439,6 +441,14 @@ class _FaceScanScreenState extends State<FaceScanScreen> {
                         const SizedBox(height: SeraColors.spacingMd),
                         _CoursePlanCard(course: _suggestedCourse!),
                       ],
+                      const SizedBox(height: SeraColors.spacingMd),
+                      ChatEntryButton(
+                        source: ChatSource.faceScan,
+                        contextId: result.faceScanId > 0
+                            ? result.faceScanId
+                            : null,
+                        label: l10n.chatAskAboutFaceScan,
+                      ),
                     ],
                   ),
                 ),

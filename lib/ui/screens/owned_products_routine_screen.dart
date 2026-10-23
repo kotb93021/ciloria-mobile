@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../models/chat_models.dart';
 import '../../models/subscription_tier.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/language_provider.dart';
@@ -13,6 +14,7 @@ import '../theme.dart';
 import '../widgets/ciloria_badge.dart';
 import '../widgets/feature_gate_widget.dart';
 import '../widgets/ingredient_conflict_banner.dart';
+import 'chat_screen.dart';
 
 class OwnedProductsRoutineScreen extends StatefulWidget {
   const OwnedProductsRoutineScreen({super.key});
@@ -171,8 +173,41 @@ class _OwnedProductsRoutineScreenState
       return;
     }
 
+    // Soft chat entry after a successful owned-products routine.
+    final askChat = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: Text(l10n.ownedProductsTitle),
+          content: Text(l10n.chatAskAboutRoutine),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(l10n.dialogOk),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(l10n.chatAskAboutRoutine),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (!mounted) {
+      return;
+    }
+
     // Always return to Home so the new routine result is visible.
     Navigator.of(context).pop();
+
+    if (askChat == true && mounted) {
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder: (_) => const ChatScreen(source: ChatSource.ownedRoutine),
+        ),
+      );
+    }
   }
 
   @override

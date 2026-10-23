@@ -31,7 +31,9 @@ import '../widgets/daily_tip_card.dart';
 import '../widgets/home_showcase_overlay.dart';
 import '../widgets/irritation_notice_card.dart';
 import '../widgets/routine_checklist_section.dart';
+import '../widgets/chat_entry_button.dart';
 import '../widgets/treatment_progress_card.dart';
+import '../../models/chat_models.dart';
 import '../../providers/treatment_course_provider.dart';
 import 'face_scan_screen.dart';
 import 'owned_products_routine_screen.dart';
@@ -417,6 +419,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     color: SeraColors.blushPinkDeep,
                     tooltip: l10n.skinTypeDetectHomeButton,
                   ),
+                  const ChatEntryButton(
+                    source: ChatSource.home,
+                    iconOnly: true,
+                  ),
                   IconButton(
                     key: _profileKey,
                     onPressed: () {
@@ -584,6 +590,14 @@ class _HomeScreenState extends State<HomeScreen> {
                               DailyTipCard(
                                 tip: tipText,
                                 week: _weatherWeek,
+                              ),
+                              Align(
+                                alignment: AlignmentDirectional.centerStart,
+                                child: ChatEntryButton(
+                                  source: ChatSource.dailyTip,
+                                  label: l10n.chatAskAboutTip,
+                                  compact: true,
+                                ),
                               ),
                             ],
                             if (routineProvider

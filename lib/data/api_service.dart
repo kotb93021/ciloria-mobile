@@ -1280,6 +1280,92 @@ class ApiService {
     }
   }
 
+  Future<Map<String, dynamic>> fetchChatStatus({
+    required String token,
+    String languageCode = 'ar',
+  }) async {
+    final l10n = _l10n(languageCode);
+    try {
+      final response = await _dio.get<Map<String, dynamic>>(
+        '/api/v1/chat/status',
+        options: _authOptions(token),
+      );
+      final data = response.data;
+      if (data == null) {
+        throw ApiException(l10n.errorInvalidServerResponse);
+      }
+      return data;
+    } on DioException catch (error) {
+      throw _apiExceptionFromDio(
+        error,
+        l10n: l10n,
+        fallback: l10n.chatStatusError,
+      );
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> fetchChatHistory({
+    required String token,
+    int limit = 12,
+    String languageCode = 'ar',
+  }) async {
+    final l10n = _l10n(languageCode);
+    try {
+      final response = await _dio.get<List<dynamic>>(
+        '/api/v1/chat/history',
+        queryParameters: {'limit': limit},
+        options: _authOptions(token),
+      );
+      final data = response.data ?? const [];
+      return data
+          .whereType<Map>()
+          .map((e) => Map<String, dynamic>.from(e))
+          .toList();
+    } on DioException catch (error) {
+      throw _apiExceptionFromDio(
+        error,
+        l10n: l10n,
+        fallback: l10n.chatHistoryError,
+      );
+    }
+  }
+
+  Future<Map<String, dynamic>> sendChatMessage({
+    required String token,
+    required String message,
+    required String source,
+    int? contextId,
+    String languageCode = 'ar',
+  }) async {
+    final l10n = _l10n(languageCode);
+    try {
+      final body = <String, dynamic>{
+        'message': message,
+        'language': languageCode,
+        'source': source,
+      };
+      if (contextId != null) {
+        body['context_id'] = contextId;
+      }
+      final response = await _dio.post<Map<String, dynamic>>(
+        '/api/v1/chat/messages',
+        data: body,
+        options: _authOptions(token),
+      );
+      final data = response.data;
+      if (data == null) {
+        throw ApiException(l10n.errorInvalidServerResponse);
+      }
+      return data;
+    } on DioException catch (error) {
+      throw _apiExceptionFromDio(
+        error,
+        l10n: l10n,
+        fallback: l10n.chatSendError,
+      );
+    }
+  }
+
   /// Permanently delete the authenticated account (server purge).
   /// Expects HTTP 204. Wrong password → 403.
   Future<void> deleteAccount({
@@ -1515,12 +1601,23 @@ class ApiException implements Exception {
   final String? requiredTier;
   final String? feature;
 
+  String get _codeUpper => (featureCode ?? message).toUpperCase();
+
+  bool get isFeatureLimitReached =>
+      statusCode == 403 && _codeUpper.contains('FEATURE_LIMIT_REACHED');
+
+  bool get isFeatureTierLocked =>
+      statusCode == 403 &&
+      _codeUpper.contains('FEATURE_LOCKED_UPGRADE_REQUIRED');
+
   bool get isFeatureLocked {
-    final code = (featureCode ?? message).toUpperCase();
-    return statusCode == 403 &&
-        (code.contains('FEATURE_LOCKED_UPGRADE_REQUIRED') ||
-            code.contains('FEATURE_LIMIT_REACHED'));
+    return isFeatureTierLocked || isFeatureLimitReached;
   }
+
+  bool get isRateLimited => statusCode == 429;
+
+  bool get isServerError =>
+      statusCode != null && statusCode! >= 500 && statusCode! < 600;
 
   @override
   String toString() => message;
