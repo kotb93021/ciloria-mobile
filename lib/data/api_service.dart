@@ -256,13 +256,17 @@ class ApiService {
   Future<void> syncUserCountry({
     required String token,
     required String country,
+    String source = 'device_region',
     String languageCode = 'ar',
   }) async {
     final l10n = _l10n(languageCode);
     try {
       await _dio.put<Map<String, dynamic>>(
         '/api/v1/me/country',
-        data: {'country': country.trim().toUpperCase()},
+        data: {
+          'country': country.trim().toUpperCase(),
+          'source': source,
+        },
         options: _authOptions(token),
       );
     } on DioException catch (error) {

@@ -82,7 +82,11 @@ class AuthProvider extends ChangeNotifier {
       _countryCode = detected;
       final token = _token;
       if (token != null && token.isNotEmpty) {
-        await _apiService.syncUserCountry(token: token, country: detected);
+        await _apiService.syncUserCountry(
+          token: token,
+          country: detected,
+          source: 'device_region',
+        );
       }
       notifyListeners();
     } catch (_) {}
@@ -224,6 +228,7 @@ class AuthProvider extends ChangeNotifier {
         await _apiService.syncUserCountry(
           token: token,
           country: country,
+          source: 'device_region',
           languageCode: languageCode,
         );
       } catch (_) {}

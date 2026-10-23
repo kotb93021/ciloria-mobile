@@ -28,11 +28,39 @@ class CountryLocale {
     'MR',
   };
 
+  /// Null-safe ISO 3166-1 alpha-2 from a raw locale country string.
+  /// Returns null when missing/invalid (caller may fall back).
+  static String? normalizeCountryCode(String? raw) {
+    final code = raw?.trim().toUpperCase();
+    if (code == null || code.length != 2) {
+      return null;
+    }
+    final a = code.codeUnitAt(0);
+    final b = code.codeUnitAt(1);
+    final isLetter = (int u) => (u >= 65 && u <= 90);
+    if (!isLetter(a) || !isLetter(b)) {
+      return null;
+    }
+    return code;
+  }
+
+  /// Device region only (no GPS, no reverse-geocode). Null when unavailable.
+  static String? deviceRegionCountryCode() {
+    return normalizeCountryCode(
+      PlatformDispatcher.instance.locale.countryCode,
+    );
+  }
+
   /// ISO 3166-1 alpha-2 when possible (EG, SA, AE, …).
+  ///
+  /// Priority for auto-detect (no new permissions):
+  /// 1) weather location country — not available today (weather uses a
+  ///    pre-mapped capital for an already-known country code; no GPS).
+  /// 2) device region ([PlatformDispatcher.locale.countryCode])
+  /// 3) coarse timezone heuristic, then 'US'
   static Future<String> detectCountryCode() async {
-    final localeCountry =
-        PlatformDispatcher.instance.locale.countryCode?.toUpperCase();
-    if (localeCountry != null && localeCountry.length == 2) {
+    final localeCountry = deviceRegionCountryCode();
+    if (localeCountry != null) {
       return localeCountry;
     }
 
@@ -64,7 +92,7 @@ class CountryLocale {
       }
     } catch (_) {}
 
-    return localeCountry ?? 'US';
+    return 'US';
   }
 
   static bool isEgyptian(String? countryCode) =>
