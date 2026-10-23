@@ -4,6 +4,24 @@ import 'package:nadara_mobile/l10n/app_localizations.dart';
 import 'package:nadara_mobile/models/scan_analysis_result.dart';
 import 'package:nadara_mobile/utils/scan_copy_templates.dart';
 
+RecommendedAlternative _criteria({
+  required String key,
+  required String type,
+  required List<String> lookFor,
+  required List<String> avoid,
+  required String hint,
+  required String why,
+}) {
+  return RecommendedAlternative(
+    categoryKey: key,
+    productType: type,
+    lookFor: lookFor,
+    avoid: avoid,
+    texturePriceHint: hint,
+    reason: why,
+  );
+}
+
 /// Run from app root: dart run tools/print_scan_templates.dart
 void main() {
   final l10n = AppLocalizations(const Locale('ar'));
@@ -16,31 +34,37 @@ void main() {
     (
       title: '1) سيروم فيتامين C — بشرة دهنية — آمن',
       skin: 'oily',
-      result: const ScanAnalysisResult(
+      result: ScanAnalysisResult(
         scanId: 1,
         compatibilityScore: 0.9,
         safetyScore: 9,
         skinTypeCompatibility: true,
-        harmfulIngredients: [],
+        harmfulIngredients: const [],
         medicalVerdict: '',
         recommendedAlternatives: [
-          RecommendedAlternative(
-            categoryKey: 'best_overall',
-            productName: 'CeraVe PM Facial Moisturising Lotion',
-            brand: 'CeraVe',
-            reason: '',
+          _criteria(
+            key: 'best_overall',
+            type: 'مرطب جل خفيف',
+            lookFor: const ['نياسيناميد', 'جلسرين', 'غير كوميدوجينيك'],
+            avoid: const ['زيوت ثقيلة', 'عطور'],
+            hint: 'جل — فئة متوسطة',
+            why: 'يناسب البشرة الدهنية من غير سد المسام.',
           ),
-          RecommendedAlternative(
-            categoryKey: 'best_value',
-            productName: 'La Roche-Posay Toleriane Sensitive',
-            brand: 'La Roche-Posay',
-            reason: '',
+          _criteria(
+            key: 'best_value',
+            type: 'لوشن مرطّب',
+            lookFor: const ['سيراميدات', 'بانثينول'],
+            avoid: const ['كحول دناتشر'],
+            hint: 'لوشن خفيف — أوفر لمتوسط',
+            why: 'توازن ترطيب وسعر.',
           ),
-          RecommendedAlternative(
-            categoryKey: 'best_budget',
-            productName: 'The Ordinary Natural Moisturizing Factors',
-            brand: 'The Ordinary',
-            reason: '',
+          _criteria(
+            key: 'best_budget',
+            type: 'غسول كريمي لطيف',
+            lookFor: const ['منظفات لطيفة', 'جلسرين'],
+            avoid: const ['SLS', 'زيوت عطرية'],
+            hint: 'غسول كريمي — فئة أوفر',
+            why: 'تنظيف من غير تجفيف زيادة.',
           ),
         ],
         fromCache: false,
@@ -49,12 +73,12 @@ void main() {
     (
       title: '2) تونر كحولي — بشرة جافة — غير مناسب + فلاج',
       skin: 'dry',
-      result: const ScanAnalysisResult(
+      result: ScanAnalysisResult(
         scanId: 2,
         compatibilityScore: 0.4,
         safetyScore: 4,
         skinTypeCompatibility: false,
-        harmfulIngredients: [
+        harmfulIngredients: const [
           HarmfulIngredient(
             name: 'Alcohol Denat.',
             reason: 'يجفف البشرة الجافة بشدة',
@@ -66,23 +90,29 @@ void main() {
         ],
         medicalVerdict: '',
         recommendedAlternatives: [
-          RecommendedAlternative(
-            categoryKey: 'best_overall',
-            productName: 'Avene Tolerance Control Cream',
-            brand: 'Avène',
-            reason: '',
+          _criteria(
+            key: 'best_overall',
+            type: 'كريم حاجز لطيف',
+            lookFor: const ['سيراميدات', 'سكوالان'],
+            avoid: const ['كحول دناتشر', 'عطور / بارفان'],
+            hint: 'كريم أغنى — متوسط لبريميوم',
+            why: 'يعوّض الجفاف بعد التونر الكحولي.',
           ),
-          RecommendedAlternative(
-            categoryKey: 'best_value',
-            productName: 'CeraVe Hydrating Cleanser',
-            brand: 'CeraVe',
-            reason: '',
+          _criteria(
+            key: 'best_value',
+            type: 'غسول مرطّب',
+            lookFor: const ['جلسرين', 'بدون رغوة قوية'],
+            avoid: const ['SLS', 'عطور'],
+            hint: 'غسول كريمي — أوفر',
+            why: 'تنظيف لطيف للبشرة الجافة.',
           ),
-          RecommendedAlternative(
-            categoryKey: 'best_budget',
-            productName: 'Simple Kind To Skin Moisturiser',
-            brand: 'Simple',
-            reason: '',
+          _criteria(
+            key: 'best_budget',
+            type: 'مرطب بسيط خالي من العطور',
+            lookFor: const ['جلسرين', 'خالي من العطور'],
+            avoid: const ['زيوت عطرية', 'كحول دناتشر'],
+            hint: 'كريم خفيف — فئة أوفر',
+            why: 'ترطيب أساسي من غير مهيجات.',
           ),
         ],
         fromCache: false,
@@ -91,12 +121,12 @@ void main() {
     (
       title: '3) كريم معطر — بشرة حساسة — فلاج فقط',
       skin: 'sensitive',
-      result: const ScanAnalysisResult(
+      result: ScanAnalysisResult(
         scanId: 3,
         compatibilityScore: 0.6,
         safetyScore: 6,
         skinTypeCompatibility: true,
-        harmfulIngredients: [
+        harmfulIngredients: const [
           HarmfulIngredient(
             name: 'Parfum',
             reason: 'مهيج شائع للبشرة الحساسة',
@@ -104,23 +134,29 @@ void main() {
         ],
         medicalVerdict: '',
         recommendedAlternatives: [
-          RecommendedAlternative(
-            categoryKey: 'best_overall',
-            productName: 'La Roche-Posay Cicaplast Baume B5',
-            brand: 'La Roche-Posay',
-            reason: '',
+          _criteria(
+            key: 'best_overall',
+            type: 'بلسم مهدّئ',
+            lookFor: const ['بانثينول', 'خالي من العطور'],
+            avoid: const ['عطور / بارفان', 'زيوت عطرية', 'كحول دناتشر'],
+            hint: 'بلسم — متوسط',
+            why: 'يهدّي من غير عطور.',
           ),
-          RecommendedAlternative(
-            categoryKey: 'best_value',
-            productName: 'Bioderma Sensibio Defensive',
-            brand: 'Bioderma',
-            reason: '',
+          _criteria(
+            key: 'best_value',
+            type: 'مرطب للبشرة الحساسة',
+            lookFor: const ['سيراميدات', 'خالي من العطور'],
+            avoid: const ['عطور', 'زيوت عطرية'],
+            hint: 'كريم خفيف — أوفر لمتوسط',
+            why: 'يقلل مهيجات شائعة.',
           ),
-          RecommendedAlternative(
-            categoryKey: 'best_budget',
-            productName: 'Isana Med Ultra Sensitive Cream',
-            brand: 'Isana Med',
-            reason: '',
+          _criteria(
+            key: 'best_budget',
+            type: 'كريم بسيط حسّاس',
+            lookFor: const ['جلسرين', 'قائمة مكونات قصيرة'],
+            avoid: const ['عطور / بارفان', 'كحول دناتشر'],
+            hint: 'كريم بسيط — فئة أوفر',
+            why: 'صيغة قصيرة أقل عرضة للتهيج.',
           ),
         ],
         fromCache: false,
@@ -129,31 +165,37 @@ void main() {
     (
       title: '4) مرطب خفيف — بشرة مختلطة — آمن',
       skin: 'combination',
-      result: const ScanAnalysisResult(
+      result: ScanAnalysisResult(
         scanId: 4,
         compatibilityScore: 0.8,
         safetyScore: 8,
         skinTypeCompatibility: true,
-        harmfulIngredients: [],
+        harmfulIngredients: const [],
         medicalVerdict: '',
         recommendedAlternatives: [
-          RecommendedAlternative(
-            categoryKey: 'best_overall',
-            productName: 'Neutrogena Hydro Boost Water Gel',
-            brand: 'Neutrogena',
-            reason: '',
+          _criteria(
+            key: 'best_overall',
+            type: 'جل مائي مرطّب',
+            lookFor: const ['حمض الهيالورونيك', 'قوام خفيف'],
+            avoid: const ['زيوت ثقيلة'],
+            hint: 'جل مائي — متوسط',
+            why: 'يرطّب من غير ثقل على المناطق الدهنية.',
           ),
-          RecommendedAlternative(
-            categoryKey: 'best_value',
-            productName: 'CeraVe Facial Moisturising Lotion AM',
-            brand: 'CeraVe',
-            reason: '',
+          _criteria(
+            key: 'best_value',
+            type: 'لوشن نهاري خفيف',
+            lookFor: const ['نياسيناميد', 'غير كوميدوجينيك'],
+            avoid: const ['عطور قوية'],
+            hint: 'لوشن — أوفر لمتوسط',
+            why: 'يناسب المناطق المختلطة.',
           ),
-          RecommendedAlternative(
-            categoryKey: 'best_budget',
-            productName: 'Garnier SkinActive Moisture Bomb',
-            brand: 'Garnier',
-            reason: '',
+          _criteria(
+            key: 'best_budget',
+            type: 'مرطب جل بسيط',
+            lookFor: const ['جلسرين', 'قوام جل'],
+            avoid: const ['زيوت عطرية'],
+            hint: 'جل — فئة أوفر',
+            why: 'ترطيب يومي بسيط.',
           ),
         ],
         fromCache: false,
@@ -194,11 +236,13 @@ void main() {
       }
       print('');
     }
-    print('--- أسباب البدائل (قوالب) ---');
+    print('--- أدلة المواصفات ---');
     for (final alt in c.result.recommendedAlternatives) {
-      print(
-        '${alt.categoryKey}: ${ScanCopyTemplates.alternativeReason(l10n, alt, skinType: c.skin)}',
-      );
+      print('${alt.categoryKey}: ${alt.productType}');
+      print('  look_for=${alt.lookFor}');
+      print('  avoid=${alt.avoid}');
+      print('  hint=${alt.texturePriceHint}');
+      print('  why=${alt.reason}');
     }
     print('');
   }

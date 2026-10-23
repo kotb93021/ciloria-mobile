@@ -20,22 +20,55 @@ class HarmfulIngredient {
 class RecommendedAlternative {
   const RecommendedAlternative({
     required this.categoryKey,
-    required this.productName,
-    required this.brand,
+    required this.productType,
+    required this.lookFor,
+    required this.avoid,
+    required this.texturePriceHint,
     required this.reason,
+    this.productName = '',
+    this.brand = '',
   });
 
   final String categoryKey;
-  final String productName;
-  final String brand;
+
+  /// Generic product category (no brand / SKU names).
+  final String productType;
+  final List<String> lookFor;
+  final List<String> avoid;
+  final String texturePriceHint;
   final String reason;
 
+  /// Legacy fields from older scans — never show as a "safe" pick.
+  final String productName;
+  final String brand;
+
+  bool get hasCriteria =>
+      productType.trim().isNotEmpty ||
+      lookFor.isNotEmpty ||
+      avoid.isNotEmpty ||
+      texturePriceHint.trim().isNotEmpty ||
+      reason.trim().isNotEmpty;
+
   factory RecommendedAlternative.fromJson(Map<String, dynamic> json) {
+    List<String> asStringList(dynamic raw) {
+      if (raw is! List) {
+        return const [];
+      }
+      return raw
+          .map((e) => e?.toString().trim() ?? '')
+          .where((e) => e.isNotEmpty)
+          .toList();
+    }
+
     return RecommendedAlternative(
       categoryKey: (json['category_key'] ?? '') as String,
-      productName: (json['product_name'] ?? '') as String,
-      brand: (json['brand'] ?? '') as String,
-      reason: (json['reason'] ?? '') as String,
+      productType: (json['product_type'] ?? '').toString(),
+      lookFor: asStringList(json['look_for']),
+      avoid: asStringList(json['avoid']),
+      texturePriceHint: (json['texture_price_hint'] ?? '').toString(),
+      reason: (json['reason'] ?? '').toString(),
+      productName: (json['product_name'] ?? '').toString(),
+      brand: (json['brand'] ?? '').toString(),
     );
   }
 }

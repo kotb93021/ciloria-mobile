@@ -261,8 +261,8 @@ class AppLocalizations {
       : 'Unlimited product scans ♾️';
 
   String get subscriptionStandardF2 => isArabic
-      ? 'تحليل تفصيلي للمكونات والبدائل الثلاثة'
-      : 'Detailed ingredient analysis + 3 alternatives';
+      ? 'تحليل تفصيلي للمكونات + ٣ أدلة تسوّق بالمواصفات'
+      : 'Detailed ingredient analysis + 3 criteria shopping guides';
 
   String get subscriptionStandardF3 => isArabic
       ? 'تتبع الروتين الصباحي والمسائي وتنبيهات يومية'
@@ -1742,8 +1742,31 @@ class AppLocalizations {
       isArabic ? 'فحص منتج آخر' : 'Scan another product';
 
   String get scanAlternativesTitle => isArabic
-      ? 'بدائل سيلوريا المخصصة لكِ 🌸'
-      : 'Ciloria picks for you 🌸';
+      ? 'إيه تدوري عليه بدل المنتج ده'
+      : 'What to look for instead';
+
+  String get scanAlternativesHonestLine => isArabic
+      ? 'دي مواصفات للبحث — مش ترشيح منتج جاهز. سيلوريا بتفحص المنتجات بقراءة مكوناتها.'
+      : 'These are shopping criteria — not named product picks. Ciloria checks products by reading their ingredients.';
+
+  String get scanAltProductTypeLabel =>
+      isArabic ? 'نوع المنتج' : 'Product type';
+
+  String get scanAltLookForLabel =>
+      isArabic ? 'دورِي على' : 'Look for';
+
+  String get scanAltAvoidLabel =>
+      isArabic ? 'تجنّبي' : 'Avoid';
+
+  String get scanAltTexturePriceLabel =>
+      isArabic ? 'القوام وفئة السعر' : 'Texture & price tier';
+
+  String get scanAltScanBeforeBuy =>
+      isArabic ? 'افحصيه قبل ما تشتريه' : 'Scan it before you buy';
+
+  String get scanAltScanBeforeBuyHint => isArabic
+      ? 'بنقرأ قائمة المكونات ونحلّل الأمان — مش بنخمّن من الاسم.'
+      : 'We read the ingredient list and check safety — we don’t guess from the name.';
 
   String get scanNaturalTipTitle => isArabic
       ? 'لمسة سيلوريا الطبيعية 🌿'
@@ -1826,15 +1849,15 @@ class AppLocalizations {
   String alternativeCategoryLabel(String categoryKey) {
     return switch (categoryKey) {
       'best_overall' => isArabic
-          ? 'الأفضل على الإطلاق 🌟'
-          : 'Best overall 🌟',
+          ? 'أقوى مواصفات مطابقة'
+          : 'Strongest match criteria',
       'best_value' => isArabic
-          ? 'أفضل قيمة مقابل سعر ⚖️'
-          : 'Best value ⚖️',
+          ? 'توازن جودة وسعر'
+          : 'Balanced quality & price',
       'best_budget' => isArabic
-          ? 'الخيار الاقتصادي الموفر 💰'
-          : 'Best budget 💰',
-      _ => isArabic ? 'مقترح سيلوريا' : 'Ciloria pick',
+          ? 'مواصفات بفئة أوفر'
+          : 'Budget-tier criteria',
+      _ => isArabic ? 'دليل تسوّق' : 'Shopping guide',
     };
   }
 
@@ -2094,7 +2117,7 @@ class AppLocalizations {
   List<String> get tourPlanStandardFeatures => isArabic
       ? const [
           'فحوصات منتجات غير محدودة',
-          'تحليل مفصّل + ٣ بدائل',
+          'تحليل مفصّل + ٣ أدلة مواصفات',
           'روتين من منتجاتكِ',
           'فحص الوجه',
           'تتبّع الروتين والتنبيهات',
@@ -2102,7 +2125,7 @@ class AppLocalizations {
         ]
       : const [
           'Unlimited product scans',
-          'Detailed analysis + 3 alternatives',
+          'Detailed analysis + 3 criteria guides',
           'Routine from your products',
           'Face scan',
           'Routine tracking & alerts',
