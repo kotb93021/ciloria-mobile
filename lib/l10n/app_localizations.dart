@@ -2286,14 +2286,14 @@ class AppLocalizations {
       case 'owned_routine':
         return isArabic
             ? const [
+                'إيه المنتجات الناقصة في روتيني؟',
                 'إزاي أنظّم خطوات الروتين لو بشرتي بتلمع؟',
                 'أنقص خطوة بالليل ولا أزوّد مرطب؟',
-                'في حاجة ناقصة في روتيني؟',
               ]
             : const [
+                'What products am I missing in my routine?',
                 'How should I order these routine steps if I’m oily?',
                 'Drop a night step or add more moisturizer?',
-                'Is anything missing from my routine?',
               ];
       case 'face_scan':
         return isArabic
