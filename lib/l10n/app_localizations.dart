@@ -359,6 +359,47 @@ class AppLocalizations {
       ? 'قربي شوية من مصدر ضوء'
       : 'Move a little closer to a light source';
 
+  // --- Live face scan: per-reason tips (light tip is ONLY for tooDark). ---
+  String get faceScanTipNoFace => isArabic
+      ? 'حطّي وجهكِ داخل الإطار البيضاوي'
+      : 'Place your face inside the oval';
+
+  String get faceScanTipMultipleFaces => isArabic
+      ? 'لازم وجه واحد بس في الكادر'
+      : 'Only one face should be in the frame';
+
+  String get faceScanTipNotCentered => isArabic
+      ? 'خلّي وجهكِ في منتصف الإطار'
+      : 'Center your face in the frame';
+
+  String get faceScanTipTooSmall => isArabic
+      ? 'قرّبي الكاميرا شوية من وجهكِ'
+      : 'Move a little closer to the camera';
+
+  String get faceScanTipTooLarge => isArabic
+      ? 'بعّدي الكاميرا شوية عن وجهكِ'
+      : 'Move a little farther from the camera';
+
+  String get faceScanTipBadAngle => isArabic
+      ? 'بُصّي للكاميرا بشكل مستقيم'
+      : 'Look straight at the camera';
+
+  String get faceScanTipTooBright => isArabic
+      ? 'الإضاءة قوية جدًا — ابعدي عن الضوء المباشر'
+      : 'Too much light — step away from direct light';
+
+  String get faceScanFillLightTip => isArabic
+      ? 'نوّرنا الإطار لمساعدتك — واجهي مصدر ضوء لو أمكن'
+      : 'We lit up the frame to help — face a light source if you can';
+
+  String get faceScanLiveLabel => isArabic ? 'فحص حي' : 'Live scan';
+
+  String get faceScanCaptureNow =>
+      isArabic ? 'التقاط الآن' : 'Capture now';
+
+  String get faceScanChooseGallery =>
+      isArabic ? 'اختيار من المعرض' : 'Choose from gallery';
+
   String get faceScanRetryLive =>
       isArabic ? 'إعادة الفحص الحي' : 'Scan again';
 
