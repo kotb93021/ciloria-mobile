@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 
 
 import '../l10n/app_localizations.dart';
+import '../models/points_models.dart';
 
 
 
@@ -579,6 +580,7 @@ class ApiService {
     required bool completed,
     String languageCode = 'ar',
     String? date,
+    int? utcOffsetMinutes,
   }) async {
     final l10n = _l10n(languageCode);
     try {
@@ -588,6 +590,7 @@ class ApiService {
           'slot': slot,
           'completed': completed,
           if (date != null && date.isNotEmpty) 'date': date,
+          if (utcOffsetMinutes != null) 'utc_offset_minutes': utcOffsetMinutes,
         },
         options: _authOptions(token),
       );
@@ -1587,6 +1590,149 @@ class ApiService {
     }
 
     return null;
+  }
+
+  // ── Points / rewards (tolerant; 404 => older server) ───────────────
+
+  Future<Map<String, dynamic>> getPointsBalance({
+    required String token,
+    String languageCode = 'ar',
+  }) async {
+    final l10n = _l10n(languageCode);
+    try {
+      final response = await _dio.get<Map<String, dynamic>>(
+        '/api/v1/points/balance',
+        options: _authOptions(token),
+      );
+      return response.data ?? <String, dynamic>{};
+    } on DioException catch (error) {
+      throw _apiExceptionFromDio(
+        error,
+        l10n: l10n,
+        fallback: l10n.errorInvalidServerResponse,
+      );
+    }
+  }
+
+  Future<List<PointsLedgerEvent>> getPointsLedger({
+    required String token,
+    int limit = 30,
+    String languageCode = 'ar',
+  }) async {
+    final l10n = _l10n(languageCode);
+    try {
+      final response = await _dio.get<Map<String, dynamic>>(
+        '/api/v1/points/ledger',
+        queryParameters: {'limit': limit},
+        options: _authOptions(token),
+      );
+      final events = response.data?['events'];
+      if (events is! List) return const [];
+      final out = <PointsLedgerEvent>[];
+      for (final e in events) {
+        if (e is Map<String, dynamic>) {
+          out.add(PointsLedgerEvent.fromJson(e));
+        } else if (e is Map) {
+          out.add(PointsLedgerEvent.fromJson(Map<String, dynamic>.from(e)));
+        }
+      }
+      return out;
+    } on DioException catch (error) {
+      throw _apiExceptionFromDio(
+        error,
+        l10n: l10n,
+        fallback: l10n.errorInvalidServerResponse,
+      );
+    }
+  }
+
+  Future<PointsEventResult> postPointsEvent({
+    required String token,
+    required String eventType,
+    required String dayKey,
+    required int utcOffsetMinutes,
+    required String idempotencyKey,
+    String languageCode = 'ar',
+  }) async {
+    final l10n = _l10n(languageCode);
+    try {
+      final response = await _dio.post<Map<String, dynamic>>(
+        '/api/v1/points/events',
+        data: {
+          'event_type': eventType,
+          'day_key': dayKey,
+          'utc_offset_minutes': utcOffsetMinutes,
+          'idempotency_key': idempotencyKey,
+        },
+        options: _authOptions(token),
+      );
+      return PointsEventResult.fromJson(response.data ?? <String, dynamic>{});
+    } on DioException catch (error) {
+      throw _apiExceptionFromDio(
+        error,
+        l10n: l10n,
+        fallback: l10n.errorInvalidServerResponse,
+      );
+    }
+  }
+
+  Future<List<RewardItem>> getRewards({
+    required String token,
+    String languageCode = 'ar',
+  }) async {
+    final l10n = _l10n(languageCode);
+    try {
+      final response = await _dio.get<dynamic>(
+        '/api/v1/rewards',
+        options: _authOptions(token),
+      );
+      final data = response.data;
+      if (data is! List) return const [];
+      final out = <RewardItem>[];
+      for (final e in data) {
+        if (e is Map<String, dynamic>) {
+          out.add(RewardItem.fromJson(e));
+        } else if (e is Map) {
+          out.add(RewardItem.fromJson(Map<String, dynamic>.from(e)));
+        }
+      }
+      return out;
+    } on DioException catch (error) {
+      throw _apiExceptionFromDio(
+        error,
+        l10n: l10n,
+        fallback: l10n.errorInvalidServerResponse,
+      );
+    }
+  }
+
+  /// Expects 409 coming_soon while redemption is disabled.
+  Future<void> redeemReward({
+    required String token,
+    required int rewardId,
+    String languageCode = 'ar',
+  }) async {
+    final l10n = _l10n(languageCode);
+    try {
+      await _dio.post<dynamic>(
+        '/api/v1/rewards/$rewardId/redeem',
+        options: _authOptions(token),
+      );
+    } on DioException catch (error) {
+      final code = error.response?.statusCode;
+      if (code == 409) {
+        throw ApiException(
+          'coming_soon',
+          statusCode: 409,
+          featureCode: 'coming_soon',
+        );
+      }
+      throw _apiExceptionFromDio(
+        error,
+        l10n: l10n,
+        fallback: l10n.errorInvalidServerResponse,
+      );
+    }
   }
 }
 
