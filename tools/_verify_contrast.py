@@ -43,6 +43,7 @@ TOKENS = {
     "vipGold": "877153",
     "vipGoldDeep": "8B6E4B",
     "warmOrange": "8C6D66",
+    "darkSage": "677A5C",
     "white": "FFFFFF",
 }
 
@@ -91,6 +92,17 @@ EXTRA = [
     ("textSecondary", "night", "textSecondary on nightAccent"),
     ("textSecondary", "sageLight", "textSecondary on sageGreenLight"),
     ("white", "sageGreenDeep", "onPrimary on sageGreenDeep (FAB/buttons)"),
+]
+
+# Points UI pairs (chip / badge / progress)
+POINTS_PAIRS = [
+    ("blushPinkDeep", "surfaceWhite", "points chip text on white chip bg"),
+    ("darkSage", "surfaceWhite", "streak flame text on white chip bg"),
+    ("blushPinkDeep", "creamDark", "قريبًا badge text on creamDark"),
+    ("blushPinkDeep", "creamDark", "progress fill vs track (approx)"),
+    ("sageGreen", "surfaceWhite", "week progress fill on white track"),
+    ("textBody", "lightPink", "balance card text on lightPink"),
+    ("textBody", "sageLight", "streak card text on sageLight"),
 ]
 
 # Chat v2 colour pairs
@@ -142,6 +154,7 @@ def main() -> int:
     fails = 0
     fails += run_section("Audit failing pairs — after fix", FAILING_AUDIT_PAIRS + EXTRA)
     fails += run_section("Chat v2 pairs", CHAT_PAIRS)
+    fails += run_section("Points UI pairs", POINTS_PAIRS)
     print("primaryPink kept as soft fill #E8B4BC (splash/tints).")
     print("Text/buttons that used primaryPink now use blushPinkDeep #815F68.")
     print(f"\nResult: {fails} remaining FAIL/LARGE_ONLY under 4.5")

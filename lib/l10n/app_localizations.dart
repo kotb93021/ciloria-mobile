@@ -572,8 +572,8 @@ class AppLocalizations {
       : 'The photo isn’t clear enough to determine your face shape accurately. Try again with brighter light and your face straight toward the camera.';
 
   String get faceShapeCoinsBanner => isArabic
-      ? 'أول فحص! ربحتِ 20 عملة ✨'
-      : 'First check! You earned 20 coins ✨';
+      ? 'شكل وجهكِ اتحدد — تقدري تشاركي النتيجة'
+      : 'Your face shape is ready — you can share the result';
 
   String get faceShapeCueLabel =>
       isArabic ? 'أبرز ملمح' : 'Key cue';
@@ -718,8 +718,8 @@ class AppLocalizations {
       : 'The photo isn’t clear enough for accurate color analysis. Try again in brighter natural daylight near a window — artificial/yellow lighting especially throws off undertone and season accuracy.';
 
   String get colorAnalysisCoinsBanner => isArabic
-      ? 'أول تحليل ألوان! ربحتِ 20 عملة ✨'
-      : 'First color analysis! You earned 20 coins ✨';
+      ? 'تحليل الألوان جاهز — تقدري تشاركي النتيجة'
+      : 'Color analysis is ready — you can share the result';
 
   String get colorAnalysisBrandMark => 'Ciloria';
 

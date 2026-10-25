@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -12,6 +13,7 @@ import '../../models/treatment_course.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/irritation_provider.dart';
 import '../../providers/language_provider.dart';
+import '../../providers/points_provider.dart';
 import '../../providers/profile_provider.dart';
 import '../../providers/treatment_course_provider.dart';
 import '../../utils/feature_gate.dart';
@@ -162,6 +164,12 @@ class _FaceScanScreenState extends State<FaceScanScreen> {
               latest: result,
               history: history,
             );
+        unawaited(
+          context.read<PointsProvider>().refreshAndAnnounceDelta(
+                label: 'سكان النهارده',
+                eventTypeHint: 'scan_daily',
+              ),
+        );
       }
       await _scrollToResult();
     } on ApiException catch (error) {

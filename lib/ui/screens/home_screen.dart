@@ -16,9 +16,13 @@ import '../../providers/irritation_provider.dart';
 
 import '../../providers/language_provider.dart';
 
+import '../../providers/points_provider.dart';
+
 import '../../providers/routine_provider.dart';
 
 import '../../providers/scan_history_provider.dart';
+
+import 'my_points_screen.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../utils/feature_gate.dart';
@@ -47,7 +51,7 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   String? _dailyTip;
   String? _tipLanguageCode;
   List<WeatherDayOutlook> _weatherWeek = const [];
@@ -61,6 +65,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _loadRoutine();
       _loadDailyTip();
@@ -68,7 +73,59 @@ class _HomeScreenState extends State<HomeScreen> {
       _loadIrritationContext();
       _maybeShowShowcase();
       _syncCycleBannerVisibility();
+      _wirePointsFeedback();
+      _ensurePointsBootstrap();
     });
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted) {
+      context.read<PointsProvider>().onAppResumed();
+    }
+  }
+
+  void _wirePointsFeedback() {
+    final points = context.read<PointsProvider>();
+    points.onEarnFeedback = (pts, label, {bool isStreakMilestone = false}) {
+      if (!mounted) return;
+      final reduce = MediaQuery.disableAnimationsOf(context);
+      final text = isStreakMilestone
+          ? 'مبروك! سلسلة ${points.streakCurrent} أيام'
+          : '+$pts نقطة · $label';
+      final messenger = ScaffoldMessenger.of(context);
+      messenger.hideCurrentSnackBar();
+      messenger.showSnackBar(
+        SnackBar(
+          content: Semantics(
+            liveRegion: true,
+            child: Text(text),
+          ),
+          behavior: SnackBarBehavior.floating,
+          duration: reduce
+              ? const Duration(milliseconds: 1200)
+              : const Duration(milliseconds: 2200),
+        ),
+      );
+    };
+  }
+
+  Future<void> _ensurePointsBootstrap() async {
+    if (!mounted) return;
+    final auth = context.read<AuthProvider>();
+    final token = auth.token;
+    final uid = auth.userId;
+    if (token == null || uid == null) return;
+    final points = context.read<PointsProvider>();
+    if (!points.isAvailable && points.balance == null) {
+      await points.bootstrap(token: token, userId: uid);
+    }
   }
 
   Future<void> _loadIrritationContext() async {
@@ -652,6 +709,9 @@ class _HomeScreenState extends State<HomeScreen> {
     AppLocalizations l10n,
     AuthProvider authProvider,
   ) {
+    final points = context.watch<PointsProvider>();
+    final showChip = points.isAvailable && points.balance != null;
+
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.fromLTRB(
@@ -704,6 +764,20 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             textAlign: TextAlign.start,
           ),
+          if (showChip) ...[
+            const SizedBox(height: SeraColors.spacingSm),
+            _PointsChip(
+              spendable: points.spendable,
+              streak: points.streakCurrent,
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const MyPointsScreen(),
+                  ),
+                );
+              },
+            ),
+          ],
         ],
       ),
     );
@@ -1087,6 +1161,96 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+}
+
+class _PointsChip extends StatelessWidget {
+  const _PointsChip({
+    required this.spendable,
+    required this.streak,
+    required this.onTap,
+  });
+
+  final int spendable;
+  final int streak;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final semantics = 'رصيدك $spendable نقطة، وسلسلتك $streak يوم';
+    return Semantics(
+      button: true,
+      label: semantics,
+      child: Material(
+        color: SeraColors.surfaceWhite.withValues(alpha: 0.85),
+        borderRadius: BorderRadius.circular(SeraColors.radiusSm),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(SeraColors.radiusSm),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              child: Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 10,
+                runSpacing: 4,
+                children: [
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.star_rounded,
+                        size: 20,
+                        color: SeraColors.blushPinkDeep,
+                      ),
+                      const SizedBox(width: 4),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          '$spendable',
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            color: SeraColors.blushPinkDeep,
+                            fontWeight: FontWeight.w700,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (streak > 0)
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.local_fire_department_rounded,
+                          size: 20,
+                          color: SeraColors.darkSage,
+                        ),
+                        const SizedBox(width: 4),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            '$streak',
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              color: SeraColors.darkSage,
+                              fontWeight: FontWeight.w700,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _EmailVerifyBanner extends StatelessWidget {

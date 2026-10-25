@@ -11,6 +11,7 @@ import 'l10n/app_localizations.dart';
 import 'providers/auth_provider.dart';
 import 'providers/irritation_provider.dart';
 import 'providers/language_provider.dart';
+import 'providers/points_provider.dart';
 import 'providers/profile_provider.dart';
 import 'providers/scan_history_provider.dart';
 import 'providers/scan_provider.dart';
@@ -45,6 +46,7 @@ Future<void> main() async {
   await treatmentCourseProvider.load(authProvider.userId);
   final irritationProvider = IrritationProvider();
   await irritationProvider.load(authProvider.userId);
+  final pointsProvider = PointsProvider();
 
   runApp(
     MultiProvider(
@@ -63,6 +65,7 @@ Future<void> main() async {
         ChangeNotifierProvider<IrritationProvider>.value(
           value: irritationProvider,
         ),
+        ChangeNotifierProvider<PointsProvider>.value(value: pointsProvider),
       ],
       child: const SeraApp(),
     ),

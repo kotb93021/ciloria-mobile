@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -9,6 +10,7 @@ import '../../models/scan_analysis_result.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/irritation_provider.dart';
 import '../../providers/language_provider.dart';
+import '../../providers/points_provider.dart';
 import '../../providers/profile_provider.dart';
 import '../../providers/scan_history_provider.dart';
 import '../../providers/scan_provider.dart';
@@ -167,6 +169,14 @@ class _PreviewView extends StatelessWidget {
 
     if (success) {
       await profileProvider.recordSuccessfulScan();
+      if (context.mounted) {
+        unawaited(
+          context.read<PointsProvider>().refreshAndAnnounceDelta(
+                label: 'سكان النهارده',
+                eventTypeHint: 'scan_daily',
+              ),
+        );
+      }
       return;
     }
 

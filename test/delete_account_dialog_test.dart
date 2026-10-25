@@ -7,6 +7,7 @@ import 'package:nadara_mobile/l10n/app_localizations.dart';
 import 'package:nadara_mobile/providers/auth_provider.dart';
 import 'package:nadara_mobile/providers/irritation_provider.dart';
 import 'package:nadara_mobile/providers/language_provider.dart';
+import 'package:nadara_mobile/providers/points_provider.dart';
 import 'package:nadara_mobile/providers/profile_provider.dart';
 import 'package:nadara_mobile/providers/routine_provider.dart';
 import 'package:nadara_mobile/providers/scan_history_provider.dart';
@@ -216,6 +217,7 @@ void main() {
             ChangeNotifierProvider(create: (_) => ScanHistoryProvider()),
             ChangeNotifierProvider(create: (_) => IrritationProvider()),
             ChangeNotifierProvider(create: (_) => TreatmentCourseProvider()),
+            ChangeNotifierProvider(create: (_) => PointsProvider()),
           ],
           child: MaterialApp(
             locale: const Locale('en'),

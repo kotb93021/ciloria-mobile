@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../../core/services/notification_service.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/language_provider.dart';
+import '../../providers/points_provider.dart';
 import '../../providers/profile_provider.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/skin_type_result.dart';
@@ -192,12 +193,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     if (success && mounted) {
       final languageCode = context.read<LanguageProvider>().locale.languageCode;
       final firstName = context.read<AuthProvider>().displayFirstName;
+      final points = context.read<PointsProvider>();
       await NotificationService.instance.scheduleBirthdayReminder(
         birthDate: _birthDate!,
         languageCode: languageCode,
         firstName: firstName,
         countryCode: authProvider.countryCode,
       );
+      final uid = authProvider.userId;
+      if (uid != null) {
+        await points.bootstrap(token: token, userId: uid);
+        await points.refreshAndAnnounceDelta(
+          label: 'إكمال الملف',
+          eventTypeHint: 'profile_complete',
+        );
+      }
     }
 
     if (!success && mounted) {

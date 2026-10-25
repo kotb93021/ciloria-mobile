@@ -312,7 +312,8 @@ class _ColorAnalysisScreenState extends State<ColorAnalysisScreen> {
             ],
             if (result != null) ...[
               const SizedBox(height: 24),
-              if (result.firstTime && result.coinsAwarded > 0) ...[
+              // Retired color-analysis feature: no coin/bonus promises.
+              if (result.firstTime) ...[
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(

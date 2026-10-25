@@ -10,6 +10,7 @@ import '../../models/scan_history_item.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/irritation_provider.dart';
 import '../../providers/language_provider.dart';
+import '../../providers/points_provider.dart';
 import '../../utils/irritation_helpers.dart';
 import '../theme.dart';
 import 'skin_comfort_prompt.dart';
@@ -188,13 +189,24 @@ class _RoutineChecklistSectionState extends State<RoutineChecklistSection> {
 
     if (token != null && wasComplete != nowComplete) {
       try {
-        await ApiService().upsertRoutineDailyCompletion(
+        final resp = await ApiService().upsertRoutineDailyCompletion(
           token: token,
           slot: _slotKey,
           completed: nowComplete,
           languageCode: languageCode,
           date: RoutineChecklistStorage.todayKey(),
+          utcOffsetMinutes: DateTime.now().timeZoneOffset.inMinutes,
         );
+        if (nowComplete && mounted) {
+          final pointsJson = resp['points'];
+          if (pointsJson is Map<String, dynamic>) {
+            context.read<PointsProvider>().handleRoutinePoints(pointsJson);
+          } else if (pointsJson is Map) {
+            context.read<PointsProvider>().handleRoutinePoints(
+                  Map<String, dynamic>.from(pointsJson),
+                );
+          }
+        }
       } catch (_) {
         // Keep local UI; server sync can retry next toggle/load.
       }

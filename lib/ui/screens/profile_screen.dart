@@ -6,6 +6,7 @@ import '../../l10n/app_localizations.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/irritation_provider.dart';
 import '../../providers/language_provider.dart';
+import '../../providers/points_provider.dart';
 import '../../providers/profile_provider.dart';
 import '../../providers/routine_provider.dart';
 import '../../providers/scan_history_provider.dart';
@@ -15,6 +16,8 @@ import '../theme.dart';
 import '../widgets/delete_account_dialog.dart';
 import '../widgets/language_toggle.dart';
 import '../widgets/routine_notifications_toggle.dart';
+import 'my_points_screen.dart';
+import 'rewards_screen.dart';
 import 'scan_history_screen.dart';
 import 'skin_type_choice_screen.dart';
 import 'subscription_screen.dart';
@@ -71,6 +74,38 @@ class ProfileScreen extends StatelessWidget {
               const SizedBox(height: SeraColors.spacingSm),
               const RoutineNotificationsToggle(),
               const SizedBox(height: SeraColors.spacingSm),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(
+                  Icons.star_rounded,
+                  color: colorScheme.primary,
+                ),
+                title: const Text('نقاطي'),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const MyPointsScreen(),
+                    ),
+                  );
+                },
+              ),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(
+                  Icons.card_giftcard_rounded,
+                  color: colorScheme.primary,
+                ),
+                title: const Text('المكافآت'),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const RewardsScreen(),
+                    ),
+                  );
+                },
+              ),
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: Icon(
@@ -509,21 +544,26 @@ class ProfileScreen extends StatelessWidget {
 
   Future<void> _logout(BuildContext context) async {
     final navigator = Navigator.of(context);
+    final points = context.read<PointsProvider>();
+    final profile = context.read<ProfileProvider>();
+    final routine = context.read<RoutineProvider>();
+    final scan = context.read<ScanProvider>();
+    final history = context.read<ScanHistoryProvider>();
+    final irritation = context.read<IrritationProvider>();
+    final auth = context.read<AuthProvider>();
 
-    await context.read<AuthProvider>().logout();
+    await points.clearForLogout();
+    await auth.logout();
 
     if (!context.mounted) {
       return;
     }
 
-    context.read<ProfileProvider>().reset();
-
-    context.read<RoutineProvider>().reset();
-
-    context.read<ScanProvider>().reset();
-
-    context.read<ScanHistoryProvider>().reset();
-    context.read<IrritationProvider>().reset();
+    profile.reset();
+    routine.reset();
+    scan.reset();
+    history.reset();
+    irritation.reset();
 
     navigator.popUntil((route) => route.isFirst);
   }
@@ -574,10 +614,18 @@ Future<void> finishAccountDeletionLocalWipe(
   final lang = context.read<LanguageProvider>();
   final locale = lang.locale;
 
+  final treatment = context.read<TreatmentCourseProvider>();
+  final profile = context.read<ProfileProvider>();
+  final routine = context.read<RoutineProvider>();
+  final scan = context.read<ScanProvider>();
+  final history = context.read<ScanHistoryProvider>();
+  final irritation = context.read<IrritationProvider>();
+  final points = context.read<PointsProvider>();
+
   // Wipe first so tests/mocks are not blocked by plugin-heavy cleanup.
   await (clearLocalData ?? LocalUserData.clearEverything)();
   try {
-    await context.read<TreatmentCourseProvider>().reset(userId: userId);
+    await treatment.reset(userId: userId);
   } catch (_) {}
   await lang.setLocale(locale, forcePersist: true);
 
@@ -585,11 +633,14 @@ Future<void> finishAccountDeletionLocalWipe(
     return;
   }
 
-  context.read<ProfileProvider>().reset();
-  context.read<RoutineProvider>().reset();
-  context.read<ScanProvider>().reset();
-  context.read<ScanHistoryProvider>().reset();
-  context.read<IrritationProvider>().reset();
+  profile.reset();
+  routine.reset();
+  scan.reset();
+  history.reset();
+  irritation.reset();
+  try {
+    await points.clearForLogout();
+  } catch (_) {}
 
   navigator.popUntil((route) => route.isFirst);
 }

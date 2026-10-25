@@ -5,6 +5,7 @@ import '../../l10n/app_localizations.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/irritation_provider.dart';
 import '../../providers/language_provider.dart';
+import '../../providers/points_provider.dart';
 import '../../providers/profile_provider.dart';
 import '../../providers/routine_provider.dart';
 import '../../providers/scan_provider.dart';
@@ -86,6 +87,7 @@ class _AuthGateState extends State<AuthGate> {
           context.read<RoutineProvider>().reset();
           context.read<ScanProvider>().reset();
           context.read<IrritationProvider>().reset();
+          context.read<PointsProvider>().clearForLogout();
         });
       }
       return;
@@ -143,6 +145,18 @@ class _AuthGateState extends State<AuthGate> {
           countryCode: authProvider.countryCode,
           firstName: authProvider.displayFirstName,
         );
+        if (!mounted) {
+          return;
+        }
+        final uid = authProvider.userId;
+        if (token.isNotEmpty &&
+            uid != null &&
+            profileProvider.hasProfile) {
+          await context.read<PointsProvider>().bootstrap(
+            token: token,
+            userId: uid,
+          );
+        }
         if (!mounted) {
           return;
         }
