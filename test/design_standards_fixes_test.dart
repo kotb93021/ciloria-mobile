@@ -51,9 +51,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final segment = find.byType(SegmentedButton<String>);
-    expect(segment, findsOneWidget);
-    final box = tester.getSize(segment);
+    final button = find.byType(OutlinedButton);
+    expect(button, findsOneWidget);
+    final box = tester.getSize(button);
     expect(box.height, greaterThanOrEqualTo(48.0));
   });
 

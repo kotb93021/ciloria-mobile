@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../../providers/language_provider.dart';
 import '../theme.dart';
 import 'app_tour_screen.dart';
 import 'auth_gate.dart';
+import 'language_picker_screen.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -45,6 +48,19 @@ class _SplashScreenState extends State<SplashScreen>
 
   Future<void> _goNext() async {
     if (!mounted) {
+      return;
+    }
+
+    final language = context.read<LanguageProvider>();
+    if (!language.languageChosen) {
+      if (!mounted) {
+        return;
+      }
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute<void>(
+          builder: (_) => const LanguagePickerScreen(),
+        ),
+      );
       return;
     }
 

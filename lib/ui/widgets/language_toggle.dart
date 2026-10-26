@@ -5,24 +5,13 @@ import '../../l10n/app_localizations.dart';
 import '../../providers/language_provider.dart';
 import '../../utils/locale_refresh.dart';
 import '../theme.dart';
+import 'language_list.dart';
 
+/// Profile: full language list. Login (compact): opens the same list in a sheet.
 class LanguageToggle extends StatelessWidget {
   const LanguageToggle({super.key, this.compact = false});
 
   final bool compact;
-
-  Future<void> _setLocale(BuildContext context, String code) async {
-    final language = context.read<LanguageProvider>();
-    if (code == 'ar') {
-      await language.setArabic();
-    } else {
-      await language.setEnglish();
-    }
-    if (!context.mounted) {
-      return;
-    }
-    await refreshContentForLocale(context, code == 'ar' ? 'ar' : 'en');
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -31,21 +20,21 @@ class LanguageToggle extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
 
     if (compact) {
-      return SegmentedButton<String>(
-        segments: const [
-          ButtonSegment(value: 'ar', label: Text('عربي')),
-          ButtonSegment(value: 'en', label: Text('EN')),
-        ],
-        selected: {language.locale.languageCode},
-        onSelectionChanged: (selection) {
-          _setLocale(context, selection.first);
-        },
-        style: const ButtonStyle(
-          // ≥48×48 tap target (Material/Apple). Compact density was
-          // shrinking the control to ~40px; padded + minSize keeps hits legal.
-          visualDensity: VisualDensity.standard,
-          tapTargetSize: MaterialTapTargetSize.padded,
-          minimumSize: WidgetStatePropertyAll(Size(48, 48)),
+      return Semantics(
+        button: true,
+        label: l10n.languageLabel,
+        child: OutlinedButton.icon(
+          onPressed: () => showLanguagePickerSheet(context),
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size(48, 48),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+          ),
+          icon: const Icon(Icons.language_rounded, size: 20),
+          label: Text(
+            language.currentLanguage.nativeName,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
       );
     }
@@ -70,24 +59,18 @@ class LanguageToggle extends StatelessWidget {
             textAlign: TextAlign.start,
           ),
           const SizedBox(height: SeraColors.spacingSm),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton(
-                  onPressed:
-                      language.isArabic ? null : () => _setLocale(context, 'ar'),
-                  child: Text(l10n.languageArabic),
-                ),
-              ),
-              const SizedBox(width: SeraColors.spacingSm),
-              Expanded(
-                child: OutlinedButton(
-                  onPressed:
-                      language.isArabic ? () => _setLocale(context, 'en') : null,
-                  child: Text(l10n.languageEnglish),
-                ),
-              ),
-            ],
+          LanguageList(
+            selectedCode: language.locale.languageCode,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            onSelectAvailable: (lang) async {
+              await language.setAppLanguage(lang);
+              if (!context.mounted) {
+                return;
+              }
+              await refreshContentForLocale(context, lang.code);
+            },
+            onTapUnavailable: (_) => showLanguageComingSoonMessage(context),
           ),
         ],
       ),

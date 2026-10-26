@@ -176,6 +176,15 @@ class AppLocalizations {
 
   String get languageEnglish => 'English';
 
+  String get languageComingSoon => isArabic ? 'قريبًا' : 'Coming soon';
+
+  String get languageComingSoonMessage =>
+      isArabic ? 'هنضيفها قريبًا' : 'We’ll add it soon';
+
+  String get languageChooseTitleEn => 'Choose your language';
+
+  String get languageChooseTitleAr => 'اختاري لغتك';
+
   String get countryLabel => isArabic ? 'الدولة' : 'Country';
 
   String get countryPickerTitle =>

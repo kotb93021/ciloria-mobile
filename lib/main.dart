@@ -20,6 +20,7 @@ import 'providers/treatment_course_provider.dart';
 import 'ui/screens/reset_password_screen.dart';
 import 'ui/screens/splash_screen.dart';
 import 'ui/theme.dart';
+import 'utils/app_languages.dart';
 import 'utils/country_locale.dart';
 
 final GlobalKey<NavigatorState> appNavigatorKey = GlobalKey<NavigatorState>();
@@ -147,10 +148,7 @@ class _SeraAppState extends State<SeraApp> {
       debugShowCheckedModeBanner: false,
       theme: SeraTheme.light,
       locale: language.locale,
-      supportedLocales: const [
-        Locale('ar'),
-        Locale('en'),
-      ],
+      supportedLocales: supportedAppLocales,
       localizationsDelegates: const [
         AppLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,
