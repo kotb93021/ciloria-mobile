@@ -75,7 +75,7 @@ class NotificationService {
     'MR': 'Africa/Nouakchott',
   };
 
-  static const int defaultMorningHour = 8;
+  static const int defaultMorningHour = 7;
   static const int defaultMorningMinute = 0;
   static const int defaultEveningHour = 21;
   static const int defaultEveningMinute = 0;

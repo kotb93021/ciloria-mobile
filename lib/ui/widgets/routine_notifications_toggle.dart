@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../core/services/notification_service.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/language_provider.dart';
+import '../../utils/routine_windows.dart';
 import '../theme.dart';
 
 class RoutineNotificationsToggle extends StatefulWidget {
@@ -19,6 +20,7 @@ class _RoutineNotificationsToggleState
   bool _enabled = true;
   bool _loading = true;
   bool _busy = false;
+  String? _gapError;
   TimeOfDay _morning = const TimeOfDay(
     hour: NotificationService.defaultMorningHour,
     minute: NotificationService.defaultMorningMinute,
@@ -95,7 +97,14 @@ class _RoutineNotificationsToggleState
     if (picked == null || !mounted) {
       return;
     }
-    setState(() => _morning = picked);
+    if (!isValidRoutineWindowPair(picked, _evening)) {
+      setState(() => _gapError = context.l10n.routineWindowGapTooShort);
+      return;
+    }
+    setState(() {
+      _morning = picked;
+      _gapError = null;
+    });
     await _saveTimes();
   }
 
@@ -107,12 +116,26 @@ class _RoutineNotificationsToggleState
     if (picked == null || !mounted) {
       return;
     }
-    setState(() => _evening = picked);
+    if (!isValidRoutineWindowPair(_morning, picked)) {
+      setState(() => _gapError = context.l10n.routineWindowGapTooShort);
+      return;
+    }
+    setState(() {
+      _evening = picked;
+      _gapError = null;
+    });
     await _saveTimes();
   }
 
   Future<void> _saveTimes() async {
-    setState(() => _busy = true);
+    if (!isValidRoutineWindowPair(_morning, _evening)) {
+      setState(() => _gapError = context.l10n.routineWindowGapTooShort);
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _gapError = null;
+    });
     final ok = await NotificationService.instance.updateRoutineTimes(
       morning: _morning,
       evening: _evening,
@@ -205,6 +228,21 @@ class _RoutineNotificationsToggleState
               ),
               onTap: _busy ? null : _pickEvening,
             ),
+            if (_gapError != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  SeraColors.spacingSm + 4,
+                  0,
+                  SeraColors.spacingSm + 4,
+                  SeraColors.spacingSm,
+                ),
+                child: Text(
+                  _gapError!,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: SeraColors.warningAmberText,
+                  ),
+                ),
+              ),
           ],
         ],
       ),
