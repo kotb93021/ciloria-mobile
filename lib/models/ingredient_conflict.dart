@@ -14,6 +14,10 @@ class IngredientConflict {
     this.amItem = '',
     this.pmItem = '',
     this.reviewedByExpert = false,
+    this.ruleId = '',
+    this.slotA = 'unknown',
+    this.slotB = 'unknown',
+    this.alreadySeparated = false,
   });
 
   final String severity;
@@ -30,6 +34,10 @@ class IngredientConflict {
   final String amItem;
   final String pmItem;
   final bool reviewedByExpert;
+  final String ruleId;
+  final String slotA;
+  final String slotB;
+  final bool alreadySeparated;
 
   /// Legacy: checker no longer emits `high`; treat as medium guidance.
   bool get isHigh => severity.toLowerCase() == 'high';
@@ -53,6 +61,65 @@ class IngredientConflict {
       amItem: (json['am_item'] ?? '').toString(),
       pmItem: (json['pm_item'] ?? '').toString(),
       reviewedByExpert: json['reviewed_by_expert'] == true,
+      ruleId: (json['rule_id'] ?? '').toString(),
+      slotA: (json['slot_a'] ?? 'unknown').toString(),
+      slotB: (json['slot_b'] ?? 'unknown').toString(),
+      alreadySeparated: json['already_separated'] == true,
     );
+  }
+}
+
+/// Free/Standard tip card from `ingredient_conflicts_basic` / `conflicts_basic`.
+class IngredientConflictBasic {
+  const IngredientConflictBasic({
+    required this.ruleId,
+    required this.severity,
+    required this.productA,
+    required this.productB,
+    required this.basicMessage,
+    this.slotA = 'unknown',
+    this.slotB = 'unknown',
+    this.footer = '',
+  });
+
+  final String ruleId;
+  final String severity;
+  final String productA;
+  final String productB;
+  final String slotA;
+  final String slotB;
+  final String basicMessage;
+  final String footer;
+
+  factory IngredientConflictBasic.fromJson(Map<String, dynamic> json) {
+    return IngredientConflictBasic(
+      ruleId: (json['rule_id'] ?? '').toString(),
+      severity: (json['severity'] ?? 'medium').toString(),
+      productA: (json['product_a'] ?? '').toString(),
+      productB: (json['product_b'] ?? '').toString(),
+      slotA: (json['slot_a'] ?? 'unknown').toString(),
+      slotB: (json['slot_b'] ?? 'unknown').toString(),
+      basicMessage: (json['basic_message'] ?? '').toString(),
+      footer: (json['footer'] ?? '').toString(),
+    );
+  }
+}
+
+class ConflictCheckResult {
+  const ConflictCheckResult({
+    this.conflicts = const [],
+    this.conflictsBasic = const [],
+    this.isVip = false,
+  });
+
+  final List<IngredientConflict> conflicts;
+  final List<IngredientConflictBasic> conflictsBasic;
+  final bool isVip;
+
+  int get actionableTipCount {
+    if (conflicts.isNotEmpty) {
+      return conflicts.where((c) => !c.alreadySeparated).length;
+    }
+    return conflictsBasic.length;
   }
 }

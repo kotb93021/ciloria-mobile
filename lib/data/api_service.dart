@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 
 
 import '../l10n/app_localizations.dart';
+import '../models/ingredient_conflict.dart';
 import '../models/points_models.dart';
 
 
@@ -998,7 +999,7 @@ class ApiService {
     }
   }
 
-  Future<List<Map<String, dynamic>>> checkIngredientConflicts({
+  Future<ConflictCheckResult> checkIngredientConflicts({
     required String token,
     required List<Map<String, String>> products,
     bool includeScanHistory = false,
@@ -1026,11 +1027,35 @@ class ApiService {
       if (data == null) {
         throw ApiException(l10n.errorInvalidServerResponse);
       }
-      final conflicts = data['conflicts'];
-      if (conflicts is List) {
-        return conflicts.whereType<Map<String, dynamic>>().toList();
-      }
-      return const [];
+      final conflictsRaw = data['conflicts'];
+      final basicRaw =
+          data['conflicts_basic'] ?? data['ingredient_conflicts_basic'];
+      final conflicts = conflictsRaw is List
+          ? conflictsRaw
+              .whereType<Map>()
+              .map(
+                (e) => IngredientConflict.fromJson(
+                  Map<String, dynamic>.from(e),
+                ),
+              )
+              .toList()
+          : <IngredientConflict>[];
+      final basic = basicRaw is List
+          ? basicRaw
+              .whereType<Map>()
+              .map(
+                (e) => IngredientConflictBasic.fromJson(
+                  Map<String, dynamic>.from(e),
+                ),
+              )
+              .toList()
+          : <IngredientConflictBasic>[];
+      final isVip = data['is_vip'] == true || data['is_luxury'] == true;
+      return ConflictCheckResult(
+        conflicts: conflicts,
+        conflictsBasic: basic,
+        isVip: isVip,
+      );
     } on DioException catch (error) {
       throw _apiExceptionFromDio(
         error,

@@ -404,9 +404,16 @@ class _RoutineChecklistSectionState extends State<RoutineChecklistSection>
     String userId,
     IrritationProvider irritation,
   ) async {
+    // Gate on routine-window date (not DateTime.now calendar day) so an
+    // evening after midnight does not prompt twice for the same routine day.
+    final windowDateKey = _dateKey;
+    if (windowDateKey.isEmpty) {
+      return;
+    }
     final prompted = await IrritationStorage.wasComfortPrompted(
       userId: userId,
       slot: _apiSlot,
+      windowDateKey: windowDateKey,
     );
     if (prompted || !mounted) {
       return;
@@ -414,6 +421,7 @@ class _RoutineChecklistSectionState extends State<RoutineChecklistSection>
     await IrritationStorage.markComfortPrompted(
       userId: userId,
       slot: _apiSlot,
+      windowDateKey: windowDateKey,
     );
     if (!mounted) {
       return;

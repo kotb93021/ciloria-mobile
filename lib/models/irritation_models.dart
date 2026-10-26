@@ -1,7 +1,7 @@
 /// Local irritation-detective domain models (no LLM).
 library;
 
-enum IrritationSignalKind { comfort, faceScan }
+enum IrritationSignalKind { comfort, faceScan, manual }
 
 /// How a checklist step was linked to a product for irritation logging.
 enum ProductLinkage {

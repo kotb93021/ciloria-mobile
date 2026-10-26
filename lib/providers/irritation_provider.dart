@@ -140,6 +140,22 @@ class IrritationProvider extends ChangeNotifier {
     }
   }
 
+  /// Manual "my skin is irritated now" from the Routine Safety hub (local only).
+  Future<IrritationSignal?> recordManualIrritation({String note = ''}) async {
+    final userId = _userId;
+    if (userId == null) {
+      return null;
+    }
+    final signal = await IrritationStorage.addSignal(
+      userId: userId,
+      kind: IrritationSignalKind.manual,
+      weight: 1,
+      note: note.isEmpty ? 'manual_hub' : note,
+    );
+    await refresh();
+    return signal;
+  }
+
   Future<void> evaluateFaceScan({
     required FaceScanResult latest,
     required List<FaceScanResult> history,

@@ -107,12 +107,18 @@ class IrritationStorage {
     );
   }
 
+  /// [windowDateKey] must be the routine-window date (`windowKey` date part),
+  /// not the wall-clock calendar day — evening after midnight stays same day.
   static Future<bool> wasComfortPrompted({
     required String userId,
     required String slot,
+    required String windowDateKey,
   }) async {
     final prefs = await SharedPreferences.getInstance();
-    final day = _dayKey(DateTime.now());
+    final day = windowDateKey.trim();
+    if (day.isEmpty) {
+      return false;
+    }
     if (prefs.getBool(_comfortPromptedDayKey(userId, day)) == true) {
       return true;
     }
@@ -122,9 +128,13 @@ class IrritationStorage {
   static Future<void> markComfortPrompted({
     required String userId,
     required String slot,
+    required String windowDateKey,
   }) async {
     final prefs = await SharedPreferences.getInstance();
-    final day = _dayKey(DateTime.now());
+    final day = windowDateKey.trim();
+    if (day.isEmpty) {
+      return;
+    }
     await prefs.setBool(_comfortPromptedKey(userId, day, slot), true);
     await prefs.setBool(_comfortPromptedDayKey(userId, day), true);
   }
