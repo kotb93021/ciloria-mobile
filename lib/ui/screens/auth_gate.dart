@@ -8,6 +8,7 @@ import '../../providers/language_provider.dart';
 import '../../providers/points_provider.dart';
 import '../../providers/profile_provider.dart';
 import '../../providers/routine_provider.dart';
+import '../../providers/routine_safety_provider.dart';
 import '../../providers/scan_provider.dart';
 import '../../core/services/notification_service.dart';
 import '../../providers/treatment_course_provider.dart';
@@ -87,6 +88,7 @@ class _AuthGateState extends State<AuthGate> {
           context.read<RoutineProvider>().reset();
           context.read<ScanProvider>().reset();
           context.read<IrritationProvider>().reset();
+          context.read<RoutineSafetyProvider>().reset();
           context.read<PointsProvider>().clearForLogout();
         });
       }
@@ -116,6 +118,12 @@ class _AuthGateState extends State<AuthGate> {
           return;
         }
         await context.read<IrritationProvider>().load(authProvider.userId);
+        if (!mounted) {
+          return;
+        }
+        await context
+            .read<RoutineSafetyProvider>()
+            .bindUser(authProvider.userId);
         if (!mounted) {
           return;
         }
@@ -170,6 +178,7 @@ class _AuthGateState extends State<AuthGate> {
             context.read<RoutineProvider>().reset();
             context.read<ScanProvider>().reset();
             context.read<IrritationProvider>().reset();
+            context.read<RoutineSafetyProvider>().reset();
           }
           _syncedToken = null;
         }

@@ -1508,6 +1508,107 @@ class AppLocalizations {
       ? 'المنتج ده فيه مكوّن من قائمة المشتبهات الشخصية عندكِ: $names. خدي بالك بهدوء — مش حكم نهائي.'
       : 'This product includes something from your personal watch list: $names. A gentle heads-up — not a final verdict.';
 
+  // ── Routine Safety hub ─────────────────────────────────────────────
+  String get routineSafetyTitle =>
+      isArabic ? 'أمان الروتين' : 'Routine Safety';
+
+  String get routineSafetyChipCalm => isArabic
+      ? 'ما لقيناش تعارض معروف في منتجاتك'
+      : 'No known interaction in your logged products';
+
+  String routineSafetyChipAmber(int n) => isArabic
+      ? '$n نصيحة استخدام'
+      : n == 1
+          ? '1 usage tip'
+          : '$n usage tips';
+
+  String get routineSafetyChipAmberRed =>
+      isArabic ? 'في اشتباه تهيج' : 'Possible irritation pattern';
+
+  String get routineSafetyChipGrey => isArabic
+      ? 'ضيفي منتجاتك عشان نفحص روتينك'
+      : 'Add your products so we can check your routine';
+
+  String get routineSafetyUsageTipsSection =>
+      isArabic ? 'نصائح استخدام' : 'Usage tips';
+
+  String get routineSafetyUsageTipsEmpty => isArabic
+      ? 'ما لقيناش تعارض معروف بين المنتجات اللي سجلتيها في الروتين. ده مش معناه إن الروتين كامل — إحنا بنفحص قواعد محدودة.'
+      : 'No known interaction among the products in your logged routine. That doesn’t mean the routine is complete — we only check a limited set of rules.';
+
+  String get routineSafetyNeedProducts => isArabic
+      ? 'ضيفي منتجين على الأقل (من رفّك أو خطوات الروتين) عشان نقدر نفحص نصائح الاستخدام.'
+      : 'Add at least two products (from your shelf or routine steps) so we can check usage tips.';
+
+  String get routineSafetyVipUnlockDetail =>
+      isArabic ? 'اعرفي الحل بالتفصيل' : 'See how to handle it';
+
+  String get routineSafetySlotMorning => isArabic ? 'الصباح' : 'Morning';
+
+  String get routineSafetySlotEvening => isArabic ? 'المساء' : 'Evening';
+
+  String get routineSafetyIrritationSection =>
+      isArabic ? 'تهيج البشرة' : 'Skin irritation';
+
+  String get routineSafetyIrritationNeutral => isArabic
+      ? 'مفيش نمط تهيج واضح لحد دلوقتي. كل ما بتسجلي استخدام وراحتك أكتر، بنعرف أدق.'
+      : 'No clear irritation pattern yet. The more you log use and comfort, the clearer it gets.';
+
+  String get routineSafetyIrritationTipLink => isArabic
+      ? 'المنتج ده ظاهر كمان في نصيحة استخدام نشطة — راجعي القسم فوق.'
+      : 'This product also appears in an active usage tip — see the section above.';
+
+  String get routineSafetyIrritatedNowCta =>
+      isArabic ? 'بشرتي متهيجة دلوقتي' : 'My skin is irritated now';
+
+  String get routineSafetyFindClinicCta =>
+      isArabic ? 'ابحثي عن أقرب عيادة جلدية' : 'Find a nearby dermatology clinic';
+
+  String get routineSafetyClinicOpenFailed => isArabic
+      ? 'مش قادرين نفتح تطبيق الخرائط دلوقتي. جرّبي تاني أو ابحثي يدويًا عن عيادة جلدية.'
+      : 'Couldn’t open Maps right now. Try again or search manually for a dermatology clinic.';
+
+  String get routineSafetyTipsLoadError => isArabic
+      ? 'ما قدرناش نحدّث نصائح الاستخدام دلوقتي. هنحافظ على آخر نتيجة محفوظة.'
+      : 'Couldn’t refresh usage tips right now. Keeping the last saved result.';
+
+  String get routineSafetyProfileEntry =>
+      isArabic ? 'أمان الروتين' : 'Routine Safety';
+
+  String get routineSafetyProfileSubtitle => isArabic
+      ? 'نصائح استخدام وملاحظات تهيج'
+      : 'Usage tips and irritation notes';
+
+  // TODO(expert-review): conservative guidance copy — not a diagnosis.
+  String get irritationGuidanceSheetTitle => isArabic
+      ? 'خطوات هادية دلوقتي'
+      : 'Gentle steps for now';
+
+  // TODO(expert-review)
+  String get irritationGuidanceNotDiagnosis => isArabic
+      ? 'ده مش تشخيص طبي، ومش بديل لزيارة دكتورة جلدية.'
+      : 'This is not a medical diagnosis and not a substitute for seeing a dermatologist.';
+
+  // TODO(expert-review)
+  String get irritationGuidancePauseNewest => isArabic
+      ? 'فكّري توقّفي مؤقتًا أحدث منتج فعّال ضفتيه للروتين.'
+      : 'Consider pausing the most recently added active product in your routine.';
+
+  // TODO(expert-review)
+  String get irritationGuidanceKeepSimple => isArabic
+      ? 'خلي الروتين بسيط: غسول لطيف + مرطب + واقي شمس.'
+      : 'Keep it simple: gentle cleanser + moisturizer + sunscreen.';
+
+  // TODO(expert-review)
+  String get irritationGuidanceReintroduce => isArabic
+      ? 'لما تهدى البشرة، رجّعي منتج واحد في كل مرة وراقبي الراحة.'
+      : 'When your skin settles, reintroduce one product at a time and watch comfort.';
+
+  // TODO(expert-review)
+  String get irritationGuidanceRedFlags => isArabic
+      ? 'لو حصل تورم في الوش أو الشفايف، حرقان أو احمرار شديد أو بينتشر، بثور، ألم، أو مفيش تحسّن بعد كام يوم — روحيلِ دكتورة جلدية.'
+      : 'If you get swelling of the face or lips, severe or spreading burning/redness, blisters, pain, or no improvement after several days — see a dermatologist.';
+
   String get homeMorningSection =>
       isArabic ? 'الصباح ☀️' : 'Morning ☀️';
 

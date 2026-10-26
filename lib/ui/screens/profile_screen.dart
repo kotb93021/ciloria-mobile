@@ -9,6 +9,7 @@ import '../../providers/language_provider.dart';
 import '../../providers/points_provider.dart';
 import '../../providers/profile_provider.dart';
 import '../../providers/routine_provider.dart';
+import '../../providers/routine_safety_provider.dart';
 import '../../providers/scan_history_provider.dart';
 import '../../providers/scan_provider.dart';
 import '../../providers/treatment_course_provider.dart';
@@ -16,8 +17,10 @@ import '../theme.dart';
 import '../widgets/delete_account_dialog.dart';
 import '../widgets/language_toggle.dart';
 import '../widgets/routine_notifications_toggle.dart';
+import '../widgets/routine_safety_status_chip.dart';
 import 'my_points_screen.dart';
 import 'rewards_screen.dart';
+import 'routine_safety_screen.dart';
 import 'scan_history_screen.dart';
 import 'skin_type_choice_screen.dart';
 import 'subscription_screen.dart';
@@ -119,6 +122,43 @@ class ProfileScreen extends StatelessWidget {
                   Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => const SubscriptionScreen(),
+                    ),
+                  );
+                },
+              ),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(
+                  Icons.health_and_safety_outlined,
+                  color: colorScheme.primary,
+                ),
+                title: Text(l10n.routineSafetyProfileEntry),
+                subtitle: Text(l10n.routineSafetyProfileSubtitle),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const RoutineSafetyScreen(),
+                    ),
+                  );
+                },
+              ),
+              Consumer2<RoutineSafetyProvider, IrritationProvider>(
+                builder: (context, safety, irritation, _) {
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: SeraColors.spacingSm),
+                    child: RoutineSafetyStatusChip(
+                      state: safety.chipState(
+                        hasIrritationFinding: irritation.topFinding != null,
+                      ),
+                      tipCount: safety.result.actionableTipCount,
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const RoutineSafetyScreen(),
+                          ),
+                        );
+                      },
                     ),
                   );
                 },
@@ -550,6 +590,7 @@ class ProfileScreen extends StatelessWidget {
     final scan = context.read<ScanProvider>();
     final history = context.read<ScanHistoryProvider>();
     final irritation = context.read<IrritationProvider>();
+    final safety = context.read<RoutineSafetyProvider>();
     final auth = context.read<AuthProvider>();
 
     await points.clearForLogout();
@@ -564,6 +605,7 @@ class ProfileScreen extends StatelessWidget {
     scan.reset();
     history.reset();
     irritation.reset();
+    safety.reset();
 
     navigator.popUntil((route) => route.isFirst);
   }
@@ -620,6 +662,7 @@ Future<void> finishAccountDeletionLocalWipe(
   final scan = context.read<ScanProvider>();
   final history = context.read<ScanHistoryProvider>();
   final irritation = context.read<IrritationProvider>();
+  final safety = context.read<RoutineSafetyProvider>();
   final points = context.read<PointsProvider>();
 
   // Wipe first so tests/mocks are not blocked by plugin-heavy cleanup.
@@ -638,6 +681,7 @@ Future<void> finishAccountDeletionLocalWipe(
   scan.reset();
   history.reset();
   irritation.reset();
+  safety.reset();
   try {
     await points.clearForLogout();
   } catch (_) {}

@@ -13,13 +13,10 @@ import '../../providers/auth_provider.dart';
 import '../../providers/profile_provider.dart';
 
 import '../../providers/irritation_provider.dart';
-
 import '../../providers/language_provider.dart';
-
 import '../../providers/points_provider.dart';
-
 import '../../providers/routine_provider.dart';
-
+import '../../providers/routine_safety_provider.dart';
 import '../../providers/scan_history_provider.dart';
 
 import 'my_points_screen.dart';
@@ -34,6 +31,7 @@ import '../widgets/daily_tip_card.dart';
 import '../widgets/home_showcase_overlay.dart';
 import '../widgets/irritation_notice_card.dart';
 import '../widgets/routine_checklist_section.dart';
+import '../widgets/routine_safety_status_chip.dart';
 import '../widgets/chat_entry_button.dart';
 import '../widgets/treatment_progress_card.dart';
 import '../../models/chat_models.dart';
@@ -41,6 +39,7 @@ import '../../providers/treatment_course_provider.dart';
 import 'face_scan_screen.dart';
 import 'owned_products_routine_screen.dart';
 import 'profile_screen.dart';
+import 'routine_safety_screen.dart';
 import 'scan_screen.dart';
 import 'skin_type_choice_screen.dart';
 
@@ -150,7 +149,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final auth = context.read<AuthProvider>();
     final userId = auth.userId;
     final token = auth.token;
-    await context.read<IrritationProvider>().load(userId);
+    final irritation = context.read<IrritationProvider>();
+    final safety = context.read<RoutineSafetyProvider>();
+    await irritation.load(userId);
+    await safety.bindUser(userId);
     if (token != null && mounted) {
       final languageCode =
           context.read<LanguageProvider>().locale.languageCode;
@@ -161,6 +163,21 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         languageCode: languageCode,
         limit: 50,
         days: 120,
+      );
+      if (!mounted) {
+        return;
+      }
+      final routine = context.read<RoutineProvider>();
+      final profile = context.read<ProfileProvider>();
+      final r = routine.routine;
+      await safety.syncMapsAndTips(
+        token: token,
+        morningSteps: r?.morningStepsBrief ?? const [],
+        eveningSteps: r?.nightStepsBrief ?? const [],
+        shelfProducts: routine.productsList,
+        scanHistory: history.items,
+        languageCode: languageCode,
+        isVipClientHint: profile.isVip,
       );
     }
   }
@@ -655,6 +672,30 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                               scanHistory: scanHistory,
                               onJumpToOther: () =>
                                   _jumpToChecklist(_morningChecklistKey),
+                            ),
+                            const SizedBox(height: SeraColors.spacingMd),
+                            Builder(
+                              builder: (ctx) {
+                                final safety =
+                                    ctx.watch<RoutineSafetyProvider>();
+                                final tipCount =
+                                    safety.result.actionableTipCount;
+                                return RoutineSafetyStatusChip(
+                                  state: safety.chipState(
+                                    hasIrritationFinding:
+                                        irritation.topFinding != null,
+                                  ),
+                                  tipCount: tipCount,
+                                  onTap: () {
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute<void>(
+                                        builder: (_) =>
+                                            const RoutineSafetyScreen(),
+                                      ),
+                                    );
+                                  },
+                                );
+                              },
                             ),
                             if (irritation.topFinding != null) ...[
                               const SizedBox(height: SeraColors.spacingMd),

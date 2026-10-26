@@ -12,6 +12,7 @@ import '../../providers/irritation_provider.dart';
 import '../../providers/language_provider.dart';
 import '../../providers/points_provider.dart';
 import '../../providers/profile_provider.dart';
+import '../../providers/routine_safety_provider.dart';
 import '../../providers/scan_history_provider.dart';
 import '../../providers/scan_provider.dart';
 import '../../utils/feature_gate.dart';
@@ -170,6 +171,9 @@ class _PreviewView extends StatelessWidget {
     if (success) {
       await profileProvider.recordSuccessfulScan();
       if (context.mounted) {
+        unawaited(
+          context.read<RoutineSafetyProvider>().invalidateAfterScan(),
+        );
         unawaited(
           context.read<PointsProvider>().refreshAndAnnounceDelta(
                 label: 'سكان النهارده',
