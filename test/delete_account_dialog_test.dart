@@ -10,6 +10,7 @@ import 'package:nadara_mobile/providers/language_provider.dart';
 import 'package:nadara_mobile/providers/points_provider.dart';
 import 'package:nadara_mobile/providers/profile_provider.dart';
 import 'package:nadara_mobile/providers/routine_provider.dart';
+import 'package:nadara_mobile/providers/routine_safety_provider.dart';
 import 'package:nadara_mobile/providers/scan_history_provider.dart';
 import 'package:nadara_mobile/providers/scan_provider.dart';
 import 'package:nadara_mobile/providers/treatment_course_provider.dart';
@@ -216,6 +217,7 @@ void main() {
             ChangeNotifierProvider(create: (_) => ScanProvider()),
             ChangeNotifierProvider(create: (_) => ScanHistoryProvider()),
             ChangeNotifierProvider(create: (_) => IrritationProvider()),
+            ChangeNotifierProvider(create: (_) => RoutineSafetyProvider()),
             ChangeNotifierProvider(create: (_) => TreatmentCourseProvider()),
             ChangeNotifierProvider(create: (_) => PointsProvider()),
           ],
