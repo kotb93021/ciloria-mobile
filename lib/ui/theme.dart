@@ -51,6 +51,8 @@ abstract final class SeraColors {
   static const vipGold = Color(0xFF877153);
   static const vipGoldDeep = Color(0xFF8B6E4B);
   static const vipGoldSoft = Color(0xFFFFF8F2);
+  /// Brand gold for routine checkmarks (alias of [vipGold]; ≥3:1 on cream).
+  static const ciloriaGold = vipGold;
 
   // ── Legacy aliases ──────────────────────────────────────────────────
   static const blushPink = primaryPink;

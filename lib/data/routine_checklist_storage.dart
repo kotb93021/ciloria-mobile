@@ -2,8 +2,13 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Local per-day step checks + celebration flags. Server stores only
-/// morning/evening completed booleans.
+import '../utils/routine_windows.dart';
+
+/// Local per-window step checks + celebration flags.
+///
+/// Keys use [windowKey] (`YYYY-MM-DDam` / `YYYY-MM-DDpm`). Legacy keys
+/// (`…_{day}_morning` / `…_evening`) are read as a fallback so upgrades
+/// do not crash or lose today's checks.
 class RoutineChecklistStorage {
   static const checksKeyPrefix = 'routine_checks_v1_';
   static const celebratedKeyPrefix = 'routine_celebrated_v1_';
@@ -11,12 +16,15 @@ class RoutineChecklistStorage {
   /// Drop checklist prefs older than [maxAge] (default 90 days).
   static Future<int> pruneOlderThan({
     Duration maxAge = const Duration(days: 90),
+    DateTime Function()? now,
   }) async {
     final prefs = await SharedPreferences.getInstance();
-    final cutoffDate = DateTime.now().subtract(maxAge);
+    final clock = now ?? DateTime.now;
+    final cutoffDate = clock().subtract(maxAge);
     final cutoff = DateTime(cutoffDate.year, cutoffDate.month, cutoffDate.day);
     final dayRe = RegExp(
-      r'^(?:routine_checks_v1_|routine_celebrated_v1_).+_(\d{4}-\d{2}-\d{2})_(?:morning|evening)$',
+      r'^(?:routine_checks_v1_|routine_celebrated_v1_).+_'
+      r'(\d{4}-\d{2}-\d{2})(?:am|pm|_(?:morning|evening))$',
     );
 
     var removed = 0;
@@ -37,26 +45,35 @@ class RoutineChecklistStorage {
     return removed;
   }
 
-  static String _checksKey(String userId, String day, String slot) =>
+  static String _checksKey(String userId, String windowKey) =>
+      '$checksKeyPrefix${userId}_$windowKey';
+
+  static String _celebratedKey(String userId, String windowKey) =>
+      '$celebratedKeyPrefix${userId}_$windowKey';
+
+  static String _legacyChecksKey(String userId, String day, String slot) =>
       '$checksKeyPrefix${userId}_${day}_$slot';
 
-  static String _celebratedKey(String userId, String day, String slot) =>
+  static String _legacyCelebratedKey(String userId, String day, String slot) =>
       '$celebratedKeyPrefix${userId}_${day}_$slot';
 
-  static String todayKey() {
-    final now = DateTime.now();
-    final m = now.month.toString().padLeft(2, '0');
-    final d = now.day.toString().padLeft(2, '0');
-    return '${now.year}-$m-$d';
+  /// Calendar today (local) — prefer [windowKey] from [currentWindow] for storage.
+  static String todayKey({DateTime Function()? now}) {
+    final n = (now ?? DateTime.now)();
+    return formatWindowDateKey(n);
   }
 
   static Future<List<bool>> readChecks({
     required String userId,
-    required String slot,
+    required String windowKey,
     required int stepCount,
   }) async {
     final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_checksKey(userId, todayKey(), slot));
+    var raw = prefs.getString(_checksKey(userId, windowKey));
+    if (raw == null || raw.isEmpty) {
+      final (day, slot) = legacyFromWindowKey(windowKey);
+      raw = prefs.getString(_legacyChecksKey(userId, day, slot));
+    }
     if (raw == null || raw.isEmpty) {
       return List<bool>.filled(stepCount, false);
     }
@@ -80,29 +97,34 @@ class RoutineChecklistStorage {
 
   static Future<void> saveChecks({
     required String userId,
-    required String slot,
+    required String windowKey,
     required List<bool> checks,
   }) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(
-      _checksKey(userId, todayKey(), slot),
+      _checksKey(userId, windowKey),
       jsonEncode(checks),
     );
   }
 
   static Future<bool> wasCelebrated({
     required String userId,
-    required String slot,
+    required String windowKey,
   }) async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getBool(_celebratedKey(userId, todayKey(), slot)) ?? false;
+    final modern = prefs.getBool(_celebratedKey(userId, windowKey));
+    if (modern != null) {
+      return modern;
+    }
+    final (day, slot) = legacyFromWindowKey(windowKey);
+    return prefs.getBool(_legacyCelebratedKey(userId, day, slot)) ?? false;
   }
 
   static Future<void> markCelebrated({
     required String userId,
-    required String slot,
+    required String windowKey,
   }) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_celebratedKey(userId, todayKey(), slot), true);
+    await prefs.setBool(_celebratedKey(userId, windowKey), true);
   }
 }

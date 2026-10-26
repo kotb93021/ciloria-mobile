@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/services/notification_service.dart';
 import '../../data/api_service.dart';
 import '../../data/irritation_storage.dart';
 import '../../data/routine_checklist_storage.dart';
@@ -12,13 +15,15 @@ import '../../providers/irritation_provider.dart';
 import '../../providers/language_provider.dart';
 import '../../providers/points_provider.dart';
 import '../../utils/irritation_helpers.dart';
+import '../../utils/routine_windows.dart';
 import '../theme.dart';
+import 'golden_routine_check.dart';
 import 'skin_comfort_prompt.dart';
 
 enum RoutineChecklistSlot { morning, evening }
 
-/// Checkable morning/evening routine steps with day-local state, optional
-/// product linkage for irritation detective, and server completion flags.
+/// Checkable morning/evening routine steps keyed by [windowKey] (derived
+/// from reminder times). Inactive windows show unchecked + "starts at".
 class RoutineChecklistSection extends StatefulWidget {
   const RoutineChecklistSection({
     super.key,
@@ -28,38 +33,63 @@ class RoutineChecklistSection extends StatefulWidget {
     required this.accent,
     this.shelfProducts = const [],
     this.scanHistory = const [],
+    this.now,
+    this.morningStart,
+    this.eveningStart,
+    this.onJumpToOther,
   });
 
   final RoutineChecklistSlot slot;
   final String title;
   final List<String> steps;
   final Color accent;
-
-  /// Owned / shelf product names (for step→product binding).
   final List<String> shelfProducts;
-
-  /// Scan archive (INCI lookup by product label).
   final List<ScanHistoryItem> scanHistory;
+
+  /// Injectable clock for tests (device local).
+  final DateTime Function()? now;
+
+  /// Optional overrides (tests / parent). Otherwise loaded from reminders.
+  final TimeOfDay? morningStart;
+  final TimeOfDay? eveningStart;
+
+  /// SnackBar action: scroll / focus the currently active section.
+  final VoidCallback? onJumpToOther;
 
   @override
   State<RoutineChecklistSection> createState() =>
       _RoutineChecklistSectionState();
 }
 
-class _RoutineChecklistSectionState extends State<RoutineChecklistSection> {
+class _RoutineChecklistSectionState extends State<RoutineChecklistSection>
+    with WidgetsBindingObserver {
   List<bool> _checks = const [];
   bool _ready = false;
   bool _showCelebration = false;
-  String get _slotKey =>
+  bool _active = true;
+  String _windowKey = '';
+  String _dateKey = '';
+  TimeOfDay _morning = kDefaultMorningStart;
+  TimeOfDay _evening = kDefaultEveningStart;
+  DateTime? _nextStartsAt;
+  Timer? _boundaryTimer;
+
+  DateTime _now() => (widget.now ?? DateTime.now)();
+
+  RoutineWindowSlot get _windowSlot =>
+      widget.slot == RoutineChecklistSlot.morning
+          ? RoutineWindowSlot.morning
+          : RoutineWindowSlot.evening;
+
+  String get _apiSlot =>
       widget.slot == RoutineChecklistSlot.morning ? 'morning' : 'evening';
 
   List<String> get _displaySteps {
-    final steps = widget.steps
+    return widget.steps
         .map((s) => s.trim())
         .where((s) => s.isNotEmpty && s != '—')
         .take(3)
         .toList();
-    return steps;
   }
 
   ChecklistStepProduct? _productForStep(int index, String stepLabel) {
@@ -73,69 +103,160 @@ class _RoutineChecklistSectionState extends State<RoutineChecklistSection> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) => _bootstrap());
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _boundaryTimer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _bootstrap();
+    }
   }
 
   @override
   void didUpdateWidget(covariant RoutineChecklistSection oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.steps.join('|') != widget.steps.join('|') ||
-        oldWidget.slot != widget.slot) {
+    final stepsChanged = oldWidget.steps.join('|') != widget.steps.join('|');
+    final slotChanged = oldWidget.slot != widget.slot;
+    final timesChanged = oldWidget.morningStart != widget.morningStart ||
+        oldWidget.eveningStart != widget.eveningStart;
+    if (stepsChanged || slotChanged || timesChanged) {
       _bootstrap();
     }
   }
 
+  Future<void> _loadTimes() async {
+    if (widget.morningStart != null && widget.eveningStart != null) {
+      final resolved = resolveRoutineTimes(
+        morning: widget.morningStart,
+        evening: widget.eveningStart,
+      );
+      _morning = resolved.$1;
+      _evening = resolved.$2;
+      return;
+    }
+    final service = NotificationService.instance;
+    final m = await service.getMorningTime();
+    final e = await service.getEveningTime();
+    final resolved = resolveRoutineTimes(morning: m, evening: e);
+    _morning = resolved.$1;
+    _evening = resolved.$2;
+  }
+
+  void _armBoundaryTimer() {
+    _boundaryTimer?.cancel();
+    final boundary = nextBoundary(
+      _now(),
+      morningStart: _morning,
+      eveningStart: _evening,
+    );
+    var delay = boundary.difference(_now());
+    if (delay.isNegative) {
+      delay = Duration.zero;
+    }
+    // Tiny buffer so we land after the boundary.
+    delay += const Duration(milliseconds: 50);
+    _boundaryTimer = Timer(delay, () {
+      if (!mounted) {
+        return;
+      }
+      _bootstrap();
+    });
+  }
+
   Future<void> _bootstrap() async {
+    await _loadTimes();
+    if (!mounted) {
+      return;
+    }
+    final now = _now();
+    final active = currentWindow(
+      now,
+      morningStart: _morning,
+      eveningStart: _evening,
+    );
+    final isActive = active.slot == _windowSlot;
+    final slotWindow = isActive
+        ? active
+        : windowForSlot(
+            now,
+            _windowSlot,
+            morningStart: _morning,
+            eveningStart: _evening,
+          );
+
     final auth = context.read<AuthProvider>();
     final userId = auth.userId;
     final token = auth.token;
     final languageCode = context.read<LanguageProvider>().locale.languageCode;
     final steps = _displaySteps;
+
     if (userId == null || steps.isEmpty) {
       if (mounted) {
         setState(() {
           _checks = const [];
           _ready = true;
           _showCelebration = false;
+          _active = isActive;
+          _windowKey = slotWindow.windowKey;
+          _dateKey = slotWindow.dateKey;
+          _nextStartsAt = isActive ? null : slotWindow.start;
         });
+        _armBoundaryTimer();
       }
       return;
     }
 
-    var checks = await RoutineChecklistStorage.readChecks(
-      userId: userId,
-      slot: _slotKey,
-      stepCount: steps.length,
-    );
+    List<bool> checks;
+    if (!isActive) {
+      // Inactive window always shows unchecked (derived reset).
+      checks = List<bool>.filled(steps.length, false);
+    } else {
+      checks = await RoutineChecklistStorage.readChecks(
+        userId: userId,
+        windowKey: active.windowKey,
+        stepCount: steps.length,
+      );
 
-    if (token != null) {
-      try {
-        final status = await ApiService().fetchRoutineDailyCompletion(
-          token: token,
-          languageCode: languageCode,
-          date: RoutineChecklistStorage.todayKey(),
-        );
-        final serverDone = _slotKey == 'morning'
-            ? status['morning_completed'] == true
-            : status['evening_completed'] == true;
-        if (serverDone && !checks.any((c) => c)) {
-          checks = List<bool>.filled(steps.length, true);
-          await RoutineChecklistStorage.saveChecks(
-            userId: userId,
-            slot: _slotKey,
-            checks: checks,
+      if (token != null) {
+        try {
+          final status = await ApiService().fetchRoutineDailyCompletion(
+            token: token,
+            languageCode: languageCode,
+            date: active.dateKey,
           );
+          final serverDone = _apiSlot == 'morning'
+              ? status['morning_completed'] == true
+              : status['evening_completed'] == true;
+          if (serverDone && !checks.any((c) => c)) {
+            checks = List<bool>.filled(steps.length, true);
+            await RoutineChecklistStorage.saveChecks(
+              userId: userId,
+              windowKey: active.windowKey,
+              checks: checks,
+            );
+          }
+        } catch (_) {
+          // Offline / API soft-fail: keep local checks.
         }
-      } catch (_) {
-        // Offline / API soft-fail: keep local checks.
       }
     }
 
-    final celebrated = await RoutineChecklistStorage.wasCelebrated(
-      userId: userId,
-      slot: _slotKey,
-    );
-    final allDone = checks.isNotEmpty && checks.every((c) => c);
+    final celebrated = isActive
+        ? await RoutineChecklistStorage.wasCelebrated(
+            userId: userId,
+            windowKey: active.windowKey,
+          )
+        : false;
+    final allDone = isActive && checks.isNotEmpty && checks.every((c) => c);
 
     if (!mounted) {
       return;
@@ -144,13 +265,57 @@ class _RoutineChecklistSectionState extends State<RoutineChecklistSection> {
       _checks = checks;
       _ready = true;
       _showCelebration = allDone;
+      _active = isActive;
+      _windowKey = (isActive ? active : slotWindow).windowKey;
+      _dateKey = (isActive ? active : slotWindow).dateKey;
+      _nextStartsAt = isActive ? null : slotWindow.start;
       if (allDone && !celebrated) {
         _showCelebration = true;
       }
     });
+    _armBoundaryTimer();
+  }
+
+  String _formatStartsAt(BuildContext context) {
+    final at = _nextStartsAt;
+    if (at == null) {
+      return '';
+    }
+    return MaterialLocalizations.of(context).formatTimeOfDay(
+      TimeOfDay(hour: at.hour, minute: at.minute),
+    );
+  }
+
+  void _onInactiveTap() {
+    final l10n = context.l10n;
+    final time = _formatStartsAt(context);
+    final isMorning = widget.slot == RoutineChecklistSlot.morning;
+    final message = isMorning
+        ? l10n.routineMorningInactiveSnack(time)
+        : l10n.routineEveningInactiveSnack(time);
+    final actionLabel =
+        isMorning ? l10n.routineJumpToEvening : l10n.routineJumpToMorning;
+
+    ScaffoldMessenger.of(context).clearSnackBars();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        action: widget.onJumpToOther == null
+            ? null
+            : SnackBarAction(
+                label: actionLabel,
+                onPressed: widget.onJumpToOther!,
+              ),
+      ),
+    );
   }
 
   Future<void> _toggle(int index) async {
+    if (!_active) {
+      _onInactiveTap();
+      return;
+    }
+
     final auth = context.read<AuthProvider>();
     final irritation = context.read<IrritationProvider>();
     final userId = auth.userId;
@@ -170,7 +335,7 @@ class _RoutineChecklistSectionState extends State<RoutineChecklistSection> {
     setState(() => _checks = next);
     await RoutineChecklistStorage.saveChecks(
       userId: userId,
-      slot: _slotKey,
+      windowKey: _windowKey,
       checks: next,
     );
 
@@ -178,7 +343,7 @@ class _RoutineChecklistSectionState extends State<RoutineChecklistSection> {
       final label = steps[index];
       final product = _productForStep(index, label);
       await irritation.logChecklistProductUse(
-        slot: _slotKey,
+        slot: _apiSlot,
         stepIndex: index,
         stepLabel: label,
         product: product,
@@ -191,11 +356,11 @@ class _RoutineChecklistSectionState extends State<RoutineChecklistSection> {
       try {
         final resp = await ApiService().upsertRoutineDailyCompletion(
           token: token,
-          slot: _slotKey,
+          slot: _apiSlot,
           completed: nowComplete,
           languageCode: languageCode,
-          date: RoutineChecklistStorage.todayKey(),
-          utcOffsetMinutes: DateTime.now().timeZoneOffset.inMinutes,
+          date: _dateKey,
+          utcOffsetMinutes: _now().timeZoneOffset.inMinutes,
         );
         if (nowComplete && mounted) {
           final pointsJson = resp['points'];
@@ -215,12 +380,12 @@ class _RoutineChecklistSectionState extends State<RoutineChecklistSection> {
     if (nowComplete && !wasComplete) {
       final already = await RoutineChecklistStorage.wasCelebrated(
         userId: userId,
-        slot: _slotKey,
+        windowKey: _windowKey,
       );
       if (!already) {
         await RoutineChecklistStorage.markCelebrated(
           userId: userId,
-          slot: _slotKey,
+          windowKey: _windowKey,
         );
         if (!mounted) {
           return;
@@ -241,14 +406,14 @@ class _RoutineChecklistSectionState extends State<RoutineChecklistSection> {
   ) async {
     final prompted = await IrritationStorage.wasComfortPrompted(
       userId: userId,
-      slot: _slotKey,
+      slot: _apiSlot,
     );
     if (prompted || !mounted) {
       return;
     }
     await IrritationStorage.markComfortPrompted(
       userId: userId,
-      slot: _slotKey,
+      slot: _apiSlot,
     );
     if (!mounted) {
       return;
@@ -258,7 +423,7 @@ class _RoutineChecklistSectionState extends State<RoutineChecklistSection> {
       return;
     }
     await irritation.recordComfort(
-      slot: _slotKey,
+      slot: _apiSlot,
       irritated: irritated,
     );
     if (!mounted) {
@@ -282,136 +447,148 @@ class _RoutineChecklistSectionState extends State<RoutineChecklistSection> {
         ? _checks
         : List<bool>.filled(steps.length, false);
 
-    return Container(
-      decoration: BoxDecoration(
-        color: SeraColors.creamDark,
-        borderRadius: BorderRadius.circular(SeraColors.radiusMd + 4),
-        boxShadow: [
-          BoxShadow(
-            color: colorScheme.primary.withValues(alpha: 0.08),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(SeraColors.spacingMd),
-            decoration: BoxDecoration(
-              color: widget.accent.withValues(alpha: 0.55),
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(SeraColors.radiusMd + 4),
-              ),
+    final opacity = _active ? 1.0 : 0.55;
+    final headerGold = _showCelebration && _active;
+
+    return Opacity(
+      opacity: opacity,
+      child: Container(
+        decoration: BoxDecoration(
+          color: SeraColors.creamDark,
+          borderRadius: BorderRadius.circular(SeraColors.radiusMd + 4),
+          boxShadow: [
+            BoxShadow(
+              color: colorScheme.primary.withValues(alpha: 0.08),
+              blurRadius: 16,
+              offset: const Offset(0, 6),
             ),
-            child: Text(
-              widget.title,
-              style: theme.textTheme.titleMedium?.copyWith(
-                color: colorScheme.primary,
-                fontWeight: FontWeight.w600,
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(SeraColors.spacingMd),
+              decoration: BoxDecoration(
+                color: widget.accent.withValues(alpha: 0.55),
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(SeraColors.radiusMd + 4),
+                ),
+                border: headerGold
+                    ? const Border(
+                        bottom: BorderSide(
+                          color: SeraColors.ciloriaGold,
+                          width: 2,
+                        ),
+                      )
+                    : null,
               ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(SeraColors.spacingMd),
-            child: Column(
-              children: [
-                for (var index = 0; index < steps.length; index++) ...[
-                  InkWell(
-                    onTap: () => _toggle(index),
-                    borderRadius: BorderRadius.circular(SeraColors.radiusSm),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // Visual ~28px (compact + shrinkWrap paint); hit
-                          // target forced to 48×48 so adjacent rows don't
-                          // rely on overlapping Material defaults.
-                          SizedBox(
-                            width: 48,
-                            height: 48,
-                            child: Center(
-                              child: Checkbox(
-                                value: checks[index],
-                                onChanged: (_) => _toggle(index),
-                                activeColor: SeraColors.sageGreenDeep,
-                                checkColor: Colors.white,
-                                side: BorderSide(
-                                  color: SeraColors.blushPinkDeep
-                                      .withValues(alpha: 0.7),
-                                  width: 1.6,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(6),
-                                ),
-                                materialTapTargetSize:
-                                    MaterialTapTargetSize.shrinkWrap,
-                                visualDensity: VisualDensity.compact,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: SeraColors.spacingSm),
-                          Expanded(
-                            child: Text(
-                              steps[index],
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                height: 1.35,
-                                decoration: checks[index]
-                                    ? TextDecoration.lineThrough
-                                    : null,
-                                color: checks[index]
-                                    ? SeraColors.textSecondary
-                                    : colorScheme.onSurface,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    widget.title,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: headerGold
+                          ? SeraColors.ciloriaGold
+                          : colorScheme.primary,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
-                  if (index < steps.length - 1)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: Icon(
-                        Icons.arrow_downward_rounded,
-                        size: 18,
-                        color: colorScheme.primary.withValues(alpha: 0.35),
+                  if (!_active && _nextStartsAt != null) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      l10n.routineWindowStartsAt(_formatStartsAt(context)),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: SeraColors.textSecondary,
                       ),
                     ),
+                  ],
                 ],
-                if (_showCelebration) ...[
-                  const SizedBox(height: SeraColors.spacingMd),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      const Icon(
-                        Icons.celebration_rounded,
-                        size: 32,
-                        color: SeraColors.sageGreenDeep,
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          widget.slot == RoutineChecklistSlot.morning
-                              ? l10n.routineMorningCompleteMessage
-                              : l10n.routineEveningCompleteMessage,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: SeraColors.sageGreenDeep,
-                            fontWeight: FontWeight.w600,
-                            height: 1.35,
-                          ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(SeraColors.spacingMd),
+              child: Column(
+                children: [
+                  for (var index = 0; index < steps.length; index++) ...[
+                    InkWell(
+                      onTap: () => _toggle(index),
+                      borderRadius: BorderRadius.circular(SeraColors.radiusSm),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            GoldenRoutineCheck(
+                              value: checks[index],
+                              enabled: _active,
+                              semanticLabel: checks[index]
+                                  ? l10n.semanticsRoutineStepChecked
+                                  : l10n.semanticsRoutineStepUnchecked,
+                              onChanged: (_) => _toggle(index),
+                            ),
+                            const SizedBox(width: SeraColors.spacingSm),
+                            Expanded(
+                              child: Text(
+                                steps[index],
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  height: 1.35,
+                                  decoration: checks[index]
+                                      ? TextDecoration.lineThrough
+                                      : null,
+                                  color: checks[index]
+                                      ? SeraColors.textSecondary
+                                      : colorScheme.onSurface,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                    if (index < steps.length - 1)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        child: Icon(
+                          Icons.arrow_downward_rounded,
+                          size: 18,
+                          color: colorScheme.primary.withValues(alpha: 0.35),
+                        ),
+                      ),
+                  ],
+                  if (_showCelebration && _active) ...[
+                    const SizedBox(height: SeraColors.spacingMd),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        const Icon(
+                          Icons.celebration_rounded,
+                          size: 32,
+                          color: SeraColors.sageGreenDeep,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            widget.slot == RoutineChecklistSlot.morning
+                                ? l10n.routineMorningCompleteMessage
+                                : l10n.routineEveningCompleteMessage,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: SeraColors.sageGreenDeep,
+                              fontWeight: FontWeight.w600,
+                              height: 1.35,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

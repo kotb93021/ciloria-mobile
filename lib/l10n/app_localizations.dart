@@ -1364,6 +1364,34 @@ class AppLocalizations {
       ? 'روتينك المسائي خلص، عاشت الأيادي 🌙'
       : 'Evening routine done — well done 🌙';
 
+  String routineWindowStartsAt(String time) => isArabic
+      ? 'بيبدأ الساعة $time'
+      : 'Starts at $time';
+
+  String routineMorningInactiveSnack(String time) => isArabic
+      ? 'دلوقتي وقت روتين المساء 🌙 روتين الصبح هيفتح الساعة $time. تحبي نكمّل روتين المساء؟'
+      : 'It’s evening routine time 🌙 Morning opens at $time. Continue with evening?';
+
+  String get routineJumpToEvening =>
+      isArabic ? 'روتين المساء' : 'Evening routine';
+
+  String routineEveningInactiveSnack(String time) => isArabic
+      ? 'دلوقتي وقت روتين الصبح ☀️ روتين المساء بيبدأ الساعة $time. تحبي نكمّل روتين الصبح؟'
+      : 'It’s morning routine time ☀️ Evening starts at $time. Continue with morning?';
+
+  String get routineJumpToMorning =>
+      isArabic ? 'روتين الصبح' : 'Morning routine';
+
+  String get routineWindowGapTooShort => isArabic
+      ? 'خلي بين روتين الصبح والمساء ٤ ساعات على الأقل.'
+      : 'Keep at least 4 hours between morning and evening.';
+
+  String get semanticsRoutineStepChecked =>
+      isArabic ? 'خطوة مكتملة' : 'Step completed';
+
+  String get semanticsRoutineStepUnchecked =>
+      isArabic ? 'خطوة غير مكتملة' : 'Step not completed';
+
   String get homeMorningRoutine =>
 
       isArabic ? 'روتين صباحي' : 'Morning routine';

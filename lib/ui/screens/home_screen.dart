@@ -59,8 +59,23 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   final _faceKey = GlobalKey();
   final _profileKey = GlobalKey();
   final _routineKey = GlobalKey();
+  final _morningChecklistKey = GlobalKey();
+  final _eveningChecklistKey = GlobalKey();
   bool _cycleBannerVisible = true;
   String? _cycleBannerPhaseKey;
+
+  void _jumpToChecklist(GlobalKey key) {
+    final ctx = key.currentContext;
+    if (ctx == null) {
+      return;
+    }
+    Scrollable.ensureVisible(
+      ctx,
+      duration: const Duration(milliseconds: 320),
+      curve: Curves.easeOutCubic,
+      alignment: 0.12,
+    );
+  }
 
   @override
   void initState() {
@@ -619,21 +634,27 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                             ),
                             const SizedBox(height: SeraColors.spacingLg),
                             RoutineChecklistSection(
+                              key: _morningChecklistKey,
                               slot: RoutineChecklistSlot.morning,
                               title: l10n.homeMorningSection,
                               steps: routineProvider.routine!.morningStepsBrief,
                               accent: ciloria.morningAccent,
                               shelfProducts: shelfProducts,
                               scanHistory: scanHistory,
+                              onJumpToOther: () =>
+                                  _jumpToChecklist(_eveningChecklistKey),
                             ),
                             const SizedBox(height: SeraColors.spacingLg),
                             RoutineChecklistSection(
+                              key: _eveningChecklistKey,
                               slot: RoutineChecklistSlot.evening,
                               title: l10n.homeEveningSection,
                               steps: routineProvider.routine!.nightStepsBrief,
                               accent: ciloria.nightAccent,
                               shelfProducts: shelfProducts,
                               scanHistory: scanHistory,
+                              onJumpToOther: () =>
+                                  _jumpToChecklist(_morningChecklistKey),
                             ),
                             if (irritation.topFinding != null) ...[
                               const SizedBox(height: SeraColors.spacingMd),
