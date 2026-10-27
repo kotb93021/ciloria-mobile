@@ -33,11 +33,14 @@ class LanguageProvider extends ChangeNotifier {
           ? TextDirection.rtl
           : TextDirection.ltr);
 
-  /// Device language → available AppLanguage, else English.
-  static Locale localeFromDevice() =>
-      preselectAppLanguage(
-        PlatformDispatcher.instance.locale.languageCode,
-      ).locale;
+  /// Device language + region → available AppLanguage (ar for Arabic countries).
+  static Locale localeFromDevice({String? countryCode}) {
+    final device = PlatformDispatcher.instance.locale;
+    return preselectAppLanguage(
+      device.languageCode,
+      deviceCountryCode: countryCode ?? device.countryCode,
+    ).locale;
+  }
 
   Future<void> initialize() async {
     _countryCode = await CountryLocale.detectCountryCode();
@@ -55,11 +58,11 @@ class LanguageProvider extends ChangeNotifier {
       if (lang != null && lang.isAvailable) {
         _locale = lang.locale;
       } else {
-        _locale = localeFromDevice();
+        _locale = localeFromDevice(countryCode: _countryCode);
       }
     } else {
       _languageChosen = false;
-      _locale = localeFromDevice();
+      _locale = localeFromDevice(countryCode: _countryCode);
     }
 
     _isInitialized = true;

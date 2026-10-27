@@ -39,6 +39,21 @@ void main() {
       expect(preselectAppLanguage('xx').code, 'en');
       expect(preselectAppLanguage(null).code, 'en');
     });
+
+    test('preselect uses Arabic-speaking country when UI language is not ar', () {
+      expect(preselectAppLanguage('ar', deviceCountryCode: 'US').code, 'ar');
+      expect(preselectAppLanguage('en', deviceCountryCode: 'EG').code, 'ar');
+      expect(preselectAppLanguage('en', deviceCountryCode: 'SA').code, 'ar');
+      expect(preselectAppLanguage('en', deviceCountryCode: 'US').code, 'en');
+      expect(preselectAppLanguage('fr', deviceCountryCode: 'FR').code, 'en');
+      expect(preselectAppLanguage('fr', deviceCountryCode: 'EG').code, 'ar');
+      // Missing region → languageCode only.
+      expect(preselectAppLanguage('en', deviceCountryCode: null).code, 'en');
+      expect(preselectAppLanguage('en', deviceCountryCode: '').code, 'en');
+      expect(preselectAppLanguage('ar', deviceCountryCode: null).code, 'ar');
+      expect(kArabicSpeakingCountryCodes.contains('EG'), isTrue);
+      expect(kArabicSpeakingCountryCodes.contains('US'), isFalse);
+    });
   });
 
   group('LanguageProvider once-only flag', () {

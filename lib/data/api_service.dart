@@ -137,6 +137,7 @@ class ApiService {
           'full_name': fullName.trim(),
           'email': email.trim(),
           'password': password,
+          'language': languageCode,
           if (country != null && country.trim().isNotEmpty)
             'country': country.trim().toUpperCase(),
         },
@@ -164,7 +165,10 @@ class ApiService {
     try {
       final response = await _dio.post<Map<String, dynamic>>(
         '/auth/forgot-password',
-        data: {'email': email.trim()},
+        data: {
+          'email': email.trim(),
+          'language': languageCode,
+        },
       );
       return (response.data?['message'] as String?) ??
           l10n.forgotPasswordSentMessage;
@@ -216,7 +220,10 @@ class ApiService {
     try {
       final response = await _dio.post<Map<String, dynamic>>(
         '/auth/resend-verification',
-        data: {'email': email.trim()},
+        data: {
+          'email': email.trim(),
+          'language': languageCode,
+        },
       );
       return (response.data?['message'] as String?) ??
           l10n.resendVerificationSent;
@@ -269,6 +276,34 @@ class ApiService {
           'country': country.trim().toUpperCase(),
           'source': source,
         },
+        options: _authOptions(token),
+      );
+    } on DioException catch (error) {
+      throw ApiException(
+        _extractErrorMessage(
+          error,
+          l10n: l10n,
+          fallback: l10n.errorUnexpected,
+        ),
+        statusCode: error.response?.statusCode,
+      );
+    }
+  }
+
+  Future<void> syncUserLanguage({
+    required String token,
+    required String language,
+    String languageCode = 'ar',
+  }) async {
+    final l10n = _l10n(languageCode);
+    final code = language.trim().toLowerCase();
+    if (code.isEmpty) {
+      return;
+    }
+    try {
+      await _dio.put<Map<String, dynamic>>(
+        '/api/v1/me/language',
+        data: {'language': code},
         options: _authOptions(token),
       );
     } on DioException catch (error) {
@@ -355,11 +390,16 @@ class ApiService {
 
     try {
 
+      final payload = Map<String, dynamic>.from(data);
+      if (!payload.containsKey('language')) {
+        payload['language'] = languageCode;
+      }
+
       final response = await _dio.post<Map<String, dynamic>>(
 
         '/profile',
 
-        data: data,
+        data: payload,
 
         options: _authOptions(token),
 

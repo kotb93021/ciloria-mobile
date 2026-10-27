@@ -28,7 +28,10 @@ class _LanguagePickerScreenState extends State<LanguagePickerScreen> {
       final language = context.read<LanguageProvider>();
       return language.currentLanguage.isAvailable
           ? language.currentLanguage
-          : preselectAppLanguage(language.locale.languageCode);
+          : preselectAppLanguage(
+              language.locale.languageCode,
+              deviceCountryCode: language.countryCode,
+            );
     }();
   }
 

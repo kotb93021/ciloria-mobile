@@ -128,9 +128,59 @@ AppLanguage? appLanguageByCode(String? code) {
 AppLanguage get fallbackAppLanguage =>
     appLanguageByCode('en') ?? kAppLanguages[1];
 
-/// Device [languageCode] → available language, else English.
-AppLanguage preselectAppLanguage(String? deviceLanguageCode) {
-  final match = appLanguageByCode(deviceLanguageCode);
+/// ISO country / region codes treated as Arabic-speaking for preselect.
+///
+/// Many phones in these countries are set to English UI; we still prefer Arabic.
+const Set<String> kArabicSpeakingCountryCodes = {
+  'EG',
+  'SA',
+  'AE',
+  'KW',
+  'QA',
+  'BH',
+  'OM',
+  'JO',
+  'LB',
+  'IQ',
+  'MA',
+  'DZ',
+  'TN',
+  'LY',
+  'SD',
+  'YE',
+  'SY',
+  'PS',
+  'MR',
+  'SO',
+  'DJ',
+  'KM',
+};
+
+bool isArabicSpeakingCountry(String? countryOrRegionCode) {
+  final code = (countryOrRegionCode ?? '').trim().toUpperCase();
+  if (code.isEmpty) {
+    return false;
+  }
+  return kArabicSpeakingCountryCodes.contains(code);
+}
+
+/// Device language + region → available AppLanguage.
+///
+/// - `languageCode == ar` → Arabic
+/// - else if [deviceCountryCode] is an Arabic-speaking country → Arabic
+/// - else → English (unsupported languages like `fr` still fall back to en)
+AppLanguage preselectAppLanguage(
+  String? deviceLanguageCode, {
+  String? deviceCountryCode,
+}) {
+  final lang = (deviceLanguageCode ?? '').trim().toLowerCase();
+  if (lang == 'ar') {
+    return appLanguageByCode('ar') ?? fallbackAppLanguage;
+  }
+  if (isArabicSpeakingCountry(deviceCountryCode)) {
+    return appLanguageByCode('ar') ?? fallbackAppLanguage;
+  }
+  final match = appLanguageByCode(lang);
   if (match != null && match.isAvailable) {
     return match;
   }

@@ -232,6 +232,13 @@ class AuthProvider extends ChangeNotifier {
           languageCode: languageCode,
         );
       } catch (_) {}
+      try {
+        await _apiService.syncUserLanguage(
+          token: token,
+          language: languageCode,
+          languageCode: languageCode,
+        );
+      } catch (_) {}
 
       return true;
     } on ApiException catch (error) {

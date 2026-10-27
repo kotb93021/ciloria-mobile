@@ -30,6 +30,16 @@ Future<void> refreshContentForLocale(
   }
 
   try {
+    await ApiService().syncUserLanguage(
+      token: token,
+      language: languageCode,
+      languageCode: languageCode,
+    );
+  } catch (_) {
+    // Preference sync is best-effort; local UI already switched.
+  }
+
+  try {
     await RoutineStorage.clearDailyTip(userId);
   } catch (_) {
     // Best-effort cache clear.
