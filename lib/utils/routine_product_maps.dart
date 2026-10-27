@@ -18,8 +18,8 @@ class MappedRoutineProduct {
 
   Map<String, String> toApiProduct() => {
         'name': name,
-        'ingredients_text':
-            ingredientsText.trim().isEmpty ? name : ingredientsText,
+        // Empty when unknown — server reports these in skipped_names.
+        'ingredients_text': ingredientsText.trim(),
       };
 }
 

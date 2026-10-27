@@ -1,9 +1,9 @@
 /// Derived hub chip state — never stored; never claims the routine is "safe".
 enum RoutineSafetyChipState {
-  /// Fewer than 2 known products.
+  /// Fewer than 2 products with resolvable INCI (checked_count < 2).
   grey,
 
-  /// ≥2 products, no usage tips, no irritation finding.
+  /// checked_count ≥ 2, no usage tips, no irritation finding.
   calm,
 
   /// One or more actionable usage tips.
@@ -14,11 +14,11 @@ enum RoutineSafetyChipState {
 }
 
 RoutineSafetyChipState deriveRoutineSafetyChipState({
-  required int knownProductCount,
+  required int checkedCount,
   required int actionableTipCount,
   required bool hasIrritationFinding,
 }) {
-  if (knownProductCount < 2) {
+  if (checkedCount < 2) {
     return RoutineSafetyChipState.grey;
   }
   if (hasIrritationFinding) {

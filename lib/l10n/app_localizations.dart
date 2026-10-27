@@ -1526,8 +1526,8 @@ class AppLocalizations {
       isArabic ? 'في اشتباه تهيج' : 'Possible irritation pattern';
 
   String get routineSafetyChipGrey => isArabic
-      ? 'ضيفي منتجاتك عشان نفحص روتينك'
-      : 'Add your products so we can check your routine';
+      ? 'فحصي منتجاتك بالكاميرا عشان نفحص روتينك'
+      : 'Scan your products with the camera so we can check your routine';
 
   String get routineSafetyUsageTipsSection =>
       isArabic ? 'نصائح استخدام' : 'Usage tips';
@@ -1537,8 +1537,16 @@ class AppLocalizations {
       : 'No known interaction among the products in your logged routine. That doesn’t mean the routine is complete — we only check a limited set of rules.';
 
   String get routineSafetyNeedProducts => isArabic
-      ? 'ضيفي منتجين على الأقل (من رفّك أو خطوات الروتين) عشان نقدر نفحص نصائح الاستخدام.'
-      : 'Add at least two products (from your shelf or routine steps) so we can check usage tips.';
+      ? 'فحصي منتجاتك بالكاميرا عشان نفحص روتينك'
+      : 'Scan your products with the camera so we can check your routine';
+
+  String routineSafetyCoverageLine(int checked, int total) => isArabic
+      ? 'فحصنا $checked من $total منتج.'
+      : 'We checked $checked of $total products.';
+
+  String get routineSafetySkippedScanHint => isArabic
+      ? 'فحصي المنتج بالكاميرا عشان يدخل في الفحص'
+      : 'Scan the product with the camera so it can be included in the check';
 
   String get routineSafetyVipUnlockDetail =>
       isArabic ? 'اعرفي الحل بالتفصيل' : 'See how to handle it';

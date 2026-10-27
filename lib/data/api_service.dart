@@ -1054,7 +1054,7 @@ class ApiService {
               .map(
                 (p) => {
                   'name': p['name'] ?? '',
-                  'ingredients_text': p['ingredients_text'] ?? p['name'] ?? '',
+                  'ingredients_text': p['ingredients_text'] ?? '',
                 },
               )
               .toList(),
@@ -1091,10 +1091,23 @@ class ApiService {
               .toList()
           : <IngredientConflictBasic>[];
       final isVip = data['is_vip'] == true || data['is_luxury'] == true;
+      final checkedCount = data['checked_count'] is int
+          ? data['checked_count'] as int
+          : int.tryParse('${data['checked_count']}') ?? 0;
+      final skippedCount = data['skipped_count'] is int
+          ? data['skipped_count'] as int
+          : int.tryParse('${data['skipped_count']}') ?? 0;
+      final skippedRaw = data['skipped_names'];
+      final skippedNames = skippedRaw is List
+          ? skippedRaw.map((e) => e.toString()).where((s) => s.isNotEmpty).toList()
+          : <String>[];
       return ConflictCheckResult(
         conflicts: conflicts,
         conflictsBasic: basic,
         isVip: isVip,
+        checkedCount: checkedCount,
+        skippedCount: skippedCount,
+        skippedNames: skippedNames,
       );
     } on DioException catch (error) {
       throw _apiExceptionFromDio(

@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nadara_mobile/utils/clinic_maps_launcher.dart';
 import 'package:nadara_mobile/utils/clinic_maps_uri.dart';
 import 'package:nadara_mobile/utils/routine_safety_status.dart';
 import 'package:nadara_mobile/utils/routine_windows.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 void main() {
   group('deriveRoutineSafetyChipState', () {
-    test('grey when fewer than 2 products', () {
+    test('grey when checked_count < 2', () {
       expect(
         deriveRoutineSafetyChipState(
-          knownProductCount: 1,
+          checkedCount: 1,
           actionableTipCount: 3,
           hasIrritationFinding: true,
         ),
@@ -17,10 +19,21 @@ void main() {
       );
     });
 
-    test('calm when enough products and no tips/irritation', () {
+    test('grey from API fixture with checked_count 0', () {
       expect(
         deriveRoutineSafetyChipState(
-          knownProductCount: 2,
+          checkedCount: 0,
+          actionableTipCount: 0,
+          hasIrritationFinding: false,
+        ),
+        RoutineSafetyChipState.grey,
+      );
+    });
+
+    test('calm when checked_count ≥ 2 and no tips/irritation', () {
+      expect(
+        deriveRoutineSafetyChipState(
+          checkedCount: 2,
           actionableTipCount: 0,
           hasIrritationFinding: false,
         ),
@@ -31,7 +44,7 @@ void main() {
     test('amber when tips present', () {
       expect(
         deriveRoutineSafetyChipState(
-          knownProductCount: 3,
+          checkedCount: 3,
           actionableTipCount: 2,
           hasIrritationFinding: false,
         ),
@@ -42,7 +55,7 @@ void main() {
     test('amberRed wins over amber when irritation finding exists', () {
       expect(
         deriveRoutineSafetyChipState(
-          knownProductCount: 3,
+          checkedCount: 3,
           actionableTipCount: 2,
           hasIrritationFinding: true,
         ),
@@ -64,6 +77,73 @@ void main() {
       expect(uri.scheme, 'https');
       expect(uri.host, 'maps.apple.com');
       expect(uri.queryParameters['q'], 'dermatology clinics near me');
+    });
+
+    test('Google Maps HTTPS fallback URI', () {
+      final uri = googleMapsSearchUri(isArabic: false);
+      expect(uri.scheme, 'https');
+      expect(uri.host, 'www.google.com');
+      expect(uri.path, '/maps/search/');
+      expect(uri.queryParameters['api'], '1');
+      expect(uri.queryParameters['query'], 'dermatology clinics near me');
+    });
+  });
+
+  group('clinic maps launch fallback chain', () {
+    test('Android: geo success — no HTTPS fallback', () async {
+      final launched = <Uri>[];
+      final ok = await openDermatologyClinicMaps(
+        isArabic: true,
+        isIos: false,
+        launcher: (uri, {LaunchMode mode = LaunchMode.platformDefault}) async {
+          launched.add(uri);
+          return true;
+        },
+      );
+      expect(ok, isTrue);
+      expect(launched, hasLength(1));
+      expect(launched.first.scheme, 'geo');
+    });
+
+    test('Android: geo fails → Google Maps HTTPS', () async {
+      final launched = <Uri>[];
+      final ok = await openDermatologyClinicMaps(
+        isArabic: false,
+        isIos: false,
+        launcher: (uri, {LaunchMode mode = LaunchMode.platformDefault}) async {
+          launched.add(uri);
+          return uri.scheme == 'https';
+        },
+      );
+      expect(ok, isTrue);
+      expect(launched, hasLength(2));
+      expect(launched[0].scheme, 'geo');
+      expect(launched[1].host, 'www.google.com');
+    });
+
+    test('Android: both fail → false (caller shows snackbar)', () async {
+      final ok = await openDermatologyClinicMaps(
+        isArabic: true,
+        isIos: false,
+        launcher: (uri, {LaunchMode mode = LaunchMode.platformDefault}) async =>
+            false,
+      );
+      expect(ok, isFalse);
+    });
+
+    test('iOS: Apple Maps only — no Google fallback', () async {
+      final launched = <Uri>[];
+      final ok = await openDermatologyClinicMaps(
+        isArabic: false,
+        isIos: true,
+        launcher: (uri, {LaunchMode mode = LaunchMode.platformDefault}) async {
+          launched.add(uri);
+          return false;
+        },
+      );
+      expect(ok, isFalse);
+      expect(launched, hasLength(1));
+      expect(launched.first.host, 'maps.apple.com');
     });
   });
 

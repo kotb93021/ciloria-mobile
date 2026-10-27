@@ -50,6 +50,9 @@ class ConflictsCache {
       'fingerprint': fingerprint,
       'cached_at': now().toIso8601String(),
       'is_vip': result.isVip,
+      'checked_count': result.checkedCount,
+      'skipped_count': result.skippedCount,
+      'skipped_names': result.skippedNames,
       'conflicts': [
         for (final c in result.conflicts) _conflictToJson(c),
       ],
@@ -68,8 +71,18 @@ class ConflictsCache {
   static ConflictCheckResult _parseResult(Map<String, dynamic> map) {
     final full = map['conflicts'];
     final basic = map['conflicts_basic'];
+    final skippedRaw = map['skipped_names'];
     return ConflictCheckResult(
       isVip: map['is_vip'] == true,
+      checkedCount: map['checked_count'] is int
+          ? map['checked_count'] as int
+          : int.tryParse('${map['checked_count']}') ?? 0,
+      skippedCount: map['skipped_count'] is int
+          ? map['skipped_count'] as int
+          : int.tryParse('${map['skipped_count']}') ?? 0,
+      skippedNames: skippedRaw is List
+          ? skippedRaw.map((e) => e.toString()).where((s) => s.isNotEmpty).toList()
+          : const [],
       conflicts: full is List
           ? full
               .whereType<Map>()

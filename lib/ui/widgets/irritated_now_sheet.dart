@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../l10n/app_localizations.dart';
-import '../../utils/clinic_maps_uri.dart';
+import '../../utils/clinic_maps_launcher.dart';
 import '../theme.dart';
 
 /// Conservative guidance after a manual irritation signal.
@@ -26,8 +25,7 @@ class _IrritatedNowSheetBody extends StatelessWidget {
 
   Future<void> _openClinic(BuildContext context) async {
     final l10n = context.l10n;
-    final uri = buildDermatologyClinicMapsUri(isArabic: l10n.isArabic);
-    final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    final ok = await openDermatologyClinicMaps(isArabic: l10n.isArabic);
     if (!ok && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l10n.routineSafetyClinicOpenFailed)),

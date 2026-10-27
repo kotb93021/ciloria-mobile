@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../models/ingredient_conflict.dart';
@@ -12,7 +11,7 @@ import '../../providers/profile_provider.dart';
 import '../../providers/routine_provider.dart';
 import '../../providers/routine_safety_provider.dart';
 import '../../providers/scan_history_provider.dart';
-import '../../utils/clinic_maps_uri.dart';
+import '../../utils/clinic_maps_launcher.dart';
 import '../theme.dart';
 import '../widgets/feature_gate_widget.dart';
 import '../widgets/irritated_now_sheet.dart';
@@ -56,8 +55,7 @@ class _RoutineSafetyScreenState extends State<RoutineSafetyScreen> {
 
   Future<void> _openClinic() async {
     final l10n = context.l10n;
-    final uri = buildDermatologyClinicMapsUri(isArabic: l10n.isArabic);
-    final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    final ok = await openDermatologyClinicMaps(isArabic: l10n.isArabic);
     if (!ok && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l10n.routineSafetyClinicOpenFailed)),
@@ -102,12 +100,39 @@ class _RoutineSafetyScreenState extends State<RoutineSafetyScreen> {
               ),
             ),
             const SizedBox(height: SeraColors.spacingSm),
+            if (safety.result.totalConsidered > 0) ...[
+              Text(
+                l10n.routineSafetyCoverageLine(
+                  safety.result.checkedCount,
+                  safety.result.totalConsidered,
+                ),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: SeraColors.textBody,
+                  height: 1.4,
+                ),
+              ),
+              if (safety.result.skippedCount > 0) ...[
+                const SizedBox(height: 8),
+                for (final name in safety.result.skippedNames)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Text(
+                      '• $name — ${l10n.routineSafetySkippedScanHint}',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: SeraColors.textSecondary,
+                        height: 1.4,
+                      ),
+                    ),
+                  ),
+              ],
+              const SizedBox(height: SeraColors.spacingSm),
+            ],
             if (safety.loading)
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: 24),
                 child: Center(child: CircularProgressIndicator()),
               )
-            else if (safety.knownProductCount < 2)
+            else if (safety.checkedCount < 2)
               _MutedCard(text: l10n.routineSafetyNeedProducts)
             else if (tipCount == 0 &&
                 safety.result.conflicts.every((c) => c.alreadySeparated) &&

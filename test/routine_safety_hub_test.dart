@@ -172,7 +172,7 @@ void main() {
     );
     final safety = RoutineSafetyProvider(api: api);
     await safety.bindUser('u-api');
-    // Fingerprint of empty maps → early return without network when <2 mapped.
+    // Empty maps → early return without network.
     await safety.syncMapsAndTips(
       token: 't',
       morningSteps: const [],
@@ -183,6 +183,86 @@ void main() {
     );
     expect(api.calls, 0);
     expect(safety.result.conflicts, isEmpty);
+  });
+
+  test('chip states from API coverage fixtures', () {
+    final grey = RoutineSafetyProvider(
+      api: _FakeConflictsApi(const ConflictCheckResult()),
+    );
+    grey.setResultForTest(
+      const ConflictCheckResult(
+        checkedCount: 1,
+        skippedCount: 2,
+        skippedNames: ['A', 'B'],
+      ),
+    );
+    expect(
+      grey.chipState(hasIrritationFinding: false),
+      RoutineSafetyChipState.grey,
+    );
+    expect(grey.checkedCount, 1);
+
+    final calm = RoutineSafetyProvider(
+      api: _FakeConflictsApi(const ConflictCheckResult()),
+    );
+    calm.setResultForTest(
+      const ConflictCheckResult(checkedCount: 2, skippedCount: 0),
+    );
+    expect(
+      calm.chipState(hasIrritationFinding: false),
+      RoutineSafetyChipState.calm,
+    );
+
+    final amber = RoutineSafetyProvider(
+      api: _FakeConflictsApi(const ConflictCheckResult()),
+    );
+    amber.setResultForTest(
+      const ConflictCheckResult(
+        checkedCount: 2,
+        conflictsBasic: [
+          IngredientConflictBasic(
+            ruleId: 'retinoids__aha',
+            severity: 'medium',
+            productA: 'A',
+            productB: 'B',
+            basicMessage: 'tip',
+          ),
+        ],
+      ),
+    );
+    expect(
+      amber.chipState(hasIrritationFinding: false),
+      RoutineSafetyChipState.amber,
+    );
+  });
+
+  testWidgets('hub coverage line + skipped hint copy', (tester) async {
+    await tester.pumpWidget(
+      _wrap(
+        Builder(
+          builder: (context) {
+            final l10n = context.l10n;
+            return Column(
+              children: [
+                Text(l10n.routineSafetyCoverageLine(1, 3)),
+                Text(l10n.routineSafetySkippedScanHint),
+                Text(l10n.routineSafetyChipGrey),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('فحصنا 1 من 3 منتج.'), findsOneWidget);
+    expect(
+      find.text('فحصي المنتج بالكاميرا عشان يدخل في الفحص'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('فحصي منتجاتك بالكاميرا عشان نفحص روتينك'),
+      findsOneWidget,
+    );
   });
 
   test('manual signal kind round-trips', () {

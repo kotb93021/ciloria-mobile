@@ -110,11 +110,23 @@ class ConflictCheckResult {
     this.conflicts = const [],
     this.conflictsBasic = const [],
     this.isVip = false,
+    this.checkedCount = 0,
+    this.skippedCount = 0,
+    this.skippedNames = const [],
   });
 
   final List<IngredientConflict> conflicts;
   final List<IngredientConflictBasic> conflictsBasic;
   final bool isVip;
+
+  /// Products that had real INCI and were checked.
+  final int checkedCount;
+
+  /// Routine/request products without resolvable INCI.
+  final int skippedCount;
+  final List<String> skippedNames;
+
+  int get totalConsidered => checkedCount + skippedCount;
 
   int get actionableTipCount {
     if (conflicts.isNotEmpty) {

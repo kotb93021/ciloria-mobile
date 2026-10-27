@@ -27,14 +27,20 @@ class RoutineSafetyProvider extends ChangeNotifier {
   bool get loading => _loading;
   String? get error => _error;
   bool get loaded => _loaded;
-  int get knownProductCount => _knownCount;
-  int _knownCount = 0;
+
+  /// Prefer API coverage; fall back to mapped count before first fetch.
+  int get checkedCount =>
+      _loaded && (_result.totalConsidered > 0 || _result.checkedCount > 0)
+          ? _result.checkedCount
+          : _maps.length;
+
+  int get knownProductCount => checkedCount;
 
   RoutineSafetyChipState chipState({
     required bool hasIrritationFinding,
   }) {
     return deriveRoutineSafetyChipState(
-      knownProductCount: _knownCount,
+      checkedCount: checkedCount,
       actionableTipCount: _result.actionableTipCount,
       hasIrritationFinding: hasIrritationFinding,
     );
@@ -46,7 +52,6 @@ class RoutineSafetyProvider extends ChangeNotifier {
       _fingerprint = '';
       _maps = const [];
       _result = const ConflictCheckResult();
-      _knownCount = 0;
       _loaded = true;
       _error = null;
       notifyListeners();
@@ -79,15 +84,13 @@ class RoutineSafetyProvider extends ChangeNotifier {
       shelfProducts: shelfProducts,
       scanHistory: scanHistory,
     );
-    _knownCount = knownProductNames(
-      shelfProducts: shelfProducts,
-      maps: _maps,
-    ).length;
     final fp = routineProductMapsFingerprint(_maps);
     final fingerprintChanged = fp != _fingerprint;
     _fingerprint = fp;
 
-    if (_maps.length < 2 || token == null || token.isEmpty) {
+    // Still call with whatever we have so the API can report skipped_names.
+    // Grey chip uses checked_count < 2 from the response.
+    if (_maps.isEmpty || token == null || token.isEmpty) {
       _result = const ConflictCheckResult();
       _loaded = true;
       _error = null;
@@ -127,6 +130,9 @@ class RoutineSafetyProvider extends ChangeNotifier {
         conflicts: fetched.conflicts,
         conflictsBasic: fetched.conflictsBasic,
         isVip: fetched.isVip || isVipClientHint,
+        checkedCount: fetched.checkedCount,
+        skippedCount: fetched.skippedCount,
+        skippedNames: fetched.skippedNames,
       );
       await ConflictsCache.write(
         userId: userId,
@@ -196,9 +202,8 @@ class RoutineSafetyProvider extends ChangeNotifier {
 
   /// Test helper — inject a tip payload without hitting the network.
   @visibleForTesting
-  void setResultForTest(ConflictCheckResult result, {int knownCount = 2}) {
+  void setResultForTest(ConflictCheckResult result) {
     _result = result;
-    _knownCount = knownCount;
     _loaded = true;
     notifyListeners();
   }
@@ -208,7 +213,6 @@ class RoutineSafetyProvider extends ChangeNotifier {
     _fingerprint = '';
     _maps = const [];
     _result = const ConflictCheckResult();
-    _knownCount = 0;
     _loading = false;
     _error = null;
     _loaded = false;
