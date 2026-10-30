@@ -10,6 +10,7 @@ import '../../providers/language_provider.dart';
 import '../../providers/scan_history_provider.dart';
 import '../screens/chat_screen.dart';
 import '../screens/scan_history_detail_screen.dart';
+import '../screens/scan_screen.dart';
 import '../theme.dart';
 import 'owned_products_missing_dialog.dart';
 
@@ -21,6 +22,7 @@ class OwnedProductsRoutineResultBody extends StatefulWidget {
     this.autoShowDialog = true,
     this.onOpenChat,
     this.onOpenScanReport,
+    this.onOpenProductScan,
   });
 
   final Routine routine;
@@ -33,6 +35,9 @@ class OwnedProductsRoutineResultBody extends StatefulWidget {
 
   /// Test seam — defaults to pushing [ScanHistoryDetailScreen].
   final Future<void> Function(ScanHistoryItem item)? onOpenScanReport;
+
+  /// Test seam — defaults to pushing [ScanScreen] for unscanned products.
+  final Future<void> Function()? onOpenProductScan;
 
   @override
   State<OwnedProductsRoutineResultBody> createState() =>
@@ -89,6 +94,18 @@ class OwnedProductsRoutineResultBodyState
           initialComposerText: prefill,
         ),
       ),
+    );
+  }
+
+  Future<void> _openProductScan() async {
+    final custom = widget.onOpenProductScan;
+    if (custom != null) {
+      await custom();
+      return;
+    }
+    if (!mounted) return;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(builder: (_) => const ScanScreen()),
     );
   }
 
@@ -151,6 +168,9 @@ class OwnedProductsRoutineResultBodyState
     final sections = routine.categoriesInDisplayOrder;
     final excluded = routine.excludedCount;
     final hasMissing = routine.missing.isNotEmpty;
+    final unscannedN = routine.unscannedNames.isNotEmpty
+        ? routine.unscannedNames.length
+        : routine.unscannedCount;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -214,6 +234,26 @@ class OwnedProductsRoutineResultBodyState
             ...routine.nightSteps.map((s) => Text('• $s')),
             const SizedBox(height: SeraColors.spacingMd),
           ],
+        ],
+        if (unscannedN > 0) ...[
+          const SizedBox(height: SeraColors.spacingSm),
+          Text(
+            l10n.ownedProductsUnscannedNote(unscannedN),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: SeraColors.textSecondary,
+              height: 1.35,
+            ),
+            softWrap: true,
+          ),
+          const SizedBox(height: 6),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: OutlinedButton.icon(
+              onPressed: _openProductScan,
+              icon: const Icon(Icons.document_scanner_outlined, size: 18),
+              label: Text(l10n.ownedProductsUnscannedScanCta),
+            ),
+          ),
         ],
         if (excluded > 0) ...[
           const SizedBox(height: SeraColors.spacingSm),

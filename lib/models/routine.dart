@@ -120,6 +120,7 @@ class Routine {
     this.excludedCount = 0,
     this.excludedIds = const [],
     this.unscannedCount = 0,
+    this.unscannedNames = const [],
     this.missing = const [],
     this.chatPrefillKey = '',
   });
@@ -139,6 +140,9 @@ class Routine {
   final int excludedCount;
   final List<int> excludedIds;
   final int unscannedCount;
+
+  /// PROMPT 30B/31B additive — empty when legacy backend omits the field.
+  final List<String> unscannedNames;
   final List<RoutineMissingCategory> missing;
   final String chatPrefillKey;
 
@@ -255,6 +259,14 @@ class Routine {
       unscannedCount: (json['unscanned_count'] as num?)?.toInt() ??
           (json['unscannedCount'] as num?)?.toInt() ??
           0,
+      unscannedNames: () {
+        final raw = json['unscanned_names'] ?? json['unscannedNames'];
+        if (raw is! List) return const <String>[];
+        return raw
+            .map((e) => e.toString().trim())
+            .where((e) => e.isNotEmpty)
+            .toList();
+      }(),
       missing: missingRaw is List
           ? missingRaw
               .whereType<Map>()

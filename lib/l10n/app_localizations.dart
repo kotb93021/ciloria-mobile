@@ -1742,6 +1742,14 @@ class AppLocalizations {
       ? 'فتح تقرير الفحص #$scanId'
       : 'Open scan report #$scanId';
 
+  /// TODO(expert-review): unscanned products note on owned-products result.
+  String ownedProductsUnscannedNote(int count) => isArabic
+      ? '$count من المنتجات لسه متعملش لهم فحص، عشان كده مش في الروتين'
+      : "$count products haven't been scanned yet, so they're not in the routine";
+
+  String get ownedProductsUnscannedScanCta =>
+      isArabic ? 'افحصي منتج' : 'Scan a product';
+
   String get ownedProductsConflictsSection =>
       isArabic ? 'تنبيهات التعارض' : 'Conflict notes';
 
