@@ -68,6 +68,9 @@ google-services.json
 tools/_restore_*/
 tools/_restore_*
 
+# Local agent/scratch under tools/ (keep on disk; do not commit)
+tools/_*
+
 # Local DBs / dumps / scratch
 *.db
 *.sqlite
@@ -81,8 +84,6 @@ build_apk_log.txt
 apk_build.log
 _temp_icons/
 _audit_*.txt
-tools/_*_out.txt
-tools/_ciloria_*.txt
 
 # Platform ephemeral
 **/ios/Flutter/ephemeral/
