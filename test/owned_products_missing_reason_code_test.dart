@@ -5,8 +5,6 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nadara_mobile/l10n/app_localizations.dart';
 import 'package:nadara_mobile/models/routine.dart';
-import 'package:nadara_mobile/models/scan_analysis_result.dart';
-import 'package:nadara_mobile/models/scan_history_item.dart';
 import 'package:nadara_mobile/providers/auth_provider.dart';
 import 'package:nadara_mobile/providers/language_provider.dart';
 import 'package:nadara_mobile/providers/profile_provider.dart';
