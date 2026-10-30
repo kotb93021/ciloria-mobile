@@ -1678,8 +1678,82 @@ class AppLocalizations {
       : 'Missing items in your routine';
 
   String get ownedProductsMissingBody => isArabic
-      ? 'سيلوريا لاحظت خطوات أساسية غير مغطاة بمنتجاتكِ الحالية. أضيفي المنتجات الناقصة لرفّكِ ثم أعيدي بناء الروتين.'
-      : 'Ciloria noticed essential steps not covered by your current products. Add the missing items to your shelf, then rebuild the routine.';
+      ? 'سيلوريا لاحظت خطوات أساسية غير مغطاة بمنتجاتكِ الحالية. أضيفي منتجات تناسبكِ بعد فحصها، ثم أعيدي بناء الروتين.'
+      : 'Ciloria noticed essential steps not covered by your current products. Add products that passed your scan, then rebuild the routine.';
+
+  String ownedProductsMissingSummary(String labels) => isArabic
+      ? 'ناقص في روتينكِ: $labels'
+      : 'Missing in your routine: $labels';
+
+  String ownedProductsMissingSummaryUncertain(String labels) => isArabic
+      ? 'ممكن يكون ناقص في روتينكِ: $labels'
+      : 'Might be missing in your routine: $labels';
+
+  String get ownedProductsMissingUncertainHint =>
+      isArabic ? 'ممكن يكون ناقص' : 'might be missing';
+
+  String get ownedProductsShowMore =>
+      isArabic ? 'عرض المزيد' : 'Show more';
+
+  String get ownedProductsShowLess =>
+      isArabic ? 'عرض أقل' : 'Show less';
+
+  String get ownedProductsAskCiloria => isArabic
+      ? 'اسألي سيلوريا عن التفاصيل'
+      : 'Ask Ciloria for details';
+
+  String get ownedProductsWhatsMissingChip =>
+      isArabic ? 'إيه الناقص؟' : "What's missing?";
+
+  String get ownedProductsResultHeading => isArabic
+      ? 'من المنتجات اللي فحصتيها'
+      : 'From the products you scanned';
+
+  String get ownedProductsEmptyEligibleBody => isArabic
+      ? 'مفيش منتجات من قائمتكِ دخلت الروتين — لأنها ما عدّتش فحصكِ أو لسه من غير فحص. تقدري تسألي سيلوريا إيه تدوري عليه.'
+      : 'None of your listed products made it into this routine — they didn’t pass your scan, or haven’t been scanned yet. You can ask Ciloria what to look for.';
+
+  String ownedProductsLeftOutNote(int count) => isArabic
+      ? '$count من منتجاتكِ مش في الروتين ده بسبب نتائج فحصها'
+      : '$count of your products aren’t in this routine because of their scan results';
+
+  String ownedProductsLeftOutRow(int scanId) => isArabic
+      ? 'فتح تقرير الفحص #$scanId'
+      : 'Open scan report #$scanId';
+
+  String get ownedProductsConflictsSection =>
+      isArabic ? 'تنبيهات التعارض' : 'Conflict notes';
+
+  String get ownedProductsConflictsSummary => isArabic
+      ? 'في تنبيهات استخدام بين منتجات الروتين.'
+      : 'There are usage notes between products in this routine.';
+
+  String ownedProductsChatPrefill(String key) {
+    // Server sends chat_prefill_key only — never question text.
+    if (key == 'routine_from_products_missing' || key.isEmpty) {
+      return isArabic
+          ? 'إيه المنتجات الناقصة في روتيني؟'
+          : 'What products am I missing in my routine?';
+    }
+    return isArabic
+        ? 'إيه المنتجات الناقصة في روتيني؟'
+        : 'What products am I missing in my routine?';
+  }
+
+  String routineCategoryLabel(String key) {
+    return switch (key) {
+      'cleanser' => isArabic ? 'غسول' : 'Cleanser',
+      'toner' => isArabic ? 'تونر' : 'Toner',
+      'treatment' => isArabic ? 'علاج / سيروم' : 'Treatment / serum',
+      'moisturizer' => isArabic ? 'مرطب' : 'Moisturizer',
+      'sunscreen' => isArabic ? 'واقي شمس' : 'Sunscreen',
+      'exfoliant' => isArabic ? 'تقشير' : 'Exfoliant',
+      'mask' => isArabic ? 'ماسك' : 'Mask',
+      'eye_care' => isArabic ? 'عناية العين' : 'Eye care',
+      'unknown' => isArabic ? 'غير مصنّف' : 'Unclassified',
+      _ => key,
+    };
+  }
 
   String get dialogOk => isArabic ? 'حسناً' : 'OK';
 
@@ -1709,8 +1783,8 @@ class AppLocalizations {
       : 'My product shelf';
 
   String get ownedProductsSubtitle => isArabic
-      ? 'أدخلي أسماء المنتجات التي تملكينها أو اختاري من الأرشيف، وسيلوريا ترتّب لكِ جدولاً آمناً.'
-      : 'Enter product names or pick from your scan archive, and Ciloria will schedule them safely.';
+      ? 'أدخلي أسماء المنتجات اللي عندكِ أو اختاري من الأرشيف، وسيلوريا ترتّب روتين من اللي عدّى فحصكِ.'
+      : 'Enter product names you own or pick from your archive — Ciloria builds a routine from products that passed your scan.';
 
   String get ownedProductsHint => isArabic
       ? 'مثال: غسول CeraVe، سيروم Niacinamide، مرطب La Roche...'

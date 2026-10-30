@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../l10n/app_localizations.dart';
-import '../../models/chat_models.dart';
 import '../../models/subscription_tier.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/language_provider.dart';
@@ -12,8 +11,7 @@ import '../../providers/scan_history_provider.dart';
 import '../../utils/feature_gate.dart';
 import '../theme.dart';
 import '../widgets/feature_gate_widget.dart';
-import '../widgets/ingredient_conflict_banner.dart';
-import 'chat_screen.dart';
+import 'owned_products_routine_result_screen.dart';
 
 class OwnedProductsRoutineScreen extends StatefulWidget {
   const OwnedProductsRoutineScreen({super.key});
@@ -70,8 +68,6 @@ class _OwnedProductsRoutineScreenState
       return;
     }
 
-    // Server-enforced paid gate — also block early in the UI so free
-    // accounts see the upgrade sheet instead of a raw API error.
     final allowed = await ensureStandardAccess(context);
     if (!allowed || !mounted) {
       return;
@@ -93,6 +89,7 @@ class _OwnedProductsRoutineScreenState
       languageCode: languageCode,
       userId: userId,
       profile: profile,
+      forceRefresh: true,
     );
 
     if (!mounted) {
@@ -101,7 +98,6 @@ class _OwnedProductsRoutineScreenState
 
     if (routineProvider.errorMessage != null) {
       final message = routineProvider.errorMessage!;
-      // Surface upgrade sheet when the sticky provider error is a lock/limit.
       if (message == l10n.featureLockedUpgradeRequired ||
           message == l10n.featureLimitReached) {
         await FeatureGateWidget.showUpgradeSheet(
@@ -116,97 +112,17 @@ class _OwnedProductsRoutineScreenState
       return;
     }
 
-    final conflicts = routineProvider.routine?.ingredientConflicts ?? const [];
-    if (conflicts.isNotEmpty) {
-      if (!mounted) {
-        return;
-      }
-      await showDialog<void>(
-        context: context,
-        builder: (dialogContext) {
-          return AlertDialog(
-            title: Text(l10n.conflictCheckerTitle),
-            content: SizedBox(
-              width: double.maxFinite,
-              child: SingleChildScrollView(
-                child: IngredientConflictBannerList(conflicts: conflicts),
-              ),
-            ),
-            actions: [
-              FilledButton(
-                onPressed: () => Navigator.of(dialogContext).pop(),
-                child: Text(l10n.dialogOk),
-              ),
-            ],
-          );
-        },
-      );
-    }
-
-    if (!mounted) {
+    final routine = routineProvider.routine;
+    if (routine == null || !mounted) {
       return;
     }
 
-    final missing =
-        routineProvider.routine?.missingEssentialSteps ?? const [];
-
-    if (missing.isNotEmpty) {
-      await showDialog<void>(
-        context: context,
-        builder: (dialogContext) {
-          return AlertDialog(
-            title: Text(l10n.ownedProductsMissingTitle),
-            content: Text(l10n.ownedProductsMissingBody),
-            actions: [
-              FilledButton(
-                onPressed: () => Navigator.of(dialogContext).pop(),
-                child: Text(l10n.dialogOk),
-              ),
-            ],
-          );
-        },
-      );
-    }
-
-    if (!mounted) {
-      return;
-    }
-
-    // Soft chat entry after a successful owned-products routine.
-    final askChat = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          title: Text(l10n.ownedProductsTitle),
-          content: Text(l10n.chatAskAboutRoutine),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: Text(l10n.dialogOk),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: Text(l10n.chatAskAboutRoutine),
-            ),
-          ],
-        );
-      },
+    // Result screen shows category sections + one combined pop-up (PROMPT 27B).
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => OwnedProductsRoutineResultScreen(routine: routine),
+      ),
     );
-
-    if (!mounted) {
-      return;
-    }
-
-    // Always return to Home so the new routine result is visible.
-    Navigator.of(context).pop();
-
-    if (askChat == true && mounted) {
-      await Navigator.of(context).push<void>(
-        MaterialPageRoute<void>(
-          builder: (_) => const ChatScreen(source: ChatSource.ownedRoutine),
-        ),
-      );
-    }
   }
 
   @override
@@ -291,7 +207,8 @@ class _OwnedProductsRoutineScreenState
                 spacing: 8,
                 runSpacing: 8,
                 children: history.items.map((item) {
-                  final selected = _selectedFromArchive.contains(item.productLabel);
+                  final selected =
+                      _selectedFromArchive.contains(item.productLabel);
                   return FilterChip(
                     label: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 160),

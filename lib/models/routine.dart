@@ -1,4 +1,90 @@
 import 'ingredient_conflict.dart';
+import 'scan_analysis_result.dart';
+
+class RoutineCategoryProduct {
+  const RoutineCategoryProduct({
+    required this.id,
+    required this.name,
+    this.when = const [],
+  });
+
+  final int id;
+  final String name;
+  final List<String> when;
+
+  factory RoutineCategoryProduct.fromJson(Map<String, dynamic> json) {
+    final whenRaw = json['when'];
+    return RoutineCategoryProduct(
+      id: (json['id'] as num?)?.toInt() ?? 0,
+      name: (json['name'] ?? '').toString(),
+      when: whenRaw is List
+          ? whenRaw.map((e) => e.toString()).toList()
+          : const [],
+    );
+  }
+}
+
+class RoutineCategoryGroup {
+  const RoutineCategoryGroup({
+    required this.key,
+    this.products = const [],
+  });
+
+  final String key;
+  final List<RoutineCategoryProduct> products;
+
+  factory RoutineCategoryGroup.fromJson(Map<String, dynamic> json) {
+    final products = json['products'];
+    return RoutineCategoryGroup(
+      key: (json['key'] ?? '').toString(),
+      products: products is List
+          ? products
+              .whereType<Map>()
+              .map(
+                (e) => RoutineCategoryProduct.fromJson(
+                  Map<String, dynamic>.from(e),
+                ),
+              )
+              .toList()
+          : const [],
+    );
+  }
+}
+
+class RoutineMissingCategory {
+  const RoutineMissingCategory({
+    required this.key,
+    this.required = true,
+    this.reasonShort = '',
+    this.guidance,
+    this.uncertain = false,
+  });
+
+  final String key;
+  final bool required;
+  final String reasonShort;
+  final ScanGuidance? guidance;
+  final bool uncertain;
+
+  factory RoutineMissingCategory.fromJson(Map<String, dynamic> json) {
+    final rawGuidance = json['guidance'];
+    ScanGuidance? guidance;
+    if (rawGuidance is Map) {
+      guidance = ScanGuidance.fromJson(Map<String, dynamic>.from(rawGuidance));
+      if (!guidance.hasContent) {
+        guidance = null;
+      }
+    }
+    return RoutineMissingCategory(
+      key: (json['key'] ?? '').toString(),
+      required: json['required'] != false,
+      reasonShort: (json['reason_short'] ?? json['reasonShort'] ?? '')
+          .toString(),
+      guidance: guidance,
+      uncertain: json['uncertain'] == true,
+    );
+  }
+}
 
 class Routine {
   const Routine({
@@ -11,6 +97,12 @@ class Routine {
     this.ingredientConflicts = const [],
     this.cyclePhase = 'normal',
     this.cycleAdjusted = false,
+    this.categories = const [],
+    this.excludedCount = 0,
+    this.excludedIds = const [],
+    this.unscannedCount = 0,
+    this.missing = const [],
+    this.chatPrefillKey = '',
   });
 
   final String skinType;
@@ -23,6 +115,22 @@ class Routine {
   final String cyclePhase;
   final bool cycleAdjusted;
 
+  /// PROMPT 27A/B additive — empty when legacy backend omits fields.
+  final List<RoutineCategoryGroup> categories;
+  final int excludedCount;
+  final List<int> excludedIds;
+  final int unscannedCount;
+  final List<RoutineMissingCategory> missing;
+  final String chatPrefillKey;
+
+  bool get hasCategoryLayout => categories.isNotEmpty || missing.isNotEmpty;
+
+  bool get isEmptyEligible =>
+      categories.isEmpty &&
+      morningSteps.isEmpty &&
+      nightSteps.isEmpty &&
+      (excludedCount > 0 || unscannedCount > 0 || missing.isNotEmpty);
+
   List<String> get morningStepsBrief => _briefSteps(morningSteps);
   List<String> get nightStepsBrief => _briefSteps(nightSteps);
 
@@ -31,6 +139,36 @@ class Routine {
       return steps;
     }
     return steps.take(3).toList();
+  }
+
+  /// Fixed display order for category sections (empty groups omitted by UI).
+  static const List<String> categoryDisplayOrder = [
+    'cleanser',
+    'toner',
+    'treatment',
+    'moisturizer',
+    'sunscreen',
+    'exfoliant',
+    'mask',
+    'eye_care',
+    'unknown',
+  ];
+
+  List<RoutineCategoryGroup> get categoriesInDisplayOrder {
+    final byKey = {for (final c in categories) c.key: c};
+    final out = <RoutineCategoryGroup>[];
+    for (final key in categoryDisplayOrder) {
+      final group = byKey[key];
+      if (group != null && group.products.isNotEmpty) {
+        out.add(group);
+      }
+    }
+    for (final c in categories) {
+      if (!categoryDisplayOrder.contains(c.key) && c.products.isNotEmpty) {
+        out.add(c);
+      }
+    }
+    return out;
   }
 
   Map<String, dynamic> toJson() {
@@ -48,6 +186,9 @@ class Routine {
 
   factory Routine.fromJson(Map<String, dynamic> json) {
     final conflicts = json['ingredient_conflicts'];
+    final categoriesRaw = json['categories'];
+    final missingRaw = json['missing'];
+    final excludedIdsRaw = json['excluded_ids'] ?? json['excludedIds'];
     return Routine(
       skinType: (json['skin_type'] ?? json['skinType'] ?? '') as String,
       skinConcern: (json['skin_concern'] ?? json['skinConcern'] ?? '') as String,
@@ -60,8 +201,12 @@ class Routine {
       ),
       ingredientConflicts: conflicts is List
           ? conflicts
-              .whereType<Map<String, dynamic>>()
-              .map(IngredientConflict.fromJson)
+              .whereType<Map>()
+              .map(
+                (e) => IngredientConflict.fromJson(
+                  Map<String, dynamic>.from(e),
+                ),
+              )
               .toList()
           : const [],
       cyclePhase: (json['cycle_phase'] ?? json['cyclePhase'] ?? 'normal')
@@ -69,6 +214,41 @@ class Routine {
           .toLowerCase(),
       cycleAdjusted: json['cycle_adjusted'] == true ||
           json['cycleAdjusted'] == true,
+      categories: categoriesRaw is List
+          ? categoriesRaw
+              .whereType<Map>()
+              .map(
+                (e) => RoutineCategoryGroup.fromJson(
+                  Map<String, dynamic>.from(e),
+                ),
+              )
+              .toList()
+          : const [],
+      excludedCount: (json['excluded_count'] as num?)?.toInt() ??
+          (json['excludedCount'] as num?)?.toInt() ??
+          0,
+      excludedIds: excludedIdsRaw is List
+          ? excludedIdsRaw
+              .map((e) => (e as num?)?.toInt() ?? int.tryParse('$e') ?? 0)
+              .where((e) => e > 0)
+              .toList()
+          : const [],
+      unscannedCount: (json['unscanned_count'] as num?)?.toInt() ??
+          (json['unscannedCount'] as num?)?.toInt() ??
+          0,
+      missing: missingRaw is List
+          ? missingRaw
+              .whereType<Map>()
+              .map(
+                (e) => RoutineMissingCategory.fromJson(
+                  Map<String, dynamic>.from(e),
+                ),
+              )
+              .toList()
+          : const [],
+      chatPrefillKey:
+          (json['chat_prefill_key'] ?? json['chatPrefillKey'] ?? '')
+              .toString(),
     );
   }
 

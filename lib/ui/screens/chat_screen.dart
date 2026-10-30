@@ -19,6 +19,7 @@ class ChatScreen extends StatefulWidget {
     this.apiService,
     this.initialStatus,
     this.initialMessages,
+    this.initialComposerText,
   });
 
   final ChatSource source;
@@ -28,6 +29,9 @@ class ChatScreen extends StatefulWidget {
   /// Test / preview overrides (skip network when set).
   final ChatStatus? initialStatus;
   final List<ChatHistoryMessage>? initialMessages;
+
+  /// Prefills the composer (editable). Never auto-sends.
+  final String? initialComposerText;
 
   @override
   State<ChatScreen> createState() => ChatScreenState();
@@ -52,6 +56,11 @@ class ChatScreenState extends State<ChatScreen> {
   void initState() {
     super.initState();
     _api = widget.apiService ?? ApiService();
+    final draft = (widget.initialComposerText ?? '').trim();
+    if (draft.isNotEmpty) {
+      _composer.text = draft;
+      _composer.selection = TextSelection.collapsed(offset: draft.length);
+    }
     if (widget.initialStatus != null) {
       _status = widget.initialStatus;
       _messages.addAll(widget.initialMessages ?? const []);
