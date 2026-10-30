@@ -1369,11 +1369,22 @@ class ApiService {
   Future<Map<String, dynamic>> fetchChatStatus({
     required String token,
     String languageCode = 'ar',
+    String? contextType,
+    int? contextId,
   }) async {
     final l10n = _l10n(languageCode);
     try {
+      final query = <String, dynamic>{};
+      if (contextType != null && contextType.isNotEmpty) {
+        query['context_type'] = contextType;
+        query['language'] = languageCode;
+        if (contextId != null && contextId > 0) {
+          query['context_id'] = contextId;
+        }
+      }
       final response = await _dio.get<Map<String, dynamic>>(
         '/api/v1/chat/status',
+        queryParameters: query.isEmpty ? null : query,
         options: _authOptions(token),
       );
       final data = response.data;
@@ -1421,6 +1432,8 @@ class ApiService {
     required String message,
     required String source,
     int? contextId,
+    Map<String, dynamic>? context,
+    Map<String, dynamic>? clientContext,
     String languageCode = 'ar',
   }) async {
     final l10n = _l10n(languageCode);
@@ -1432,6 +1445,13 @@ class ApiService {
       };
       if (contextId != null) {
         body['context_id'] = contextId;
+      }
+      // PROMPT 34A/B — additive; old backends ignore unknown keys.
+      if (context != null && context.isNotEmpty) {
+        body['context'] = context;
+      }
+      if (clientContext != null && clientContext.isNotEmpty) {
+        body['client_context'] = clientContext;
       }
       final response = await _dio.post<Map<String, dynamic>>(
         '/api/v1/chat/messages',

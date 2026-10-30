@@ -34,6 +34,8 @@ class DelayedFakeChatApi extends ApiService {
     required String message,
     required String source,
     int? contextId,
+    Map<String, dynamic>? context,
+    Map<String, dynamic>? clientContext,
     String languageCode = 'ar',
   }) async {
     sendCount++;
@@ -58,6 +60,8 @@ class DelayedFakeChatApi extends ApiService {
   Future<Map<String, dynamic>> fetchChatStatus({
     required String token,
     String languageCode = 'ar',
+    String? contextType,
+    int? contextId,
   }) async {
     return {
       'allowed': true,

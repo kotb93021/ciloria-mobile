@@ -25,6 +25,8 @@ class FakeChatApi extends ApiService {
     required String message,
     required String source,
     int? contextId,
+    Map<String, dynamic>? context,
+    Map<String, dynamic>? clientContext,
     String languageCode = 'ar',
   }) async {
     sendCount++;

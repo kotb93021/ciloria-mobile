@@ -5,7 +5,8 @@ enum ChatSource {
   faceScan,
   productScan,
   dailyTip,
-  treatment;
+  treatment,
+  safetyHub;
 
   String get apiValue {
     switch (this) {
@@ -21,6 +22,8 @@ enum ChatSource {
         return 'daily_tip';
       case ChatSource.treatment:
         return 'treatment';
+      case ChatSource.safetyHub:
+        return 'safety_hub';
     }
   }
 
@@ -36,6 +39,8 @@ enum ChatSource {
         return ChatSource.dailyTip;
       case 'treatment':
         return ChatSource.treatment;
+      case 'safety_hub':
+        return ChatSource.safetyHub;
       default:
         return ChatSource.home;
     }
@@ -52,6 +57,9 @@ class ChatStatus {
     required this.resetsAt,
     this.requiredTier,
     this.dayBoundary = 'utc',
+    this.greeting,
+    this.suggestedQuestions = const [],
+    this.greetingContextType,
   });
 
   final bool allowed;
@@ -62,6 +70,11 @@ class ChatStatus {
   final DateTime resetsAt;
   final String? requiredTier;
   final String dayBoundary;
+
+  /// PROMPT 34A/B — optional; old backends omit these fields.
+  final String? greeting;
+  final List<Map<String, String>> suggestedQuestions;
+  final String? greetingContextType;
 
   bool get isFreeLocked =>
       dailyLimit == 0 ||
@@ -79,6 +92,18 @@ class ChatStatus {
       final now = DateTime.now().toUtc();
       resets = DateTime.utc(now.year, now.month, now.day + 1);
     }
+    final rawQs = json['suggested_questions'];
+    final questions = <Map<String, String>>[];
+    if (rawQs is List) {
+      for (final item in rawQs) {
+        if (item is! Map) continue;
+        final code = (item['code'] ?? '').toString();
+        final text = (item['text'] ?? '').toString();
+        if (text.isEmpty) continue;
+        questions.add({'code': code, 'text': text});
+      }
+    }
+    final greet = json['greeting']?.toString().trim();
     return ChatStatus(
       allowed: json['allowed'] == true,
       tier: (json['tier'] ?? 'free').toString(),
@@ -88,6 +113,37 @@ class ChatStatus {
       resetsAt: resets,
       requiredTier: json['required_tier']?.toString(),
       dayBoundary: (json['day_boundary'] ?? 'utc').toString(),
+      greeting: (greet == null || greet.isEmpty) ? null : greet,
+      suggestedQuestions: questions,
+      greetingContextType: json['greeting_context_type']?.toString(),
+    );
+  }
+
+  ChatStatus copyWith({
+    bool? allowed,
+    String? tier,
+    int? dailyLimit,
+    int? used,
+    int? remaining,
+    DateTime? resetsAt,
+    String? requiredTier,
+    String? dayBoundary,
+    String? greeting,
+    List<Map<String, String>>? suggestedQuestions,
+    String? greetingContextType,
+  }) {
+    return ChatStatus(
+      allowed: allowed ?? this.allowed,
+      tier: tier ?? this.tier,
+      dailyLimit: dailyLimit ?? this.dailyLimit,
+      used: used ?? this.used,
+      remaining: remaining ?? this.remaining,
+      resetsAt: resetsAt ?? this.resetsAt,
+      requiredTier: requiredTier ?? this.requiredTier,
+      dayBoundary: dayBoundary ?? this.dayBoundary,
+      greeting: greeting ?? this.greeting,
+      suggestedQuestions: suggestedQuestions ?? this.suggestedQuestions,
+      greetingContextType: greetingContextType ?? this.greetingContextType,
     );
   }
 }
