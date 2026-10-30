@@ -15,6 +15,7 @@ class ScanHistoryItem {
     required this.recommendedAlternatives,
     required this.scanDate,
     this.naturalTip = '',
+    this.guidance,
     this.ingredientConflicts = const [],
   });
 
@@ -29,6 +30,7 @@ class ScanHistoryItem {
   final String medicalVerdict;
   final List<RecommendedAlternative> recommendedAlternatives;
   final String naturalTip;
+  final ScanGuidance? guidance;
   final List<IngredientConflict> ingredientConflicts;
   final DateTime scanDate;
 
@@ -39,8 +41,15 @@ class ScanHistoryItem {
 
   factory ScanHistoryItem.fromJson(Map<String, dynamic> json) {
     final harmful = json['harmful_ingredients'];
-    final alternatives = json['recommended_alternatives'];
     final conflicts = json['ingredient_conflicts'];
+    final rawGuidance = json['guidance'];
+    ScanGuidance? guidance;
+    if (rawGuidance is Map) {
+      guidance = ScanGuidance.fromJson(Map<String, dynamic>.from(rawGuidance));
+      if (!guidance.hasContent) {
+        guidance = null;
+      }
+    }
     return ScanHistoryItem(
       scanId: json['scan_id'] as int,
       productLabel: _productLabelFromJson(json),
@@ -56,13 +65,10 @@ class ScanHistoryItem {
               .toList()
           : const [],
       medicalVerdict: (json['medical_verdict'] ?? '') as String,
-      recommendedAlternatives: alternatives is List
-          ? alternatives
-              .whereType<Map<String, dynamic>>()
-              .map(RecommendedAlternative.fromJson)
-              .toList()
-          : const [],
+      // PROMPT 26: hide legacy alternatives even on old saved rows.
+      recommendedAlternatives: const [],
       naturalTip: (json['natural_tip'] ?? '').toString().trim(),
+      guidance: guidance,
       ingredientConflicts: conflicts is List
           ? conflicts
               .whereType<Map<String, dynamic>>()
@@ -101,8 +107,9 @@ class ScanHistoryItem {
       skinTypeCompatibility: skinTypeCompatibility,
       harmfulIngredients: harmfulIngredients,
       medicalVerdict: medicalVerdict,
-      recommendedAlternatives: recommendedAlternatives,
+      recommendedAlternatives: const [],
       naturalTip: naturalTip,
+      guidance: guidance,
       fromCache: true,
       ingredientConflicts: ingredientConflicts,
     );

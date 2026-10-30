@@ -38,7 +38,7 @@ class RecommendedAlternative {
   final String texturePriceHint;
   final String reason;
 
-  /// Legacy fields from older scans — never show as a "safe" pick.
+  /// Legacy fields from older scans — never shown after PROMPT 26.
   final String productName;
   final String brand;
 
@@ -73,6 +73,70 @@ class RecommendedAlternative {
   }
 }
 
+class GuidanceLookForItem {
+  const GuidanceLookForItem({
+    required this.ingredientType,
+    required this.why,
+  });
+
+  final String ingredientType;
+  final String why;
+
+  factory GuidanceLookForItem.fromJson(Map<String, dynamic> json) {
+    return GuidanceLookForItem(
+      ingredientType: (json['ingredient_type'] ?? '').toString().trim(),
+      why: (json['why'] ?? '').toString().trim(),
+    );
+  }
+}
+
+/// Deterministic educational guidance — never brands or product picks.
+class ScanGuidance {
+  const ScanGuidance({
+    this.lookFor = const [],
+    this.watchOut = const [],
+    this.textureTip = '',
+    this.disclaimer = '',
+    this.category = 'general',
+  });
+
+  final List<GuidanceLookForItem> lookFor;
+  final List<String> watchOut;
+  final String textureTip;
+  final String disclaimer;
+  final String category;
+
+  bool get hasContent =>
+      lookFor.isNotEmpty ||
+      watchOut.isNotEmpty ||
+      textureTip.trim().isNotEmpty;
+
+  factory ScanGuidance.fromJson(Map<String, dynamic> json) {
+    final look = json['look_for'];
+    final watch = json['watch_out'];
+    return ScanGuidance(
+      lookFor: look is List
+          ? look
+              .whereType<Map>()
+              .map((e) => GuidanceLookForItem.fromJson(
+                    Map<String, dynamic>.from(e),
+                  ))
+              .where((e) => e.ingredientType.isNotEmpty)
+              .toList()
+          : const [],
+      watchOut: watch is List
+          ? watch
+              .map((e) => e?.toString().trim() ?? '')
+              .where((e) => e.isNotEmpty)
+              .toList()
+          : const [],
+      textureTip: (json['texture_tip'] ?? '').toString().trim(),
+      disclaimer: (json['disclaimer'] ?? '').toString().trim(),
+      category: (json['category'] ?? 'general').toString(),
+    );
+  }
+}
+
 class ScanAnalysisResult {
   const ScanAnalysisResult({
     required this.scanId,
@@ -84,6 +148,7 @@ class ScanAnalysisResult {
     required this.recommendedAlternatives,
     required this.fromCache,
     this.naturalTip = '',
+    this.guidance,
     this.ingredientConflicts = const [],
     this.ingredientsSource = 'label',
     this.ingredientsSourceLabel = '',
@@ -97,8 +162,11 @@ class ScanAnalysisResult {
   final bool skinTypeCompatibility;
   final List<HarmfulIngredient> harmfulIngredients;
   final String medicalVerdict;
+  /// Legacy — always ignored in UI after PROMPT 26.
   final List<RecommendedAlternative> recommendedAlternatives;
   final String naturalTip;
+  /// Null when old backend omitted the field — render nothing.
+  final ScanGuidance? guidance;
   final bool fromCache;
   final List<IngredientConflict> ingredientConflicts;
   /// label | open_beauty_facts | web_search | local_catalog
@@ -117,8 +185,16 @@ class ScanAnalysisResult {
 
   factory ScanAnalysisResult.fromJson(Map<String, dynamic> json) {
     final harmful = json['harmful_ingredients'];
-    final alternatives = json['recommended_alternatives'];
     final conflicts = json['ingredient_conflicts'];
+    final rawGuidance = json['guidance'];
+    // Legacy `recommended_alternatives` intentionally ignored (PROMPT 26).
+    ScanGuidance? guidance;
+    if (rawGuidance is Map) {
+      guidance = ScanGuidance.fromJson(Map<String, dynamic>.from(rawGuidance));
+      if (!guidance.hasContent) {
+        guidance = null;
+      }
+    }
     return ScanAnalysisResult(
       scanId: json['scan_id'] as int,
       compatibilityScore: (json['compatibility_score'] as num).toDouble(),
@@ -131,13 +207,10 @@ class ScanAnalysisResult {
               .toList()
           : const [],
       medicalVerdict: (json['medical_verdict'] ?? '') as String,
-      recommendedAlternatives: alternatives is List
-          ? alternatives
-              .whereType<Map<String, dynamic>>()
-              .map(RecommendedAlternative.fromJson)
-              .toList()
-          : const [],
+      // PROMPT 26: never surface legacy alternatives even if present.
+      recommendedAlternatives: const [],
       naturalTip: (json['natural_tip'] ?? '').toString().trim(),
+      guidance: guidance,
       fromCache: json['from_cache'] as bool? ?? false,
       ingredientConflicts: conflicts is List
           ? conflicts

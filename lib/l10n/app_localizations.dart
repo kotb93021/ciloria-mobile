@@ -270,8 +270,8 @@ class AppLocalizations {
       : 'Unlimited product scans ♾️';
 
   String get subscriptionStandardF2 => isArabic
-      ? 'تحليل تفصيلي للمكونات + ٣ أدلة تسوّق بالمواصفات'
-      : 'Detailed ingredient analysis + 3 criteria shopping guides';
+      ? 'تحليل تفصيلي للمكونات + إرشاد «إيه تدوري عليه»'
+      : 'Detailed ingredient analysis + what-to-look-for guidance';
 
   String get subscriptionStandardF3 => isArabic
       ? 'تتبع الروتين الصباحي والمسائي وتنبيهات يومية'
@@ -1910,32 +1910,44 @@ class AppLocalizations {
 
       isArabic ? 'فحص منتج آخر' : 'Scan another product';
 
-  String get scanAlternativesTitle => isArabic
-      ? 'إيه تدوري عليه بدل المنتج ده'
-      : 'What to look for instead';
+  String get scanGuidanceTitle => isArabic
+      ? 'إيه تدوري عليه في منتج يناسبكِ'
+      : 'What to look for in a product that suits you';
 
-  String get scanAlternativesHonestLine => isArabic
-      ? 'دي مواصفات للبحث — مش ترشيح منتج جاهز. سيلوريا بتفحص المنتجات بقراءة مكوناتها.'
-      : 'These are shopping criteria — not named product picks. Ciloria checks products by reading their ingredients.';
+  String get scanGuidanceIntro => isArabic
+      ? 'توجيه تعليمي عام — مش ترشيح لمنتج أو براند. افحصي المكوّنات قبل الشراء.'
+      : 'General educational guidance — not a product or brand pick. Scan ingredients before you buy.';
 
-  String get scanAltProductTypeLabel =>
-      isArabic ? 'نوع المنتج' : 'Product type';
-
-  String get scanAltLookForLabel =>
+  String get scanGuidanceLookForLabel =>
       isArabic ? 'دورِي على' : 'Look for';
 
-  String get scanAltAvoidLabel =>
-      isArabic ? 'تجنّبي' : 'Avoid';
+  String get scanGuidanceWatchOutLabel =>
+      isArabic ? 'خدي بالك من' : 'Watch out for';
 
-  String get scanAltTexturePriceLabel =>
-      isArabic ? 'القوام وفئة السعر' : 'Texture & price tier';
+  String get scanGuidanceTextureLabel =>
+      isArabic ? 'نصيحة عن القوام' : 'Texture tip';
 
-  String get scanAltScanBeforeBuy =>
-      isArabic ? 'افحصيه قبل ما تشتريه' : 'Scan it before you buy';
+  String get scanGuidanceShowWhy => isArabic ? 'ليه؟' : 'Why?';
 
-  String get scanAltScanBeforeBuyHint => isArabic
-      ? 'بنقرأ قائمة المكونات ونحلّل الأمان — مش بنخمّن من الاسم.'
-      : 'We read the ingredient list and check safety — we don’t guess from the name.';
+  String get scanGuidanceHideWhy => isArabic ? 'إخفاء' : 'Hide';
+
+  String get scanGuidanceFoundOneCta =>
+      isArabic ? 'لقيتي واحد؟ افحصيه من هنا' : 'Found one? Scan it here';
+
+  String get scanGuidanceFoundOneHint => isArabic
+      ? 'بنقرأ قائمة المكوّنات ونحلّلها — مش بنخمّن من الاسم، ومفيش روابط شراء.'
+      : 'We read and analyze the ingredient list — we don’t guess from the name, and there are no buy links.';
+
+  // Legacy keys kept so older call sites compile during the transition.
+  String get scanAlternativesTitle => scanGuidanceTitle;
+  String get scanAlternativesHonestLine => scanGuidanceIntro;
+  String get scanAltProductTypeLabel =>
+      isArabic ? 'نوع المنتج' : 'Product type';
+  String get scanAltLookForLabel => scanGuidanceLookForLabel;
+  String get scanAltAvoidLabel => scanGuidanceWatchOutLabel;
+  String get scanAltTexturePriceLabel => scanGuidanceTextureLabel;
+  String get scanAltScanBeforeBuy => scanGuidanceFoundOneCta;
+  String get scanAltScanBeforeBuyHint => scanGuidanceFoundOneHint;
 
   String get scanNaturalTipTitle => isArabic
       ? 'لمسة سيلوريا الطبيعية 🌿'
@@ -1946,8 +1958,8 @@ class AppLocalizations {
       : 'Safety score $score/10 — for $skinLabel skin, this formula looks suitable overall. You can keep it in your routine, and ease off if irritation appears.';
 
   String scanTemplateVerdictMismatch(int score, String skinLabel) => isArabic
-      ? 'درجة الأمان $score/10 — التركيبة مش مثالية للبشرة ال$skinLabel. الأفضل تختاري بديل ألطف من اقتراحات سيلوريا تحت.'
-      : 'Safety score $score/10 — this formula isn’t ideal for $skinLabel skin. A gentler option from Ciloria’s picks below is safer.';
+      ? 'درجة الأمان $score/10 — التركيبة مش مثالية للبشرة ال$skinLabel. شوفي إرشادات «إيه تدوري عليه» تحت قبل ما تختاري منتج تاني.'
+      : 'Safety score $score/10 — this formula isn’t ideal for $skinLabel skin. See the “what to look for” guidance below before choosing another product.';
 
   String scanTemplateVerdictFlags(
     int score,
@@ -2221,8 +2233,8 @@ class AppLocalizations {
   String get tourScanTitle =>
       isArabic ? 'فحص المنتج بالكاميرا 📸' : 'Camera product scan 📸';
   String get tourScanBody => isArabic
-      ? 'صوّري قائمة المكونات أو واجهة المنتج — سيلوريا تقرأ INCI أو تبحث عن التركيبة الحقيقية، ثم تحلل الأمان والبدائل.'
-      : 'Photograph the INCI list or the front label — Ciloria reads ingredients or looks up the real formula, then analyzes safety and alternatives.';
+      ? 'صوّري قائمة المكونات أو واجهة المنتج — سيلوريا تقرأ INCI أو تبحث عن التركيبة الحقيقية، ثم تحلّل المكوّنات وتورّيكِ إيه تدوري عليه.'
+      : 'Photograph the INCI list or the front label — Ciloria reads ingredients or looks up the real formula, then analyzes them and shows what to look for.';
 
   String get tourConflictTitle =>
       isArabic ? 'كاشف تعارض المواد ⚠️' : 'Ingredient conflict checker ⚠️';
@@ -2286,7 +2298,7 @@ class AppLocalizations {
   List<String> get tourPlanStandardFeatures => isArabic
       ? const [
           'فحوصات منتجات غير محدودة',
-          'تحليل مفصّل + ٣ أدلة مواصفات',
+          'تحليل مفصّل + إرشاد «إيه تدوري عليه»',
           'روتين من منتجاتكِ',
           'فحص الوجه',
           'تتبّع الروتين والتنبيهات',
@@ -2294,7 +2306,7 @@ class AppLocalizations {
         ]
       : const [
           'Unlimited product scans',
-          'Detailed analysis + 3 criteria guides',
+          'Detailed analysis + what-to-look-for guidance',
           'Routine from your products',
           'Face scan',
           'Routine tracking & alerts',
@@ -2326,8 +2338,8 @@ class AppLocalizations {
 
   String get showcaseScanTitle => isArabic ? 'فحص المنتج ✨' : 'Product scan ✨';
   String get showcaseScanBody => isArabic
-      ? 'من زر الفحص فوق تصوّري المنتج. سيلوريا تقرأ المكونات أو تبحث عن التركيبة الحقيقية، ثم تحلل الأمان وتقترح بدائل مناسبة.'
-      : 'Use the scan button above to photograph a product. Ciloria reads ingredients or looks up the real formula, then checks safety and suggests alternatives.';
+      ? 'من زر الفحص فوق تصوّري المنتج. سيلوريا تقرأ المكونات أو تبحث عن التركيبة الحقيقية، ثم تحلّلها وتورّيكِ إيه تدوري عليه.'
+      : 'Use the scan button above to photograph a product. Ciloria reads ingredients or looks up the real formula, then analyzes them and shows what to look for.';
 
   String get showcaseFaceTitle => isArabic ? 'فحص الوجه 🌸' : 'Face scan 🌸';
   String get showcaseFaceBody => isArabic

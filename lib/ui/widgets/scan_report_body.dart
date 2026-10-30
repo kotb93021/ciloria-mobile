@@ -9,7 +9,7 @@ import '../../utils/scan_copy_templates.dart';
 import '../theme.dart';
 import 'chat_entry_button.dart';
 import 'ingredient_conflict_banner.dart';
-import 'scan_alternative_cards.dart';
+import 'scan_guidance_card.dart';
 
 class ScanReportBody extends StatelessWidget {
   const ScanReportBody({
@@ -222,11 +222,8 @@ class ScanReportBody extends StatelessWidget {
               ),
             ),
           ],
-          if (result.recommendedAlternatives.isNotEmpty)
-            SeraAlternativesSection(
-              alternatives: result.recommendedAlternatives,
-              skinType: skinType,
-            ),
+          if (result.guidance != null && result.guidance!.hasContent)
+            ScanGuidanceCard(guidance: result.guidance!),
           const SizedBox(height: SeraColors.spacingMd),
           _NaturalTipCard(tip: naturalTip),
           const SizedBox(height: SeraColors.spacingSm),
