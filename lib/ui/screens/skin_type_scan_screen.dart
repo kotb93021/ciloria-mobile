@@ -26,6 +26,7 @@ class _SkinTypeScanScreenState extends State<SkinTypeScanScreen> {
   String? _error;
   bool _lowConfidence = false;
 
+  /// Called only after CiloriaLiveFaceScan confirm ("use this photo").
   Future<void> _onCaptured(File image) async {
     if (_analyzing) {
       return;
@@ -86,7 +87,8 @@ class _SkinTypeScanScreenState extends State<SkinTypeScanScreen> {
         _error = error.message;
         _liveSession += 1;
       });
-    } catch (_) {
+    } catch (e, st) {
+      debugPrint('[SkinTypeScan] analyze failed: $e\n$st');
       if (!mounted) {
         return;
       }
@@ -112,7 +114,9 @@ class _SkinTypeScanScreenState extends State<SkinTypeScanScreen> {
         elevation: 0,
       ),
       body: SafeArea(
-        child: Padding(
+        // Do NOT wrap CiloriaLiveFaceScan in AspectRatio+ClipRRect — that
+        // clipped the shutter/actions below the preview (APK v9 bug).
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(
             SeraColors.spacingLg,
             SeraColors.spacingSm,
@@ -131,47 +135,38 @@ class _SkinTypeScanScreenState extends State<SkinTypeScanScreen> {
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: SeraColors.spacingMd),
-              Expanded(
-                child: Center(
-                  child: AspectRatio(
-                    aspectRatio: 3 / 4,
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(SeraColors.radiusLg),
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          CiloriaLiveFaceScan(
-                            key: ValueKey<int>(_liveSession),
-                            enabled: !_analyzing,
-                            onCaptured: _onCaptured,
-                          ),
-                          if (_analyzing)
-                            ColoredBox(
-                              color: Colors.black.withValues(alpha: 0.45),
-                              child: Center(
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const CircularProgressIndicator(
-                                      color: SeraColors.blushPinkDeep,
-                                    ),
-                                    const SizedBox(height: SeraColors.spacingMd),
-                                    Text(
-                                      l10n.skinTypeScanAnalyzing,
-                                      style:
-                                          theme.textTheme.titleMedium?.copyWith(
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                                  ],
+              Stack(
+                children: [
+                  CiloriaLiveFaceScan(
+                    key: ValueKey<int>(_liveSession),
+                    enabled: !_analyzing,
+                    requireConfirm: true,
+                    onCaptured: _onCaptured,
+                  ),
+                  if (_analyzing)
+                    Positioned.fill(
+                      child: ColoredBox(
+                        color: Colors.black.withValues(alpha: 0.45),
+                        child: Center(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const CircularProgressIndicator(
+                                color: SeraColors.blushPinkDeep,
+                              ),
+                              const SizedBox(height: SeraColors.spacingMd),
+                              Text(
+                                l10n.skinTypeScanAnalyzing,
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  color: Colors.white,
                                 ),
                               ),
-                            ),
-                        ],
+                            ],
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                ),
+                ],
               ),
               if (_lowConfidence) ...[
                 const SizedBox(height: SeraColors.spacingMd),

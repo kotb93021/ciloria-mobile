@@ -10,6 +10,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../utils/face_capture_gate.dart';
+import '../../utils/live_face_capture_session.dart';
 import '../theme.dart';
 
 /// Reusable live face-scan capture: front camera + ML Kit face detection,
@@ -17,7 +18,8 @@ import '../theme.dart';
 /// [evaluateFaceCaptureGate] for [requiredGoodFrames] consecutive frames
 /// (and [stableDuration]).
 ///
-/// Used by face skin scan today; designed for reuse (e.g. skin-type detection).
+/// Manual shutter is always available (auto is a bonus, never the only path).
+/// Used by face skin scan and the visual skin-type check.
 class CiloriaLiveFaceScan extends StatefulWidget {
   const CiloriaLiveFaceScan({
     super.key,
@@ -30,9 +32,20 @@ class CiloriaLiveFaceScan extends StatefulWidget {
     this.fillLightAfter = const Duration(seconds: 3),
     this.showDiagnostics = false,
     this.borderRadius,
+    this.requireConfirm = false,
+    this.streamStopSettle = const Duration(milliseconds: 80),
+    this.enableAutoCapture = true,
   });
 
+  static const shutterKey = ValueKey<String>('ciloria_face_shutter');
+  static const retakeKey = ValueKey<String>('ciloria_face_retake');
+  static const usePhotoKey = ValueKey<String>('ciloria_face_use_photo');
+  static const tryAgainKey = ValueKey<String>('ciloria_face_try_again');
+  static const phoneCameraKey = ValueKey<String>('ciloria_face_phone_camera');
+  static const galleryKey = ValueKey<String>('ciloria_face_gallery');
+
   /// Called once with a JPEG/PNG file from the front camera or the gallery.
+  /// When [requireConfirm] is true, only after she taps "use this photo".
   final ValueChanged<File> onCaptured;
 
   /// When false, preview may stay but detection/capture pause.
@@ -44,7 +57,7 @@ class CiloriaLiveFaceScan extends StatefulWidget {
   /// Consecutive frames that must pass the gate before auto-capture.
   final int requiredGoodFrames;
 
-  /// Delay before the manual "Capture now" / gallery buttons appear.
+  /// Kept for diagnostics timing; shutter is always visible regardless.
   final Duration captureNowAfter;
 
   /// Continuous "too dark" time before the white fill-light frame turns on.
@@ -54,6 +67,18 @@ class CiloriaLiveFaceScan extends StatefulWidget {
   /// "Live scan" label toggles it at runtime).
   final bool showDiagnostics;
   final BorderRadius? borderRadius;
+
+  /// When true (visual skin-type), show retake / use-this-photo before
+  /// calling [onCaptured]. Face-scan keeps false (unchanged handoff).
+  final bool requireConfirm;
+
+  /// Pause after stopping the image stream before [takePicture] (Android).
+  /// Tests may set [Duration.zero] so pumps do not race the settle delay.
+  final Duration streamStopSettle;
+
+  /// When false, skip ML Kit + image stream (manual shutter / gallery only).
+  /// Used by widget tests so FaceDetector platform channels are not required.
+  final bool enableAutoCapture;
 
   @override
   State<CiloriaLiveFaceScan> createState() => _CiloriaLiveFaceScanState();
@@ -68,8 +93,8 @@ class _CiloriaLiveFaceScanState extends State<CiloriaLiveFaceScan>
   bool _initializing = true;
   String? _error;
   bool _busyFrame = false;
-  bool _capturing = false;
-  bool _didCapture = false;
+  final LiveFaceCaptureSession _session = LiveFaceCaptureSession();
+  bool _handedOff = false;
 
   // Gate state.
   DateTime? _goodSince;
@@ -79,11 +104,11 @@ class _CiloriaLiveFaceScanState extends State<CiloriaLiveFaceScan>
   bool _hasEvaluated = false;
   InputImageRotation? _rotation;
 
-  // Manual fallbacks (Capture now / gallery).
-  bool _showManualActions = false;
+  // Manual fallbacks (phone camera / gallery).
   Timer? _manualTimer;
   final ImagePicker _picker = ImagePicker();
-  bool _pickingGallery = false;
+  bool _pickingExternal = false;
+  static const _logTag = '[CiloriaLiveFaceScan]';
 
   // Optional fill light (white frame) when persistently too dark.
   DateTime? _darkSince;
@@ -122,7 +147,7 @@ class _CiloriaLiveFaceScanState extends State<CiloriaLiveFaceScan>
     super.didUpdateWidget(oldWidget);
     if (oldWidget.enabled && !widget.enabled) {
       unawaited(_stopStream());
-    } else if (!oldWidget.enabled && widget.enabled && !_didCapture) {
+    } else if (!oldWidget.enabled && widget.enabled && !_handedOff) {
       unawaited(_startStream());
     }
   }
@@ -169,13 +194,23 @@ class _CiloriaLiveFaceScanState extends State<CiloriaLiveFaceScan>
         throw CameraException('NoCamera', 'No camera available');
       }
 
-      _detector = FaceDetector(
-        options: FaceDetectorOptions(
-          performanceMode: FaceDetectorMode.fast,
-          enableTracking: true,
-          minFaceSize: 0.18,
-        ),
-      );
+      if (widget.enableAutoCapture) {
+        try {
+          _detector = FaceDetector(
+            options: FaceDetectorOptions(
+              performanceMode: FaceDetectorMode.fast,
+              enableTracking: true,
+              minFaceSize: 0.18,
+            ),
+          );
+        } catch (e, st) {
+          // Manual shutter still works without ML Kit (auto-capture disabled).
+          debugPrint('$_logTag FaceDetector init failed: $e\n$st');
+          _detector = null;
+        }
+      } else {
+        _detector = null;
+      }
 
       final controller = CameraController(
         _frontCamera!,
@@ -198,7 +233,8 @@ class _CiloriaLiveFaceScanState extends State<CiloriaLiveFaceScan>
       if (widget.enabled) {
         await _startStream();
       }
-    } on CameraException catch (_) {
+    } on CameraException catch (e, st) {
+      debugPrint('$_logTag camera bootstrap CameraException: $e\n$st');
       if (!mounted) {
         return;
       }
@@ -206,7 +242,8 @@ class _CiloriaLiveFaceScanState extends State<CiloriaLiveFaceScan>
         _initializing = false;
         _error = context.l10n.faceScanCameraError;
       });
-    } catch (_) {
+    } catch (e, st) {
+      debugPrint('$_logTag camera bootstrap failed: $e\n$st');
       if (!mounted) {
         return;
       }
@@ -222,13 +259,21 @@ class _CiloriaLiveFaceScanState extends State<CiloriaLiveFaceScan>
     if (controller == null ||
         !controller.value.isInitialized ||
         controller.value.isStreamingImages ||
-        _didCapture ||
+        _handedOff ||
+        _session.hasPreview ||
+        _detector == null ||
         !widget.enabled) {
+      return;
+    }
+    if (!controller.supportsImageStreaming()) {
+      debugPrint('$_logTag image streaming unsupported; manual shutter only');
       return;
     }
     try {
       await controller.startImageStream(_onCameraImage);
-    } catch (_) {}
+    } catch (e, st) {
+      debugPrint('$_logTag startImageStream failed: $e\n$st');
+    }
   }
 
   Future<void> _stopStream() async {
@@ -238,14 +283,17 @@ class _CiloriaLiveFaceScanState extends State<CiloriaLiveFaceScan>
     }
     try {
       await controller.stopImageStream();
-    } catch (_) {}
+    } catch (e, st) {
+      debugPrint('$_logTag stopImageStream failed: $e\n$st');
+    }
   }
 
   Future<void> _onCameraImage(CameraImage image) async {
     if (!widget.enabled ||
         _busyFrame ||
-        _capturing ||
-        _didCapture ||
+        _session.isCapturing ||
+        _handedOff ||
+        _session.hasPreview ||
         _detector == null ||
         _controller == null) {
       return;
@@ -257,7 +305,10 @@ class _CiloriaLiveFaceScanState extends State<CiloriaLiveFaceScan>
         return;
       }
       final faces = await _detector!.processImage(input);
-      if (!mounted || _capturing || _didCapture) {
+      if (!mounted ||
+          _session.isCapturing ||
+          _handedOff ||
+          _session.hasPreview) {
         return;
       }
       final metrics = _buildMetrics(faces, image);
@@ -293,8 +344,9 @@ class _CiloriaLiveFaceScanState extends State<CiloriaLiveFaceScan>
       if (capture) {
         await _capture();
       }
-    } catch (_) {
+    } catch (e, st) {
       // Keep streaming; transient ML Kit / format glitches are expected.
+      debugPrint('$_logTag frame processing glitch: $e\n$st');
     } finally {
       _busyFrame = false;
     }
@@ -481,13 +533,14 @@ class _CiloriaLiveFaceScanState extends State<CiloriaLiveFaceScan>
   bool _fillLightShown = false;
 
   void _armManualTimer() {
+    // Shutter is always visible; timer kept only so captureNowAfter still
+    // documents the legacy "bonus auto then manual" cadence in diagnostics.
     _manualTimer?.cancel();
-    _showManualActions = false;
     _manualTimer = Timer(widget.captureNowAfter, () {
-      if (!mounted || _didCapture) {
+      if (!mounted || _handedOff) {
         return;
       }
-      setState(() => _showManualActions = true);
+      // No-op: actions are always shown. Hook retained for future tips.
     });
   }
 
@@ -505,15 +558,16 @@ class _CiloriaLiveFaceScanState extends State<CiloriaLiveFaceScan>
     }
   }
 
-  Future<void> _pickFromGallery() async {
-    if (_capturing || _didCapture || _pickingGallery) {
+  Future<void> _pickExternal(ImageSource source) async {
+    if (_handedOff || _pickingExternal || !_session.tryBeginCapture()) {
       return;
     }
-    _pickingGallery = true;
+    setState(() {});
+    _pickingExternal = true;
     await _stopStream();
     try {
       final photo = await _picker.pickImage(
-        source: ImageSource.gallery,
+        source: source,
         imageQuality: 85,
         maxWidth: 1600,
       );
@@ -521,63 +575,111 @@ class _CiloriaLiveFaceScanState extends State<CiloriaLiveFaceScan>
         return;
       }
       if (photo == null) {
+        _session.retake();
+        setState(() {});
         await _startStream();
         return;
       }
-      _didCapture = true;
       _manualTimer?.cancel();
-      setState(() {});
-      widget.onCaptured(File(photo.path));
-    } catch (_) {
-      if (mounted) {
-        await _startStream();
+      final file = File(photo.path);
+      _session.completeWithFile(file, requireConfirm: widget.requireConfirm);
+      if (!widget.requireConfirm) {
+        _handedOff = true;
+        widget.onCaptured(file);
       }
+      setState(() {});
+    } catch (e, st) {
+      debugPrint('$_logTag image_picker($source) failed: $e\n$st');
+      if (!mounted) {
+        return;
+      }
+      _session.fail(e);
+      setState(() {});
+      await _startStream();
     } finally {
-      _pickingGallery = false;
+      _pickingExternal = false;
     }
   }
 
-  /// Shared capture path for auto-capture and the "Capture now" button.
+  /// Shared capture path for auto-capture and the manual shutter.
   Future<void> _capture() async {
-    if (_capturing || _didCapture) {
+    if (_handedOff || !_session.tryBeginCapture()) {
       return;
     }
     final controller = _controller;
     if (controller == null || !controller.value.isInitialized) {
+      _session.fail('camera_not_ready');
+      if (mounted) {
+        setState(() {});
+      }
       return;
     }
 
-    setState(() => _capturing = true);
+    setState(() {});
     _manualTimer?.cancel();
 
     try {
+      // Must stop the image stream before takePicture on many Android devices.
       await _stopStream();
-      // Brief settle so takePicture is reliable after stream stop.
-      await Future<void>.delayed(const Duration(milliseconds: 80));
+      final settle = widget.streamStopSettle;
+      if (settle > Duration.zero) {
+        await Future<void>.delayed(settle);
+      }
       final shot = await controller.takePicture();
       if (!mounted) {
         return;
       }
-      _didCapture = true;
-      widget.onCaptured(File(shot.path));
-    } catch (_) {
+      final file = File(shot.path);
+      _session.completeWithFile(file, requireConfirm: widget.requireConfirm);
+      if (!widget.requireConfirm) {
+        _handedOff = true;
+        widget.onCaptured(file);
+      }
+      setState(() {});
+    } catch (e, st) {
+      debugPrint('$_logTag takePicture failed: $e\n$st');
       if (!mounted) {
         return;
       }
-      setState(() {
-        _capturing = false;
-        _goodSince = null;
-        _goodFrames = 0;
-        _showManualActions = true;
-      });
+      _session.fail(e);
+      _goodSince = null;
+      _goodFrames = 0;
+      setState(() {});
       await _startStream();
     }
   }
 
+  void _confirmPreview() {
+    final file = _session.confirmPreview();
+    if (file == null) {
+      return;
+    }
+    _handedOff = true;
+    setState(() {});
+    widget.onCaptured(file);
+  }
+
+  Future<void> _retakePreview() async {
+    _session.retake();
+    if (mounted) {
+      setState(() {});
+    }
+    await _startStream();
+  }
+
+  void _clearCaptureError() {
+    _session.clearError();
+    if (mounted) {
+      setState(() {});
+    }
+    unawaited(_startStream());
+  }
+
   /// Restart live detection after the parent finishes a scan cycle.
   Future<void> resetAndResume() async {
-    _didCapture = false;
-    _capturing = false;
+    _handedOff = false;
+    _session.retake();
+    _session.clearError();
     _goodSince = null;
     _goodFrames = 0;
     _wasTooDark = false;
@@ -781,7 +883,7 @@ class _CiloriaLiveFaceScanState extends State<CiloriaLiveFaceScan>
                         ),
                       ),
                     ),
-                  if (_capturing)
+                  if (_session.isCapturing)
                     ColoredBox(
                       color: Colors.black.withValues(alpha: 0.28),
                       child: Center(
@@ -793,7 +895,7 @@ class _CiloriaLiveFaceScanState extends State<CiloriaLiveFaceScan>
                             ),
                             const SizedBox(height: SeraColors.spacingMd),
                             Text(
-                              l10n.faceScanAnalyzing,
+                              l10n.faceScanCapturing,
                               style: const TextStyle(
                                 color: SeraColors.onPrimary,
                                 fontWeight: FontWeight.w600,
@@ -802,6 +904,12 @@ class _CiloriaLiveFaceScanState extends State<CiloriaLiveFaceScan>
                           ],
                         ),
                       ),
+                    ),
+                  if (_session.hasPreview && _session.previewFile != null)
+                    _PreviewConfirmOverlay(
+                      file: _session.previewFile!,
+                      onRetake: () => unawaited(_retakePreview()),
+                      onUsePhoto: _confirmPreview,
                     ),
                   if (_showDiagnostics)
                     Positioned(
@@ -821,7 +929,9 @@ class _CiloriaLiveFaceScanState extends State<CiloriaLiveFaceScan>
           ),
         ),
         const SizedBox(height: SeraColors.spacingSm),
-        if (!_didCapture && !_capturing) ..._buildTipAndActions(l10n),
+        // Keep shutter mounted while capturing so a second tap is ignored by
+        // LiveFaceCaptureSession.tryBeginCapture (not removed from the tree).
+        if (!_handedOff && !_session.hasPreview) ..._buildTipAndActions(l10n),
       ],
     );
   }
@@ -866,31 +976,74 @@ class _CiloriaLiveFaceScanState extends State<CiloriaLiveFaceScan>
 
   List<Widget> _buildTipAndActions(AppLocalizations l10n) {
     final widgets = <Widget>[];
-    if (_error == null) {
+    if (_session.hasError) {
+      widgets.add(
+        _TipBanner(
+          icon: Icons.error_outline,
+          text: l10n.faceScanCaptureFailed,
+          emphasize: true,
+        ),
+      );
+      widgets.add(const SizedBox(height: SeraColors.spacingSm));
+      widgets.add(
+        FilledButton.icon(
+          key: CiloriaLiveFaceScan.tryAgainKey,
+          onPressed: _clearCaptureError,
+          icon: const Icon(Icons.refresh),
+          label: Text(l10n.faceScanTryAgain),
+        ),
+      );
+    } else if (_error == null) {
       final tip = _tipFor(_failReason, l10n);
       widgets.add(
         _TipBanner(icon: tip.icon, text: tip.text, emphasize: tip.emphasize),
       );
     }
-    if (_showManualActions || _error != null) {
+
+    // Always-visible manual shutter once the camera is ready (min 48dp).
+    final cameraReady =
+        !_initializing && _error == null && _controller != null;
+    if (cameraReady && !_session.hasError) {
       widgets.add(const SizedBox(height: SeraColors.spacingSm));
-      if (_error == null) {
-        widgets.add(
-          FilledButton.icon(
-            onPressed: _capture,
-            icon: const Icon(Icons.camera_alt_outlined),
-            label: Text(l10n.faceScanCaptureNow),
-          ),
-        );
-      }
       widgets.add(
-        TextButton.icon(
-          onPressed: _pickFromGallery,
-          icon: const Icon(Icons.photo_library_outlined),
-          label: Text(l10n.faceScanChooseGallery),
+        Semantics(
+          button: true,
+          label: l10n.faceScanCaptureNowSemantics,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+            child: FilledButton.icon(
+              key: CiloriaLiveFaceScan.shutterKey,
+              onPressed:
+                  widget.enabled && !_session.isCapturing ? _capture : null,
+              icon: const Icon(Icons.camera_alt_outlined),
+              label: Text(l10n.faceScanCaptureNow),
+            ),
+          ),
         ),
       );
     }
+
+    widgets.add(const SizedBox(height: SeraColors.spacingSm));
+    widgets.add(
+      TextButton.icon(
+        key: CiloriaLiveFaceScan.phoneCameraKey,
+        onPressed: widget.enabled
+            ? () => unawaited(_pickExternal(ImageSource.camera))
+            : null,
+        icon: const Icon(Icons.photo_camera_outlined),
+        label: Text(l10n.faceScanUsePhoneCamera),
+      ),
+    );
+    widgets.add(
+      TextButton.icon(
+        key: CiloriaLiveFaceScan.galleryKey,
+        onPressed: widget.enabled
+            ? () => unawaited(_pickExternal(ImageSource.gallery))
+            : null,
+        icon: const Icon(Icons.photo_library_outlined),
+        label: Text(l10n.faceScanChooseGallery),
+      ),
+    );
     return widgets;
   }
 
@@ -942,6 +1095,78 @@ class _CiloriaLiveFaceScanState extends State<CiloriaLiveFaceScan>
         width: controller.value.previewSize?.height ?? 1,
         height: controller.value.previewSize?.width ?? 1,
         child: CameraPreview(controller),
+      ),
+    );
+  }
+}
+
+class _PreviewConfirmOverlay extends StatelessWidget {
+  const _PreviewConfirmOverlay({
+    required this.file,
+    required this.onRetake,
+    required this.onUsePhoto,
+  });
+
+  final File file;
+  final VoidCallback onRetake;
+  final VoidCallback onUsePhoto;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return ColoredBox(
+      color: Colors.black.withValues(alpha: 0.72),
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(SeraColors.spacingMd),
+          child: Column(
+            children: [
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(SeraColors.radiusMd),
+                  child: Image.file(
+                    file,
+                    fit: BoxFit.contain,
+                    errorBuilder: (context, error, stackTrace) => const ColoredBox(
+                      color: Colors.black26,
+                      child: Center(
+                        child: Icon(Icons.image_outlined, color: Colors.white70),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: SeraColors.spacingMd),
+              ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: OutlinedButton.icon(
+                  key: CiloriaLiveFaceScan.retakeKey,
+                  onPressed: onRetake,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Colors.white,
+                    side: const BorderSide(color: Colors.white70),
+                    minimumSize: const Size.fromHeight(48),
+                  ),
+                  icon: const Icon(Icons.refresh),
+                  label: Text(l10n.faceScanRetakePhoto),
+                ),
+              ),
+              const SizedBox(height: SeraColors.spacingSm),
+              ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: FilledButton.icon(
+                  key: CiloriaLiveFaceScan.usePhotoKey,
+                  onPressed: onUsePhoto,
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48),
+                  ),
+                  icon: const Icon(Icons.check),
+                  label: Text(l10n.faceScanUseThisPhoto),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

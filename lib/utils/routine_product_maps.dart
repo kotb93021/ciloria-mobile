@@ -1,4 +1,3 @@
-import '../models/irritation_models.dart';
 import '../models/scan_history_item.dart';
 import 'irritation_helpers.dart';
 

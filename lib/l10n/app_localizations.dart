@@ -406,8 +406,31 @@ class AppLocalizations {
   String get faceScanCaptureNow =>
       isArabic ? 'التقاط الآن' : 'Capture now';
 
+  String get faceScanCaptureNowSemantics => isArabic
+      ? 'زر التقاط صورة الوجه'
+      : 'Capture face photo button';
+
+  String get faceScanCapturing =>
+      isArabic ? 'بنلتقط الصورة…' : 'Capturing…';
+
+  String get faceScanCaptureFailed => isArabic
+      ? 'ما قدرناش نلتقط الصورة. جرّبي تاني أو استخدمي كاميرا التليفون / المعرض.'
+      : 'Couldn’t capture the photo. Please try again or use your phone camera / gallery.';
+
+  String get faceScanTryAgain =>
+      isArabic ? 'حاولي تاني' : 'Try again';
+
+  String get faceScanUsePhoneCamera =>
+      isArabic ? 'استخدمي كاميرا التليفون' : 'Use phone camera';
+
   String get faceScanChooseGallery =>
       isArabic ? 'اختيار من المعرض' : 'Choose from gallery';
+
+  String get faceScanRetakePhoto =>
+      isArabic ? 'إعادة الالتقاط' : 'Retake';
+
+  String get faceScanUseThisPhoto =>
+      isArabic ? 'استخدمي الصورة دي' : 'Use this photo';
 
   String get faceScanRetryLive =>
       isArabic ? 'إعادة الفحص الحي' : 'Scan again';
@@ -484,8 +507,8 @@ class AppLocalizations {
       isArabic ? 'فحص بصري لنوع البشرة' : 'Visual skin-type check';
 
   String get skinTypeScanSubtitle => isArabic
-      ? 'ثبّتي وشكِ في الإطار — هنلتقط الصورة تلقائيًا ونحدد النوع والحساسية.'
-      : 'Hold your face in the frame — we’ll capture automatically and classify type + sensitivity.';
+      ? 'ثبّتي وشكِ في الإطار واضغطي «التقاط الآن». تقدري كمان تختاري من المعرض أو كاميرا التليفون. النتيجة تقديرية مش تشخيص طبي.'
+      : 'Hold your face in the frame and tap “Capture now”. You can also use your phone camera or gallery. This is an estimate, not a medical diagnosis.';
 
   String get skinTypeScanAnalyzing =>
       isArabic ? 'بنقرأ بشرتكِ…' : 'Reading your skin…';
