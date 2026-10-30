@@ -2631,6 +2631,257 @@ class AppLocalizations {
               ];
     }
   }
+
+  // ── Points & rewards (PROMPT 29) ────────────────────────────────────
+  String get myPointsTitle => isArabic ? 'نقاطي' : 'My points';
+  String get rewardsTitle => isArabic ? 'المكافآت' : 'Rewards';
+  String get pointsUnit => isArabic ? 'نقطة' : 'pts';
+  String get pointsRetry => isArabic ? 'حاولي تاني' : 'Try again';
+  String get pointsUnavailable => isArabic
+      ? 'النقاط لسه مش جاهزة على السيرفر ده'
+      : 'Points aren’t ready on this server yet';
+  String get pointsLoadError =>
+      isArabic ? 'تعذّر تحميل النقاط' : 'Couldn’t load points';
+  String pointsLevel(int level) =>
+      isArabic ? 'المستوى $level' : 'Level $level';
+  String get pointsMaxLevel =>
+      isArabic ? 'وصلتي لأعلى مستوى' : 'You’ve reached the top level';
+  String pointsProgressRemaining(int remaining) => isArabic
+      ? 'باقي $remaining نقطة للمستوى الجاي'
+      : '$remaining pts to the next level';
+  String pointsProgressSemantics(int remaining) => isArabic
+      ? 'تقدم المستوى، باقي $remaining نقطة'
+      : 'Level progress, $remaining pts remaining';
+  String pointsStreakTitle(int days) =>
+      isArabic ? 'سلسلتك $days يوم' : 'Your streak: $days days';
+  String get pointsStreakStart => isArabic
+      ? 'ابدئي سلسلتك النهارده بأي روتين'
+      : 'Start your streak today with any routine';
+  String get pointsStreakGrace => isArabic
+      ? 'عندك يوم راحة الأسبوع ده، لو فاتك يوم السلسلة مش هتتكسر'
+      : 'You have a grace day this week — missing one day won’t break your streak';
+  String get pointsMissionsToday =>
+      isArabic ? 'مهام النهارده' : 'Today’s missions';
+  String get pointsWeekGoal => isArabic ? 'هدف الأسبوع' : 'Weekly goal';
+  String pointsWeekProgress(int done, int goal) => isArabic
+      ? '$done من $goal أيام روتين الأسبوع ده'
+      : '$done of $goal routine days this week';
+  String get pointsRecentActivity =>
+      isArabic ? 'آخر نشاط' : 'Recent activity';
+  String get pointsNoActivity =>
+      isArabic ? 'لسه مفيش نشاط' : 'No activity yet';
+  String get pointsGenericLabel => isArabic ? 'نقاط' : 'Points';
+  String get pointsRoutineLabel => isArabic ? 'روتين' : 'Routine';
+  String get rewardsPreparing =>
+      isArabic ? 'المكافآت لسه بتتجهز' : 'Rewards are still being prepared';
+  String get rewardsComingSoonBody =>
+      isArabic ? 'هنضيف المكافآت دي قريبًا' : 'We’ll add these rewards soon';
+  String get rewardsStillPreparingSnack =>
+      isArabic ? 'المكافآت دي لسه بتتجهز' : 'These rewards aren’t ready yet';
+  String get pointsNoCashValue => isArabic
+      ? 'النقاط للاستخدام جوه التطبيق وملهاش قيمة نقدية.'
+      : 'Points are for in-app use only and have no cash value.';
+  String pointsChipSemantics(int spendable, int streak) => isArabic
+      ? 'رصيدك $spendable نقطة، وسلسلتك $streak يوم'
+      : 'Your balance is $spendable pts, streak $streak days';
+  String pointsEarnSnack(int pts, String label) =>
+      isArabic ? '+$pts نقطة · $label' : '+$pts pts · $label';
+  String pointsStreakMilestoneSnack(int days) =>
+      isArabic ? 'مبروك! سلسلة $days أيام' : 'Congrats! $days-day streak';
+
+  String pointsMissionLabel(String eventType) {
+    switch (eventType) {
+      case 'app_open':
+        return isArabic ? 'افتحي التطبيق' : 'Open the app';
+      case 'routine_morning':
+        return isArabic ? 'روتين الصبح' : 'Morning routine';
+      case 'routine_evening':
+        return isArabic ? 'روتين الليل' : 'Evening routine';
+      case 'scan_daily':
+        return isArabic ? 'سكان النهارده' : 'Today’s scan';
+      case 'routine_both_bonus':
+        return isArabic ? 'اكتمل يومك' : 'Day complete';
+      default:
+        return pointsGenericLabel;
+    }
+  }
+
+  String pointsLedgerLabel(String eventType) {
+    if (eventType.startsWith('streak_')) {
+      final n = eventType.substring('streak_'.length);
+      return isArabic ? 'سلسلة $n أيام' : '$n-day streak';
+    }
+    switch (eventType) {
+      case 'app_open':
+        return isArabic ? 'فتحتي التطبيق' : 'Opened the app';
+      case 'routine_morning':
+        return isArabic ? 'روتين الصبح' : 'Morning routine';
+      case 'routine_evening':
+        return isArabic ? 'روتين الليل' : 'Evening routine';
+      case 'routine_both_bonus':
+        return isArabic ? 'اكتمل يومك' : 'Day complete';
+      case 'scan_daily':
+        return isArabic ? 'سكان النهارده' : 'Today’s scan';
+      case 'first_scan':
+        return isArabic ? 'أول سكان' : 'First scan';
+      case 'profile_complete':
+        return isArabic ? 'إكمال الملف' : 'Profile complete';
+      case 'email_verified':
+        return isArabic ? 'تأكيد الإيميل' : 'Email verified';
+      case 'first_routine':
+        return isArabic ? 'أول روتين' : 'First routine';
+      case 'weekly_routine_goal':
+        return isArabic ? 'هدف الأسبوع' : 'Weekly goal';
+      default:
+        return pointsGenericLabel;
+    }
+  }
+
+  String pointsRelativeDay(String dayKey, {DateTime? now}) {
+    final n = now ?? DateTime.now();
+    final today =
+        '${n.year.toString().padLeft(4, '0')}-${n.month.toString().padLeft(2, '0')}-${n.day.toString().padLeft(2, '0')}';
+    final y = n.subtract(const Duration(days: 1));
+    final yesterday =
+        '${y.year.toString().padLeft(4, '0')}-${y.month.toString().padLeft(2, '0')}-${y.day.toString().padLeft(2, '0')}';
+    if (dayKey == today) return isArabic ? 'النهارده' : 'Today';
+    if (dayKey == yesterday) return isArabic ? 'إمبارح' : 'Yesterday';
+    return dayKey;
+  }
+
+  // Weather tip-card action hints
+  String get weatherActionReapplySunscreen =>
+      isArabic ? 'أعيدي وضع واقي الشمس' : 'Reapply sunscreen';
+  String get weatherActionRicherMoisturizer =>
+      isArabic ? 'مرطب أغنى شوية' : 'Use a richer moisturizer';
+  String get weatherActionLighterTextures =>
+      isArabic ? 'قوامات أخف' : 'Prefer lighter textures';
+  String get weatherActionLightHydration =>
+      isArabic ? 'ترطيب خفيف وتهوية' : 'Light hydration + breathable layers';
+  String get weatherActionUsualRoutine =>
+      isArabic ? 'روتينك العادي يكفي' : 'Your usual routine is fine';
+
+  // Skin possessives / clinic search
+  String get skinPossessiveFallback => isArabic ? 'عندك' : 'your';
+  String get clinicMapsSearchQuery =>
+      isArabic ? 'عيادات جلدية قريبة' : 'dermatology clinics near me';
+
+  // Notifications
+  String get notifMorningTitle =>
+      isArabic ? 'روتين الصباح ☀️' : 'Morning routine ☀️';
+  String get notifEveningTitle =>
+      isArabic ? 'روتين المساء 🌙' : 'Evening routine 🌙';
+  String notifMorningBody({required String greeting}) => isArabic
+      ? '$greeting 💕 وقت روتين الصباح مع سيلوريا — خلي بالك ببشرتك وابدأي بخطوة لطيفة.'
+      : '$greeting 💕 Time for your Ciloria morning routine — a gentle start for glowing skin.';
+  String notifEveningBody({required String greeting}) => isArabic
+      ? '$greeting 🌙 خلّي بشرتك ترتاح وتتجدد مع روتين المساء من سيلوريا.'
+      : '$greeting 🌙 Let your skin rest and renew with Ciloria’s nighttime routine.';
+  String notifMorningGreeting(String name) => name.trim().isEmpty
+      ? (isArabic ? 'صباح الخير' : 'Good morning')
+      : (isArabic ? 'صباح الخير يا ${name.trim()}' : 'Good morning, ${name.trim()}');
+  String notifEveningGreeting(String name) => name.trim().isEmpty
+      ? (isArabic ? 'مساء الهدوء' : 'Evening calm')
+      : (isArabic
+          ? 'مساء الهدوء يا ${name.trim()}'
+          : 'Evening calm, ${name.trim()}');
+  String get notifDailyTipTitle =>
+      isArabic ? 'نصيحة سيلوريا اليومية 💡' : 'Ciloria daily tip 💡';
+  String get notifDailyTipFallbackBody => isArabic
+      ? 'نصيحتكِ اليومية من سيلوريا جاهزة — افتحي التطبيق لمعرفة ما يناسب بشرتكِ اليوم ✨'
+      : 'Your Ciloria daily tip is ready — open the app to see what suits your skin today ✨';
+  String get notifCourseTitle =>
+      isArabic ? 'متابعة كورس البشرة 🪞' : 'Skin course check-in 🪞';
+  String get notifCourseBody => isArabic
+      ? 'كمّلي كورسكِ العلاجي — صوّري وجهكِ النهاردة عشان نتابع التطور ✨'
+      : 'Continue your skin course — take today’s photo so we can track progress ✨';
+  String get notifBirthdayTitle =>
+      isArabic ? 'عيد ميلاد سعيد 🎂✨' : 'Happy Birthday 🎂✨';
+  String notifBirthdayBody(String name) => name.trim().isEmpty
+      ? (isArabic
+          ? 'كل سنة وأنتِ أجمل 💕 بشرتك تستاهل احتفال لطيف مع سيلوريا 🌸🎉'
+          : 'Wishing you a lovely day 💕 Your skin deserves a gentle Ciloria celebration 🌸🎉')
+      : (isArabic
+          ? 'كل سنة وأنتِ أجمل يا ${name.trim()} 💕 بشرتك تستاهل احتفال لطيف مع سيلوريا 🌸🎉'
+          : 'Happy birthday, ${name.trim()} 💕 Your skin deserves a gentle Ciloria celebration 🌸🎉');
+
+  String get conflictGuidanceFooter => isArabic
+      ? 'دي نصيحة عامة، ومش بديل لرأي دكتور الجلدية.'
+      : 'This is general guidance, not a substitute for a dermatologist.';
+
+  String skinTypeResultBlurb({
+    required String skinType,
+    required String sensitivityLevel,
+  }) {
+    final type = skinType.toLowerCase();
+    final sens = sensitivityLevel.toLowerCase();
+    final typeLine = switch (type) {
+      'oily' => isArabic
+          ? 'بشرتكِ أقرب للدهنية — بتلمع بسهولة وبتحتاجي توازني الرطوبة من غير ما تثقّليها.'
+          : 'Your skin leans oily — it shines easily and needs light balance without heaviness.',
+      'dry' => isArabic
+          ? 'بشرتكِ أقرب للجافة — محتاجة ترطيب لطيف ومستمر عشان تفضل مرتاحة ومش شدّانة.'
+          : 'Your skin leans dry — it loves gentle, steady moisture so it stays soft, not tight.',
+      'combination' => isArabic
+          ? 'بشرتكِ مختلطة — منطقة الـ T بتلمع شوية والخدود بتحتاجوا ترطيب مختلف.'
+          : 'Your skin is combination — the T-zone gets oilier while the cheeks need different care.',
+      'normal' => isArabic
+          ? 'بشرتكِ متوازنة وعادية — ده أساس حلو، خلّينا نحافظ عليه بروتين بسيط ومنتجات لطيفة.'
+          : 'Your skin looks balanced — a simple routine will help keep that calm glow.',
+      _ => isArabic
+          ? 'خلّينا نراقب بشرتكِ سوا ونختار اللي يناسبها بهدوء.'
+          : 'We’ll keep learning your skin together with soft, practical care.',
+    };
+    final sensLine = switch (sens) {
+      'high' => isArabic
+          ? ' وكمان حساسيتها عالية شوية، فهنفضّل المكونات الهادية ونجرّب الجديد بحذر.'
+          : ' Sensitivity also looks higher, so we’ll prefer calming formulas and introduce new products carefully.',
+      'medium' => isArabic
+          ? ' وحساسيتها متوسطة — يعني ممكن تتهيج أحيانًا، فهنمشي خطوة خطوة.'
+          : ' Sensitivity looks moderate — irritation can show up sometimes, so we’ll go step by step.',
+      'low' => isArabic
+          ? ' وحساسيتها منخفضة، فبتتحمّل منتجات أكتر من غير ما تتهيج بسهولة.'
+          : ' Sensitivity looks low, so your skin usually handles more products without reacting quickly.',
+      _ => '',
+    };
+    return isArabic ? 'يا قمر، $typeLine$sensLine' : '$typeLine$sensLine';
+  }
+
+  String skinAgeSupportMessage({
+    required int estimatedSkinAge,
+    required int? chronologicalAge,
+  }) {
+    if (estimatedSkinAge <= 0) {
+      return isArabic
+          ? 'قدرنا نقرا نضارة بشرتكِ من الصورة — ركّزي على الترطيب والحماية من الشمس.'
+          : 'We read your skin’s glow from the photo — keep up hydration and sun care.';
+    }
+    if (chronologicalAge == null || chronologicalAge <= 0) {
+      return isArabic
+          ? 'عمر بشرتكِ المقدّر حوالي $estimatedSkinAge سنة — استمري على العناية اللطيفة 🌸'
+          : 'Your estimated skin age is about $estimatedSkinAge — keep up gentle care 🌸';
+    }
+    final diff = estimatedSkinAge - chronologicalAge;
+    if (diff <= 0) {
+      final yearsYounger = chronologicalAge - estimatedSkinAge;
+      if (yearsYounger <= 0) {
+        return isArabic
+            ? 'بشرتك بتبان بنفس نضارة عمرك الحقيقي! استمري على كده 🌸'
+            : 'Your skin looks as youthful as your age — keep it up 🌸';
+      }
+      return isArabic
+          ? 'بشرتك بتبان أصغر من عمرك الحقيقي بـ$yearsYounger سنين! استمري على كده 🌸'
+          : 'Your skin looks younger than your age by $yearsYounger years! Keep it up 🌸';
+    }
+    if (diff <= 3) {
+      return isArabic
+          ? 'بشرتك قريبة جدًا من عمرك الفعلي، وفيه مساحة بسيطة للتحسن مع روتين ثابت'
+          : 'Your skin is very close to your actual age, with a little room to glow with a steady routine';
+    }
+    return isArabic
+        ? 'روتينك الحالي ممكن يساعد بشرتك تستعيد نضارتها — خدي بالك بالذات من الترطيب والحماية من الشمس'
+        : 'Your current routine can help your skin regain its glow — especially hydration and sun protection';
+  }
 }
 
 class _AppLocalizationsDelegate
@@ -2641,16 +2892,16 @@ class _AppLocalizationsDelegate
 
   @override
 
-  bool isSupported(Locale locale) =>
-
-      locale.languageCode == 'ar' || locale.languageCode == 'en';
+  bool isSupported(Locale locale) => true;
 
   @override
 
   Future<AppLocalizations> load(Locale locale) async {
-
-    return AppLocalizations(locale);
-
+    // Any locale other than Arabic falls back to English copy.
+    if (locale.languageCode == 'ar') {
+      return AppLocalizations(const Locale('ar'));
+    }
+    return AppLocalizations(const Locale('en'));
   }
 
   @override

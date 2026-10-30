@@ -204,7 +204,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       if (uid != null) {
         await points.bootstrap(token: token, userId: uid);
         await points.refreshAndAnnounceDelta(
-          label: 'إكمال الملف',
+          label: l10n.pointsLedgerLabel('profile_complete'),
           eventTypeHint: 'profile_complete',
         );
       }

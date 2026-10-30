@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../../models/points_models.dart';
 import '../../providers/points_provider.dart';
 import '../../utils/points_labels.dart';
 import '../theme.dart';
 import 'rewards_screen.dart';
 
-/// "نقاطي" — balance, missions, streak, ledger.
+/// Points balance, missions, streak, ledger.
 class MyPointsScreen extends StatefulWidget {
   const MyPointsScreen({super.key});
 
@@ -27,20 +28,22 @@ class _MyPointsScreenState extends State<MyPointsScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final points = context.watch<PointsProvider>();
     final balance = points.balance;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('نقاطي')),
+      appBar: AppBar(title: Text(l10n.myPointsTitle)),
       body: RefreshIndicator(
         onRefresh: () => points.refresh(),
-        child: _buildBody(theme, points, balance),
+        child: _buildBody(theme, l10n, points, balance),
       ),
     );
   }
 
   Widget _buildBody(
     ThemeData theme,
+    AppLocalizations l10n,
     PointsProvider points,
     PointsBalance? balance,
   ) {
@@ -60,7 +63,9 @@ class _MyPointsScreenState extends State<MyPointsScreen> {
         children: [
           const SizedBox(height: 80),
           Text(
-            points.errorMessage!,
+            points.errorMessage == 'points_load_error'
+                ? l10n.pointsLoadError
+                : (points.errorMessage ?? l10n.pointsLoadError),
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyLarge,
           ),
@@ -68,7 +73,7 @@ class _MyPointsScreenState extends State<MyPointsScreen> {
           Center(
             child: FilledButton(
               onPressed: () => points.refresh(),
-              child: const Text('حاولي تاني'),
+              child: Text(l10n.pointsRetry),
             ),
           ),
         ],
@@ -81,7 +86,7 @@ class _MyPointsScreenState extends State<MyPointsScreen> {
         children: [
           const SizedBox(height: 80),
           Text(
-            'النقاط لسه مش جاهزة على السيرفر ده',
+            l10n.pointsUnavailable,
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyLarge?.copyWith(
               color: SeraColors.textSecondary,
@@ -103,15 +108,20 @@ class _MyPointsScreenState extends State<MyPointsScreen> {
         SeraColors.spacingLg,
       ),
       children: [
-        _BalanceCard(balance: balance, progress: progress, remaining: remaining),
+        _BalanceCard(
+          balance: balance,
+          progress: progress,
+          remaining: remaining,
+          l10n: l10n,
+        ),
         const SizedBox(height: SeraColors.spacingMd),
-        _StreakCard(streak: balance.streak),
+        _StreakCard(streak: balance.streak, l10n: l10n),
         const SizedBox(height: SeraColors.spacingMd),
-        _MissionsCard(missions: balance.today.missions),
+        _MissionsCard(missions: balance.today.missions, l10n: l10n),
         const SizedBox(height: SeraColors.spacingMd),
-        _WeekCard(week: balance.week),
+        _WeekCard(week: balance.week, l10n: l10n),
         const SizedBox(height: SeraColors.spacingMd),
-        _LedgerCard(events: points.ledger),
+        _LedgerCard(events: points.ledger, l10n: l10n),
         const SizedBox(height: SeraColors.spacingMd),
         SizedBox(
           height: 48,
@@ -122,7 +132,7 @@ class _MyPointsScreenState extends State<MyPointsScreen> {
               );
             },
             icon: const Icon(Icons.card_giftcard_rounded),
-            label: const Text('المكافآت'),
+            label: Text(l10n.rewardsTitle),
           ),
         ),
       ],
@@ -135,11 +145,13 @@ class _BalanceCard extends StatelessWidget {
     required this.balance,
     required this.progress,
     required this.remaining,
+    required this.l10n,
   });
 
   final PointsBalance balance;
   final PointsLevelProgress progress;
   final int remaining;
+  final AppLocalizations l10n;
 
   @override
   Widget build(BuildContext context) {
@@ -157,7 +169,7 @@ class _BalanceCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              '${balance.spendableBalance} نقطة',
+              '${balance.spendableBalance} ${l10n.pointsUnit}',
               style: theme.textTheme.headlineSmall?.copyWith(
                 color: SeraColors.blushPinkDeep,
                 fontWeight: FontWeight.w700,
@@ -165,7 +177,7 @@ class _BalanceCard extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              'المستوى $levelDisplay',
+              l10n.pointsLevel(levelDisplay),
               style: theme.textTheme.titleMedium?.copyWith(
                 color: SeraColors.textBody,
               ),
@@ -173,9 +185,9 @@ class _BalanceCard extends StatelessWidget {
             const SizedBox(height: 10),
             Semantics(
               label: progress.isMaxLevel
-                  ? 'وصلتي لأعلى مستوى'
-                  : 'تقدم المستوى، باقي $remaining نقطة',
-              value: '${(progress.progressRatio * 100).round()}٪',
+                  ? l10n.pointsMaxLevel
+                  : l10n.pointsProgressSemantics(remaining),
+              value: '${(progress.progressRatio * 100).round()}%',
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(8),
                 child: LinearProgressIndicator(
@@ -189,8 +201,8 @@ class _BalanceCard extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               progress.isMaxLevel
-                  ? 'وصلتي لأعلى مستوى'
-                  : 'باقي $remaining نقطة للمستوى الجاي',
+                  ? l10n.pointsMaxLevel
+                  : l10n.pointsProgressRemaining(remaining),
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: SeraColors.textSecondary,
               ),
@@ -203,15 +215,16 @@ class _BalanceCard extends StatelessWidget {
 }
 
 class _StreakCard extends StatelessWidget {
-  const _StreakCard({required this.streak});
+  const _StreakCard({required this.streak, required this.l10n});
   final PointsStreak streak;
+  final AppLocalizations l10n;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final title = streak.current >= 1
-        ? 'سلسلتك ${streak.current} يوم'
-        : 'ابدئي سلسلتك النهارده بأي روتين';
+        ? l10n.pointsStreakTitle(streak.current)
+        : l10n.pointsStreakStart;
     return Card(
       elevation: 0,
       color: SeraColors.sageGreenLight,
@@ -225,8 +238,10 @@ class _StreakCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                const Icon(Icons.local_fire_department_rounded,
-                    color: SeraColors.darkSage),
+                const Icon(
+                  Icons.local_fire_department_rounded,
+                  color: SeraColors.darkSage,
+                ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -242,7 +257,7 @@ class _StreakCard extends StatelessWidget {
             if (streak.graceAvailable) ...[
               const SizedBox(height: 8),
               Text(
-                'عندك يوم راحة الأسبوع ده، لو فاتك يوم السلسلة مش هتتكسر',
+                l10n.pointsStreakGrace,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: SeraColors.textSecondary,
                 ),
@@ -256,8 +271,9 @@ class _StreakCard extends StatelessWidget {
 }
 
 class _MissionsCard extends StatelessWidget {
-  const _MissionsCard({required this.missions});
+  const _MissionsCard({required this.missions, required this.l10n});
   final List<PointsMission> missions;
+  final AppLocalizations l10n;
 
   @override
   Widget build(BuildContext context) {
@@ -283,7 +299,7 @@ class _MissionsCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'مهام النهارده',
+              l10n.pointsMissionsToday,
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w700,
               ),
@@ -306,7 +322,7 @@ class _MissionsCard extends StatelessWidget {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        pointsMissionLabel(m.eventType),
+                        pointsMissionLabel(m.eventType, l10n),
                         style: theme.textTheme.bodyLarge,
                       ),
                     ),
@@ -328,8 +344,9 @@ class _MissionsCard extends StatelessWidget {
 }
 
 class _WeekCard extends StatelessWidget {
-  const _WeekCard({required this.week});
+  const _WeekCard({required this.week, required this.l10n});
   final PointsWeek week;
+  final AppLocalizations l10n;
 
   @override
   Widget build(BuildContext context) {
@@ -348,14 +365,14 @@ class _WeekCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'هدف الأسبوع',
+              l10n.pointsWeekGoal,
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(height: 8),
             Text(
-              '${week.routineDays} من $goal أيام روتين الأسبوع ده',
+              l10n.pointsWeekProgress(week.routineDays, goal),
               style: theme.textTheme.bodyLarge,
             ),
             const SizedBox(height: 10),
@@ -376,8 +393,9 @@ class _WeekCard extends StatelessWidget {
 }
 
 class _LedgerCard extends StatelessWidget {
-  const _LedgerCard({required this.events});
+  const _LedgerCard({required this.events, required this.l10n});
   final List<PointsLedgerEvent> events;
+  final AppLocalizations l10n;
 
   @override
   Widget build(BuildContext context) {
@@ -395,7 +413,7 @@ class _LedgerCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'آخر نشاط',
+              l10n.pointsRecentActivity,
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w700,
               ),
@@ -403,7 +421,7 @@ class _LedgerCard extends StatelessWidget {
             const SizedBox(height: 8),
             if (events.isEmpty)
               Text(
-                'لسه مفيش نشاط',
+                l10n.pointsNoActivity,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: SeraColors.textSecondary,
                 ),
@@ -419,11 +437,11 @@ class _LedgerCard extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              pointsLedgerLabel(e.eventType),
+                              pointsLedgerLabel(e.eventType, l10n),
                               style: theme.textTheme.bodyLarge,
                             ),
                             Text(
-                              pointsRelativeDay(e.dayKey),
+                              pointsRelativeDay(e.dayKey, l10n),
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: SeraColors.textSecondary,
                               ),

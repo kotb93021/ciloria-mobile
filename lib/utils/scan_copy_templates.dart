@@ -133,7 +133,7 @@ abstract final class ScanCopyTemplates {
   static String _skinLabel(AppLocalizations l10n, String skinType) {
     final label = l10n.skinTypeShort(skinType.trim().isEmpty ? null : skinType);
     if (label == l10n.unspecified) {
-      return l10n.isArabic ? 'عندك' : 'your';
+      return l10n.skinPossessiveFallback;
     }
     return label;
   }

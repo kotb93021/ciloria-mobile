@@ -86,7 +86,7 @@ class _SkinTypeResultScreenState extends State<SkinTypeResultScreen> {
     final blurb = skinTypeResultBlurb(
       skinType: result.skinType,
       sensitivityLevel: result.sensitivityLevel,
-      isArabic: l10n.isArabic,
+      l10n: l10n,
     );
 
     final saveLabel = _saved

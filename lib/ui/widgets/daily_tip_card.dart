@@ -148,7 +148,7 @@ class _DayActionRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final action = weatherDayActionHint(day, isArabic: l10n.isArabic);
+    final action = weatherDayActionHintL10n(day, l10n);
     final label = l10n.weatherWeekdayShort(day.date.weekday);
     final color = highlight ? SeraColors.blushPinkDeep : SeraColors.sageGreenDeep;
     final bg = highlight

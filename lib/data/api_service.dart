@@ -1762,6 +1762,7 @@ class ApiService {
     try {
       final response = await _dio.get<dynamic>(
         '/api/v1/rewards',
+        queryParameters: {'language': languageCode},
         options: _authOptions(token),
       );
       final data = response.data;

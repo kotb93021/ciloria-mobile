@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
 
+import '../l10n/app_localizations.dart';
+
 /// Live weather snapshot used to personalize Ciloria's daily tip.
 class WeatherSnapshot {
   const WeatherSnapshot({
@@ -88,27 +90,37 @@ String weatherDayActionHint(
   final uv = day.uvIndex ?? 0;
   final temp = day.temperature ?? 0;
   final hum = day.humidity ?? 50;
+  // Copy lives in AppLocalizations — keep English here only as a safe
+  // fallback when callers haven't threaded l10n yet.
   if (uv >= 6) {
-    return isArabic
-        ? 'أعيدي وضع واقي الشمس'
-        : 'Reapply sunscreen';
+    return isArabic ? 'Reapply sunscreen' : 'Reapply sunscreen';
   }
   if (hum < 40 || (temp >= 32 && hum < 50)) {
-    return isArabic
-        ? 'مرطب أغنى شوية'
-        : 'Use a richer moisturizer';
+    return isArabic ? 'Use a richer moisturizer' : 'Use a richer moisturizer';
   }
   if (temp >= 32) {
-    return isArabic
-        ? 'قوامات أخف'
-        : 'Prefer lighter textures';
+    return isArabic ? 'Prefer lighter textures' : 'Prefer lighter textures';
   }
   if (hum >= 65) {
     return isArabic
-        ? 'ترطيب خفيف وتهوية'
+        ? 'Light hydration + breathable layers'
         : 'Light hydration + breathable layers';
   }
-  return isArabic ? 'روتينك العادي يكفي' : 'Your usual routine is fine';
+  return 'Your usual routine is fine';
+}
+
+/// Locale-aware weather action hint (preferred over [weatherDayActionHint]).
+String weatherDayActionHintL10n(WeatherDayOutlook day, AppLocalizations l10n) {
+  final uv = day.uvIndex ?? 0;
+  final temp = day.temperature ?? 0;
+  final hum = day.humidity ?? 50;
+  if (uv >= 6) return l10n.weatherActionReapplySunscreen;
+  if (hum < 40 || (temp >= 32 && hum < 50)) {
+    return l10n.weatherActionRicherMoisturizer;
+  }
+  if (temp >= 32) return l10n.weatherActionLighterTextures;
+  if (hum >= 65) return l10n.weatherActionLightHydration;
+  return l10n.weatherActionUsualRoutine;
 }
 
 enum WeatherDayKind {

@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../../models/points_models.dart';
 import '../../providers/points_provider.dart';
 import '../theme.dart';
 
-/// "المكافآت" — placeholder catalog (coming soon).
+/// Rewards catalog (coming soon placeholders).
 class RewardsScreen extends StatefulWidget {
   const RewardsScreen({super.key});
 
@@ -18,7 +19,9 @@ class _RewardsScreenState extends State<RewardsScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<PointsProvider>().loadRewards();
+      final points = context.read<PointsProvider>();
+      points.setLanguageCode(context.l10n.locale.languageCode);
+      points.loadRewards();
     });
   }
 
@@ -37,16 +40,17 @@ class _RewardsScreenState extends State<RewardsScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final points = context.watch<PointsProvider>();
     final rewards = points.rewards;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('المكافآت')),
+      appBar: AppBar(title: Text(l10n.rewardsTitle)),
       body: ListView(
         padding: const EdgeInsets.all(SeraColors.spacingMd),
         children: [
           Text(
-            'المكافآت لسه بتتجهز',
+            l10n.rewardsPreparing,
             style: theme.textTheme.titleLarge?.copyWith(
               color: SeraColors.blushPinkDeep,
               fontWeight: FontWeight.w700,
@@ -57,7 +61,7 @@ class _RewardsScreenState extends State<RewardsScreen> {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 40),
               child: Text(
-                'هنضيف المكافآت دي قريبًا',
+                l10n.rewardsComingSoonBody,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyLarge?.copyWith(
                   color: SeraColors.textSecondary,
@@ -69,11 +73,10 @@ class _RewardsScreenState extends State<RewardsScreen> {
               _RewardCard(
                 reward: r,
                 icon: _iconFor(r.type),
+                l10n: l10n,
                 onTap: () {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('المكافآت دي لسه بتتجهز'),
-                    ),
+                    SnackBar(content: Text(l10n.rewardsStillPreparingSnack)),
                   );
                 },
               ),
@@ -81,7 +84,7 @@ class _RewardsScreenState extends State<RewardsScreen> {
             ],
           const SizedBox(height: SeraColors.spacingLg),
           Text(
-            'النقاط للاستخدام جوه التطبيق وملهاش قيمة نقدية.',
+            l10n.pointsNoCashValue,
             style: theme.textTheme.bodySmall?.copyWith(
               color: SeraColors.textSecondary,
             ),
@@ -97,11 +100,13 @@ class _RewardCard extends StatelessWidget {
   const _RewardCard({
     required this.reward,
     required this.icon,
+    required this.l10n,
     required this.onTap,
   });
 
   final RewardItem reward;
   final IconData icon;
+  final AppLocalizations l10n;
   final VoidCallback onTap;
 
   @override
@@ -149,7 +154,7 @@ class _RewardCard extends StatelessWidget {
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
-                            'قريبًا',
+                            l10n.languageComingSoon,
                             style: theme.textTheme.labelMedium?.copyWith(
                               color: SeraColors.blushPinkDeep,
                               fontWeight: FontWeight.w600,
@@ -165,11 +170,10 @@ class _RewardCard extends StatelessWidget {
                         color: SeraColors.textSecondary,
                       ),
                     ),
-                    // cost_points null → show NO cost
                     if (reward.costPoints != null) ...[
                       const SizedBox(height: 6),
                       Text(
-                        '${reward.costPoints} نقطة',
+                        '${reward.costPoints} ${l10n.pointsUnit}',
                         style: theme.textTheme.bodySmall,
                       ),
                     ],
@@ -179,7 +183,7 @@ class _RewardCard extends StatelessWidget {
                       width: double.infinity,
                       child: FilledButton(
                         onPressed: null,
-                        child: const Text('قريبًا'),
+                        child: Text(l10n.languageComingSoon),
                       ),
                     ),
                   ],

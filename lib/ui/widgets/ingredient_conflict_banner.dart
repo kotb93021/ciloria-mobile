@@ -95,9 +95,10 @@ class _ConflictCard extends StatelessWidget {
     final bg = SeraColors.warningAmberBg;
     final border = SeraColors.warningAmberBorder;
     final accentColor = SeraColors.warningAmberText;
+    final l10n = context.l10n;
     final footer = conflict.footer.trim().isNotEmpty
         ? conflict.footer.trim()
-        : 'دي نصيحة عامة، ومش بديل لرأي دكتور الجلدية.';
+        : l10n.conflictGuidanceFooter;
 
     return Container(
       margin: const EdgeInsets.only(bottom: SeraColors.spacingSm),

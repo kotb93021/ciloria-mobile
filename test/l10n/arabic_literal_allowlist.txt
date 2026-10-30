@@ -1,0 +1,8 @@
+# path — reason (one entry per allowed file containing Arabic-script literals outside lib/l10n/)
+# Only native-script picker labels, bilingual quiz data, currency unit names, and non-UI match keys.
+lib/utils/app_languages.dart — native-script language names + Arabic continue CTA on the language picker
+lib/utils/country_locale.dart — native-script country names on the country picker
+lib/utils/scan_copy_templates.dart — Arabic ingredient/match keys used for detection only (never shown as UI copy)
+lib/utils/skin_type_quiz.dart — bilingual quiz option pairs (labelAr + labelEn); locale picks at render time
+lib/utils/subscription_pricing.dart — native currency unit labels (جنيه/درهم/ريال) paired with English codes
+lib/data/api_service.dart — Arabic substrings matching legacy server error payloads (not UI copy)

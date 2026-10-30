@@ -1,19 +1,20 @@
 import 'dart:io' show Platform;
 
+import '../l10n/app_localizations.dart';
+
 /// Localized search query for nearby dermatology clinics (no GPS from our app).
-String dermatologyClinicSearchQuery({required bool isArabic}) => isArabic
-    ? 'عيادات جلدية قريبة'
-    : 'dermatology clinics near me';
+String dermatologyClinicSearchQuery(AppLocalizations l10n) =>
+    l10n.clinicMapsSearchQuery;
 
 /// Platform maps URI. Android uses geo intent; iOS uses Apple Maps web URL.
 ///
 /// Our app does **not** request location permission and does not read/send
 /// coordinates — the maps app resolves "near me" / geo:0,0 itself.
 Uri buildDermatologyClinicMapsUri({
-  required bool isArabic,
+  required AppLocalizations l10n,
   bool? isIos,
 }) {
-  final query = dermatologyClinicSearchQuery(isArabic: isArabic);
+  final query = dermatologyClinicSearchQuery(l10n);
   final encoded = Uri.encodeComponent(query);
   final ios = isIos ?? Platform.isIOS;
   if (ios) {

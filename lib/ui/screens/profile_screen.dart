@@ -83,7 +83,7 @@ class ProfileScreen extends StatelessWidget {
                   Icons.star_rounded,
                   color: colorScheme.primary,
                 ),
-                title: const Text('نقاطي'),
+                title: Text(l10n.myPointsTitle),
                 trailing: const Icon(Icons.chevron_right_rounded),
                 onTap: () {
                   Navigator.of(context).push(
@@ -99,7 +99,7 @@ class ProfileScreen extends StatelessWidget {
                   Icons.card_giftcard_rounded,
                   color: colorScheme.primary,
                 ),
-                title: const Text('المكافآت'),
+                title: Text(l10n.rewardsTitle),
                 trailing: const Icon(Icons.chevron_right_rounded),
                 onTap: () {
                   Navigator.of(context).push(

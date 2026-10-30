@@ -55,7 +55,7 @@ class _RoutineSafetyScreenState extends State<RoutineSafetyScreen> {
 
   Future<void> _openClinic() async {
     final l10n = context.l10n;
-    final ok = await openDermatologyClinicMaps(isArabic: l10n.isArabic);
+    final ok = await openDermatologyClinicMaps(l10n: l10n);
     if (!ok && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l10n.routineSafetyClinicOpenFailed)),

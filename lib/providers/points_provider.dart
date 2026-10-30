@@ -22,6 +22,7 @@ class PointsProvider extends ChangeNotifier {
   String? _error;
   String? _userId;
   String? _token;
+  String _languageCode = 'en';
 
   /// Process-local: last local day we attempted app_open.
   String? _appOpenSentDayKey;
@@ -56,12 +57,19 @@ class PointsProvider extends ChangeNotifier {
   String _cacheKey(String userId) => 'points_balance_cache_v1_$userId';
 
   /// Call after auth + profile are ready.
+  void setLanguageCode(String languageCode) {
+    final code = languageCode.trim().toLowerCase();
+    _languageCode = code.startsWith('ar') ? 'ar' : 'en';
+  }
+
   Future<void> bootstrap({
     required String token,
     required String userId,
+    String languageCode = 'en',
   }) async {
     _token = token;
     _userId = userId;
+    setLanguageCode(languageCode);
     await _loadCache(userId);
     // Fire-and-forget network refresh + app_open + queue flush.
     unawaited(_refreshInternal(silent: true));
@@ -113,7 +121,7 @@ class PointsProvider extends ChangeNotifier {
       }
     } catch (_) {
       if (!silent) {
-        _error = 'تعذّر تحميل النقاط';
+        _error = 'points_load_error';
       }
     } finally {
       _loading = false;
@@ -125,7 +133,10 @@ class PointsProvider extends ChangeNotifier {
     final token = _token;
     if (token == null) return;
     try {
-      _rewards = await _api.getRewards(token: token);
+      _rewards = await _api.getRewards(
+        token: token,
+        languageCode: _languageCode,
+      );
       _available = true;
       notifyListeners();
     } on ApiException catch (e) {
@@ -256,7 +267,7 @@ class PointsProvider extends ChangeNotifier {
     if (pointsJson == null) return;
     final summary = RoutinePointsSummary.fromJson(pointsJson);
     if (summary.awarded && summary.points > 0) {
-      _queueEarn(summary.points, 'روتين', eventTypeHint: 'routine');
+      _queueEarn(summary.points, 'routine', eventTypeHint: 'routine');
     }
     // Patch local balance if fields present
     if (_balance != null &&
@@ -296,7 +307,7 @@ class PointsProvider extends ChangeNotifier {
     _pendingEarns.clear();
     if (normal.isNotEmpty) {
       final total = normal.fold<int>(0, (a, b) => a + b.points);
-      final label = normal.length == 1 ? normal.first.label : 'نقاط';
+      final label = normal.length == 1 ? normal.first.label : 'points';
       onEarnFeedback?.call(total, label, isStreakMilestone: false);
     }
     for (final s in streak) {

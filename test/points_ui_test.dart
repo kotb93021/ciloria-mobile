@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nadara_mobile/l10n/app_localizations.dart';
 import 'package:nadara_mobile/models/points_models.dart';
 import 'package:nadara_mobile/providers/points_provider.dart';
 import 'package:nadara_mobile/ui/screens/my_points_screen.dart';
@@ -7,6 +9,28 @@ import 'package:nadara_mobile/ui/screens/rewards_screen.dart';
 import 'package:nadara_mobile/ui/theme.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+Widget _wrap(
+  Widget home, {
+  Locale locale = const Locale('ar'),
+  required PointsProvider points,
+}) {
+  return MaterialApp(
+    theme: SeraTheme.light,
+    locale: locale,
+    localizationsDelegates: const [
+      AppLocalizations.delegate,
+      GlobalMaterialLocalizations.delegate,
+      GlobalWidgetsLocalizations.delegate,
+      GlobalCupertinoLocalizations.delegate,
+    ],
+    supportedLocales: const [Locale('ar'), Locale('en')],
+    home: ChangeNotifierProvider<PointsProvider>.value(
+      value: points,
+      child: home,
+    ),
+  );
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -48,43 +72,23 @@ void main() {
 
   testWidgets('points chip at 320px textScale 1.3 RTL', (tester) async {
     final points = PointsProvider();
-    // Inject via cache-like path: set available by using a custom notifier field
-    // Use a wrapper that shows chip when balance set through public API after cache.
     await tester.pumpWidget(
       MediaQuery(
         data: const MediaQueryData(
           size: Size(320, 640),
           textScaler: TextScaler.linear(1.3),
         ),
-        child: MaterialApp(
-          theme: SeraTheme.light,
-          locale: const Locale('ar'),
-          builder: (context, child) => Directionality(
-            textDirection: TextDirection.rtl,
-            child: child!,
-          ),
-          home: ChangeNotifierProvider<PointsProvider>.value(
-            value: points,
-            child: const Scaffold(body: MyPointsScreen()),
-          ),
-        ),
+        child: _wrap(const MyPointsScreen(), points: points),
       ),
     );
     await tester.pump();
-    // Empty/unavailable — no crash at 320 / scale 1.3 / RTL
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('نقاطي shows data state', (tester) async {
+  testWidgets('نقاطي shows data state (ar)', (tester) async {
     final points = _SeededPointsProvider(sampleBalance());
     await tester.pumpWidget(
-      MaterialApp(
-        theme: SeraTheme.light,
-        home: ChangeNotifierProvider<PointsProvider>.value(
-          value: points,
-          child: const MyPointsScreen(),
-        ),
-      ),
+      _wrap(const MyPointsScreen(), points: points),
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
@@ -94,16 +98,27 @@ void main() {
     expect(find.textContaining('هدف الأسبوع'), findsOneWidget);
   });
 
+  testWidgets('My points shows English with Locale(en)', (tester) async {
+    final points = _SeededPointsProvider(sampleBalance());
+    await tester.pumpWidget(
+      _wrap(
+        const MyPointsScreen(),
+        locale: const Locale('en'),
+        points: points,
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.textContaining('pts'), findsWidgets);
+    expect(find.textContaining('Today'), findsWidgets);
+    expect(find.textContaining('نقطة'), findsNothing);
+    expect(find.textContaining('المكافآت'), findsNothing);
+  });
+
   testWidgets('نقاطي loading state', (tester) async {
     final points = _LoadingPointsProvider();
     await tester.pumpWidget(
-      MaterialApp(
-        theme: SeraTheme.light,
-        home: ChangeNotifierProvider<PointsProvider>.value(
-          value: points,
-          child: const MyPointsScreen(),
-        ),
-      ),
+      _wrap(const MyPointsScreen(), points: points),
     );
     await tester.pump();
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
@@ -112,13 +127,7 @@ void main() {
   testWidgets('نقاطي error state', (tester) async {
     final points = _ErrorPointsProvider();
     await tester.pumpWidget(
-      MaterialApp(
-        theme: SeraTheme.light,
-        home: ChangeNotifierProvider<PointsProvider>.value(
-          value: points,
-          child: const MyPointsScreen(),
-        ),
-      ),
+      _wrap(const MyPointsScreen(), points: points),
     );
     await tester.pumpAndSettle();
     expect(find.textContaining('حاولي تاني'), findsOneWidget);
@@ -138,13 +147,7 @@ void main() {
       }),
     ]);
     await tester.pumpWidget(
-      MaterialApp(
-        theme: SeraTheme.light,
-        home: ChangeNotifierProvider<PointsProvider>.value(
-          value: points,
-          child: const RewardsScreen(),
-        ),
-      ),
+      _wrap(const RewardsScreen(), points: points),
     );
     await tester.pumpAndSettle();
     expect(find.text('المكافآت لسه بتتجهز'), findsOneWidget);
@@ -152,6 +155,32 @@ void main() {
     expect(find.textContaining('نقطة'), findsNothing);
     final btn = tester.widget<FilledButton>(find.byType(FilledButton).first);
     expect(btn.onPressed, isNull);
+  });
+
+  testWidgets('Rewards screen English has no Arabic chrome', (tester) async {
+    final points = _RewardsPointsProvider([
+      RewardItem.fromJson({
+        'id': 1,
+        'title': 'Discount coupon',
+        'description': 'Coming soon',
+        'cost_points': null,
+        'type': 'coupon',
+        'coming_soon': true,
+        'active': true,
+        'min_level': 0,
+      }),
+    ]);
+    await tester.pumpWidget(
+      _wrap(
+        const RewardsScreen(),
+        locale: const Locale('en'),
+        points: points,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Rewards'), findsWidgets);
+    expect(find.textContaining('المكافآت'), findsNothing);
+    expect(find.textContaining('نقطة'), findsNothing);
   });
 }
 
@@ -178,9 +207,6 @@ class _LoadingPointsProvider extends PointsProvider {
 
   @override
   PointsBalance? get balance => null;
-
-  @override
-  Future<void> refresh() async {}
 }
 
 class _ErrorPointsProvider extends PointsProvider {
@@ -191,18 +217,18 @@ class _ErrorPointsProvider extends PointsProvider {
   PointsBalance? get balance => null;
 
   @override
-  String? get errorMessage => 'خطأ تجريبي';
-
-  @override
-  Future<void> refresh() async {}
+  String? get errorMessage => 'points_load_error';
 }
 
 class _RewardsPointsProvider extends PointsProvider {
-  _RewardsPointsProvider(this._items);
-  final List<RewardItem> _items;
+  _RewardsPointsProvider(this._rewards);
+  final List<RewardItem> _rewards;
 
   @override
-  List<RewardItem> get rewards => _items;
+  List<RewardItem> get rewards => _rewards;
+
+  @override
+  bool get isLoading => false;
 
   @override
   Future<void> loadRewards() async {}

@@ -176,7 +176,7 @@ class _PreviewView extends StatelessWidget {
         );
         unawaited(
           context.read<PointsProvider>().refreshAndAnnounceDelta(
-                label: 'سكان النهارده',
+                label: context.l10n.pointsMissionLabel('scan_daily'),
                 eventTypeHint: 'scan_daily',
               ),
         );

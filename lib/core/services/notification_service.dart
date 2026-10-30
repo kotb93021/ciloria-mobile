@@ -1,3 +1,4 @@
+import '../../l10n/app_localizations.dart';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -412,51 +413,15 @@ class NotificationService {
     required bool isEgyptian,
     String name = '',
   }) {
-    final trimmedName = name.trim();
-    final hasName = trimmedName.isNotEmpty;
-
-    if (!isArabic) {
-      final greeting = hasName ? 'Good morning, $trimmedName' : 'Good morning';
-      return (
-        morningTitle: 'Morning routine ☀️',
-        morningBody:
-            '$greeting 💕 Time for your Ciloria morning routine — a gentle start for glowing skin.',
-        eveningTitle: 'Evening routine 🌙',
-        eveningBody:
-            'Evening calm 🌙 Let your skin rest and renew with Ciloria’s nighttime routine.',
-      );
-    }
-
-    if (isEgyptian) {
-      final morningGreeting = hasName
-          ? 'صباح الخير يا $trimmedName'
-          : 'صباح الخير';
-      final eveningGreeting = hasName
-          ? 'مساء الهدوء يا $trimmedName'
-          : 'مساء الهدوء';
-      return (
-        morningTitle: 'روتين الصباح ☀️',
-        morningBody:
-            '$morningGreeting 💕 وقت روتين الصباح مع سيلوريا — خلي بالك ببشرتك وابدأي بخطوة لطيفة.',
-        eveningTitle: 'روتين المساء 🌙',
-        eveningBody:
-            '$eveningGreeting 🌙 خلّي بشرتك ترتاح وتتجدد مع روتين المساء من سيلوريا.',
-      );
-    }
-
-    final morningGreeting = hasName
-        ? 'صباح الخير يا $trimmedName'
-        : 'صباح الخير';
-    final eveningGreeting = hasName
-        ? 'مساء الهدوء يا $trimmedName'
-        : 'مساء الهدوء';
+    final l10n = AppLocalizations(Locale(isArabic ? 'ar' : 'en'));
+    final morningGreeting = l10n.notifMorningGreeting(name);
+    final eveningGreeting = l10n.notifEveningGreeting(name);
+    // Egyptian dialect currently shares MSA copy via l10n; dialect split can return later.
     return (
-      morningTitle: 'روتين الصباح ☀️',
-      morningBody:
-          '$morningGreeting 💕 حان وقت روتين الصباح مع سيلوريا — ابدئي بخطوة لطيفة لبشرة نضرة.',
-      eveningTitle: 'روتين المساء 🌙',
-      eveningBody:
-          '$eveningGreeting 🌙 دعينا بشرتكِ ترتاح وتتجدد مع روتين المساء من سيلوريا.',
+      morningTitle: l10n.notifMorningTitle,
+      morningBody: l10n.notifMorningBody(greeting: morningGreeting),
+      eveningTitle: l10n.notifEveningTitle,
+      eveningBody: l10n.notifEveningBody(greeting: eveningGreeting),
     );
   }
 
@@ -475,11 +440,10 @@ class NotificationService {
     await prefs.setString(_prefsCountryKey, resolvedCountry);
 
     final isArabic = languageCode.toLowerCase().startsWith('ar');
+    final tipL10n = AppLocalizations(Locale(isArabic ? 'ar' : 'en'));
     final body = (tipBody != null && tipBody.trim().isNotEmpty)
         ? tipBody.trim()
-        : (isArabic
-              ? 'نصيحتكِ اليومية من سيلوريا جاهزة — افتحي التطبيق لمعرفة ما يناسب بشرتكِ اليوم ✨'
-              : 'Your Ciloria daily tip is ready — open the app for today’s personalized advice ✨');
+        : tipL10n.notifDailyTipFallbackBody;
 
     final details = _notificationDetails(
       tipChannelId,
@@ -491,7 +455,7 @@ class NotificationService {
 
     await _plugin.zonedSchedule(
       id: dailyTipNotificationId,
-      title: isArabic ? 'نصيحة سيلوريا اليومية 💡' : 'Ciloria daily tip 💡',
+      title: AppLocalizations(Locale(isArabic ? 'ar' : 'en')).notifDailyTipTitle,
       body: body,
       scheduledDate: _nextInstanceOfTime(
         hour: dailyTipHour,
@@ -555,12 +519,8 @@ class NotificationService {
       }
       await _plugin.zonedSchedule(
         id: treatmentCourseNotificationBaseId + day,
-        title: isArabic
-            ? 'متابعة كورس البشرة 🪞'
-            : 'Treatment course check-in 🪞',
-        body: isArabic
-            ? 'كمّلي كورسكِ العلاجي — صوّري وجهكِ النهاردة عشان نتابع التطور ✨'
-            : 'Keep your glow course going — take today’s face photo to track progress ✨',
+        title: AppLocalizations(Locale(isArabic ? 'ar' : 'en')).notifCourseTitle,
+        body: AppLocalizations(Locale(isArabic ? 'ar' : 'en')).notifCourseBody,
         scheduledDate: scheduled,
         notificationDetails: details,
         androidScheduleMode: scheduleMode,
@@ -615,14 +575,9 @@ class NotificationService {
 
     final isArabic = languageCode.toLowerCase().startsWith('ar');
     final name = (firstName ?? '').trim();
-    final title = isArabic ? 'عيد ميلاد سعيد 🎂✨' : 'Happy Birthday 🎂✨';
-    final body = isArabic
-        ? (name.isEmpty
-              ? 'كل سنة وأنتِ أجمل 💕 بشرتك تستاهل احتفال لطيف مع سيلوريا 🌸🎉'
-              : 'كل سنة وأنتِ أجمل يا $name 💕 بشرتك تستاهل احتفال لطيف مع سيلوريا 🌸🎉')
-        : (name.isEmpty
-              ? 'Wishing you the softest glow today 💕 Your skin deserves a little celebration with Ciloria 🌸🎉'
-              : 'Happy birthday, $name 💕 Your skin deserves a little celebration with Ciloria 🌸🎉');
+    final l10n = AppLocalizations(Locale(isArabic ? 'ar' : 'en'));
+    final title = l10n.notifBirthdayTitle;
+    final body = l10n.notifBirthdayBody(name);
 
     final details = _notificationDetails(
       tipChannelId,

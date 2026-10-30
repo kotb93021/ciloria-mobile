@@ -110,9 +110,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     points.onEarnFeedback = (pts, label, {bool isStreakMilestone = false}) {
       if (!mounted) return;
       final reduce = MediaQuery.disableAnimationsOf(context);
+      final l10n = context.l10n;
+      final resolvedLabel = switch (label) {
+        'routine' => l10n.pointsRoutineLabel,
+        'points' => l10n.pointsGenericLabel,
+        _ => label,
+      };
       final text = isStreakMilestone
-          ? 'مبروك! سلسلة ${points.streakCurrent} أيام'
-          : '+$pts نقطة · $label';
+          ? l10n.pointsStreakMilestoneSnack(points.streakCurrent)
+          : l10n.pointsEarnSnack(pts, resolvedLabel);
       final messenger = ScaffoldMessenger.of(context);
       messenger.hideCurrentSnackBar();
       messenger.showSnackBar(
@@ -1239,7 +1245,8 @@ class _PointsChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final semantics = 'رصيدك $spendable نقطة، وسلسلتك $streak يوم';
+    final semantics =
+        context.l10n.pointsChipSemantics(spendable, streak);
     return Semantics(
       button: true,
       label: semantics,

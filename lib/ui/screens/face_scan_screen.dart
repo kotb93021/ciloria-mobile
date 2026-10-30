@@ -166,7 +166,7 @@ class _FaceScanScreenState extends State<FaceScanScreen> {
             );
         unawaited(
           context.read<PointsProvider>().refreshAndAnnounceDelta(
-                label: 'سكان النهارده',
+                label: context.l10n.pointsMissionLabel('scan_daily'),
                 eventTypeHint: 'scan_daily',
               ),
         );
@@ -388,7 +388,7 @@ class _FaceScanScreenState extends State<FaceScanScreen> {
                           message: skinAgeSupportMessage(
                             estimatedSkinAge: result.estimatedSkinAge,
                             chronologicalAge: chronologicalAge,
-                            isArabic: l10n.isArabic,
+                            l10n: l10n,
                           ),
                           label: l10n.faceScanSkinAgeLabel,
                           valueLabel: l10n.faceScanSkinAgeValue(

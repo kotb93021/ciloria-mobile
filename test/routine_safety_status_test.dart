@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nadara_mobile/l10n/app_localizations.dart';
 import 'package:nadara_mobile/utils/clinic_maps_launcher.dart';
 import 'package:nadara_mobile/utils/clinic_maps_uri.dart';
 import 'package:nadara_mobile/utils/routine_safety_status.dart';
 import 'package:nadara_mobile/utils/routine_windows.dart';
 import 'package:url_launcher/url_launcher.dart';
+
+final _ar = AppLocalizations(const Locale('ar'));
+final _en = AppLocalizations(const Locale('en'));
 
 void main() {
   group('deriveRoutineSafetyChipState', () {
@@ -66,21 +70,21 @@ void main() {
 
   group('clinic maps URI', () {
     test('Android geo URI', () {
-      final uri = buildDermatologyClinicMapsUri(isArabic: true, isIos: false);
+      final uri = buildDermatologyClinicMapsUri(l10n: _ar, isIos: false);
       expect(uri.scheme, 'geo');
       expect(uri.toString(), contains('q='));
       expect(uri.toString(), contains(Uri.encodeComponent('عيادات جلدية قريبة')));
     });
 
     test('iOS Apple Maps URI', () {
-      final uri = buildDermatologyClinicMapsUri(isArabic: false, isIos: true);
+      final uri = buildDermatologyClinicMapsUri(l10n: _en, isIos: true);
       expect(uri.scheme, 'https');
       expect(uri.host, 'maps.apple.com');
       expect(uri.queryParameters['q'], 'dermatology clinics near me');
     });
 
     test('Google Maps HTTPS fallback URI', () {
-      final uri = googleMapsSearchUri(isArabic: false);
+      final uri = googleMapsSearchUri(l10n: _en);
       expect(uri.scheme, 'https');
       expect(uri.host, 'www.google.com');
       expect(uri.path, '/maps/search/');
@@ -93,7 +97,7 @@ void main() {
     test('Android: geo success — no HTTPS fallback', () async {
       final launched = <Uri>[];
       final ok = await openDermatologyClinicMaps(
-        isArabic: true,
+        l10n: _ar,
         isIos: false,
         launcher: (uri, {LaunchMode mode = LaunchMode.platformDefault}) async {
           launched.add(uri);
@@ -108,7 +112,7 @@ void main() {
     test('Android: geo fails → Google Maps HTTPS', () async {
       final launched = <Uri>[];
       final ok = await openDermatologyClinicMaps(
-        isArabic: false,
+        l10n: _en,
         isIos: false,
         launcher: (uri, {LaunchMode mode = LaunchMode.platformDefault}) async {
           launched.add(uri);
@@ -123,7 +127,7 @@ void main() {
 
     test('Android: both fail → false (caller shows snackbar)', () async {
       final ok = await openDermatologyClinicMaps(
-        isArabic: true,
+        l10n: _ar,
         isIos: false,
         launcher: (uri, {LaunchMode mode = LaunchMode.platformDefault}) async =>
             false,
@@ -134,7 +138,7 @@ void main() {
     test('iOS: Apple Maps only — no Google fallback', () async {
       final launched = <Uri>[];
       final ok = await openDermatologyClinicMaps(
-        isArabic: false,
+        l10n: _en,
         isIos: true,
         launcher: (uri, {LaunchMode mode = LaunchMode.platformDefault}) async {
           launched.add(uri);
