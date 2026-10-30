@@ -1,4 +1,3 @@
-import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -10,6 +9,7 @@ import '../../providers/language_provider.dart';
 import '../../providers/profile_provider.dart';
 import '../../utils/subscription_pricing.dart';
 import '../theme.dart';
+import '../widgets/celebration_overlay.dart';
 import 'paymob_checkout_screen.dart';
 
 class SubscriptionScreen extends StatefulWidget {
@@ -23,7 +23,6 @@ class _SubscriptionScreenState extends State<SubscriptionScreen>
     with SingleTickerProviderStateMixin {
   final _promoController = TextEditingController();
   late final AnimationController _entrance;
-  late final ConfettiController _confetti;
 
   SubscriptionTier _selected = SubscriptionTier.vip;
   bool _yearly = false;
@@ -40,7 +39,6 @@ class _SubscriptionScreenState extends State<SubscriptionScreen>
       vsync: this,
       duration: const Duration(milliseconds: 900),
     )..forward();
-    _confetti = ConfettiController(duration: const Duration(seconds: 3));
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final userId = context.read<AuthProvider>().userId;
@@ -56,7 +54,6 @@ class _SubscriptionScreenState extends State<SubscriptionScreen>
   void dispose() {
     _promoController.dispose();
     _entrance.dispose();
-    _confetti.dispose();
     super.dispose();
   }
 
@@ -178,7 +175,6 @@ class _SubscriptionScreenState extends State<SubscriptionScreen>
       return;
     }
 
-    _confetti.play();
     await showDialog<void>(
       context: context,
       barrierDismissible: false,
@@ -212,25 +208,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen>
                 ),
               ],
             ),
-            IgnorePointer(
-              child: ConfettiWidget(
-                confettiController: _confetti,
-                blastDirectionality: BlastDirectionality.explosive,
-                shouldLoop: false,
-                colors: const [
-                  SeraColors.primaryPink,
-                  SeraColors.sageGreen,
-                  SeraColors.vipGold,
-                  SeraColors.lightPink,
-                  SeraColors.darkSage,
-                ],
-                numberOfParticles: 28,
-                maxBlastForce: 24,
-                minBlastForce: 8,
-                emissionFrequency: 0.08,
-                gravity: 0.18,
-              ),
-            ),
+            CelebrationOverlay.subscription(),
           ],
         );
       },

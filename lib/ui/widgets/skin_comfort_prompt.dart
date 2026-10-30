@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../theme.dart';
+import 'celebration_overlay.dart';
 
 /// Optional post-checklist comfort check — Skip always available.
 /// Returns `false` = comfortable, `true` = irritated, `null` = skipped.
@@ -55,7 +56,16 @@ Future<bool?> showSkinComfortPrompt(BuildContext context) {
               ),
               const SizedBox(height: 20),
               FilledButton(
-                onPressed: () => Navigator.pop(ctx, false),
+                onPressed: () {
+                  // Visual only — once per answer; never for irritated.
+                  insertCelebrationOverlay(
+                    ctx,
+                    duration: CelebrationOverlay.defaultDuration,
+                    intensity: 0.85,
+                    playHaptic: true,
+                  );
+                  Navigator.pop(ctx, false);
+                },
                 style: FilledButton.styleFrom(
                   minimumSize: const Size.fromHeight(48),
                   backgroundColor: SeraColors.sageGreen,
