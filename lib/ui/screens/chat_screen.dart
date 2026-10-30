@@ -5,6 +5,7 @@ import 'dart:async';
 
 import '../../data/api_service.dart';
 import '../../l10n/app_localizations.dart';
+import '../../models/chat_context.dart';
 import '../../models/chat_models.dart';
 import '../../models/subscription_tier.dart';
 import '../../providers/auth_provider.dart';
@@ -14,20 +15,34 @@ import '../theme.dart';
 import '../widgets/ciloria_typing_indicator.dart';
 import 'subscription_screen.dart';
 
+/// Opens the grounded source (scan report, routine, hub). Return false if gone.
+typedef ChatContextSourceOpener = Future<bool> Function();
+
 /// Ciloria AI chat v2 — quota-aware composer with soft Free / exhausted gates.
 class ChatScreen extends StatefulWidget {
   const ChatScreen({
     super.key,
     this.source = ChatSource.home,
     this.contextId,
+    this.chatContext = ChatContext.none,
+    this.onOpenContextSource,
     this.apiService,
     this.initialStatus,
     this.initialMessages,
     this.initialComposerText,
+    this.initialGreeting,
+    this.initialSuggestions,
   });
 
   final ChatSource source;
   final int? contextId;
+
+  /// PROMPT 34B — grounded feature context (may be cleared by the chip ×).
+  final ChatContext chatContext;
+
+  /// Tap the context chip → open source. False ⇒ drop to general chat.
+  final ChatContextSourceOpener? onOpenContextSource;
+
   final ApiService? apiService;
 
   /// Test / preview overrides (skip network when set).
@@ -36,6 +51,10 @@ class ChatScreen extends StatefulWidget {
 
   /// Prefills the composer (editable). Never auto-sends.
   final String? initialComposerText;
+
+  /// Test seam — skip status fetch greeting when set with [initialStatus].
+  final String? initialGreeting;
+  final List<String>? initialSuggestions;
 
   @override
   State<ChatScreen> createState() => ChatScreenState();
@@ -63,10 +82,43 @@ class ChatScreenState extends State<ChatScreen> {
   /// Optimistic user bubble text — restored to composer on failure.
   String? _pendingUserText;
 
+  late ChatContext _activeContext;
+  String? _greetingText;
+  List<String> _suggestionTexts = const [];
+
+  ChatSource get _effectiveSource {
+    if (_activeContext.isGrounded) {
+      return _activeContext.chatSource;
+    }
+    return widget.source;
+  }
+
   @override
   void initState() {
     super.initState();
     _api = widget.apiService ?? ApiService();
+    _activeContext = widget.chatContext.sourceExists
+        ? widget.chatContext
+        : ChatContext.none;
+    // Legacy: source + contextId without ChatContext.
+    if (!_activeContext.isGrounded &&
+        widget.contextId != null &&
+        widget.contextId! > 0) {
+      if (widget.source == ChatSource.productScan) {
+        _activeContext = ChatContext(
+          kind: ChatContextKind.productScan,
+          id: widget.contextId,
+          label: '',
+        );
+      } else if (widget.source == ChatSource.faceScan ||
+          widget.source == ChatSource.treatment) {
+        _activeContext = ChatContext(
+          kind: ChatContextKind.faceScan,
+          id: widget.contextId,
+          label: '',
+        );
+      }
+    }
     final draft = (widget.initialComposerText ?? '').trim();
     if (draft.isNotEmpty) {
       _composer.text = draft;
@@ -75,9 +127,67 @@ class ChatScreenState extends State<ChatScreen> {
     if (widget.initialStatus != null) {
       _status = widget.initialStatus;
       _messages.addAll(widget.initialMessages ?? const []);
+      _greetingText = widget.initialGreeting;
+      _suggestionTexts = widget.initialSuggestions ?? const [];
+      if (_greetingText == null || _suggestionTexts.isEmpty) {
+        // Resolve local fallback after first frame (needs l10n).
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          _applyGreetingFallbackIfNeeded();
+        });
+      }
       _loading = false;
     } else {
       WidgetsBinding.instance.addPostFrameCallback((_) => _bootstrap());
+    }
+  }
+
+  void _applyGreetingFallbackIfNeeded() {
+    final l10n = context.l10n;
+    final source = _effectiveSource.apiValue;
+    final label = _chipLabel(l10n);
+    setState(() {
+      _greetingText ??= l10n.chatContextGreetingFallback(source, label);
+      if (_suggestionTexts.isEmpty) {
+        _suggestionTexts = l10n.chatSuggestedQuestions(source);
+      }
+    });
+  }
+
+  String _chipLabel(AppLocalizations l10n) {
+    if (!_activeContext.isGrounded) return '';
+    final raw = _activeContext.label.trim();
+    switch (_activeContext.kind) {
+      case ChatContextKind.productScan:
+        return raw.isEmpty ? l10n.chatContextProductFallbackLabel : raw;
+      case ChatContextKind.faceScan:
+        return l10n.chatContextFaceScanLabel;
+      case ChatContextKind.ownedRoutine:
+        return l10n.chatContextRoutineLabel;
+      case ChatContextKind.safetyHub:
+        return l10n.chatContextSafetyHubLabel;
+      case ChatContextKind.dailyTip:
+        return l10n.chatContextDailyTipLabel;
+      case ChatContextKind.none:
+        return '';
+    }
+  }
+
+  void _clearContext() {
+    setState(() => _activeContext = ChatContext.none);
+    _applyGreetingFallbackIfNeeded();
+  }
+
+  Future<void> _openContextSource() async {
+    final opener = widget.onOpenContextSource;
+    if (opener == null) return;
+    final ok = await opener();
+    if (!mounted) return;
+    if (!ok) {
+      setState(() {
+        _activeContext = ChatContext.none;
+      });
+      _applyGreetingFallbackIfNeeded();
     }
   }
 
@@ -147,20 +257,38 @@ class ChatScreenState extends State<ChatScreen> {
       return;
     }
     try {
+      final grounded = _activeContext.isGrounded;
       final statusJson = await _api.fetchChatStatus(
         token: token,
         languageCode: languageCode,
+        contextType: grounded ? _activeContext.apiType : null,
+        contextId: grounded ? _activeContext.id : null,
       );
       final histJson = await _api.fetchChatHistory(
         token: token,
         languageCode: languageCode,
       );
       if (!mounted) return;
+      final status = ChatStatus.fromJson(statusJson);
+      final serverGreeting = status.greeting;
+      final serverQs = status.suggestedQuestions
+          .map((e) => e['text'] ?? '')
+          .where((t) => t.trim().isNotEmpty)
+          .toList();
+      final l10n = context.l10n;
+      final sourceApi = _effectiveSource.apiValue;
+      final label = _chipLabel(l10n);
       setState(() {
-        _status = ChatStatus.fromJson(statusJson);
+        _status = status;
         _messages
           ..clear()
           ..addAll(histJson.map(ChatHistoryMessage.fromJson));
+        _greetingText = (serverGreeting != null && serverGreeting.isNotEmpty)
+            ? serverGreeting
+            : l10n.chatContextGreetingFallback(sourceApi, label);
+        _suggestionTexts = serverQs.isNotEmpty
+            ? serverQs
+            : l10n.chatSuggestedQuestions(sourceApi);
         _loading = false;
         _bannerError = null;
       });
@@ -253,7 +381,7 @@ class ChatScreenState extends State<ChatScreen> {
           messageId: 0,
           role: 'user',
           text: text,
-          source: widget.source.apiValue,
+          source: _effectiveSource.apiValue,
           createdAt: now,
         ),
       );
@@ -262,11 +390,14 @@ class ChatScreenState extends State<ChatScreen> {
     _beginTypingWait();
 
     try {
+      final ctx = _activeContext;
       final resultJson = await _api.sendChatMessage(
         token: token,
         message: text,
-        source: widget.source.apiValue,
-        contextId: widget.contextId,
+        source: _effectiveSource.apiValue,
+        contextId: ctx.id ?? widget.contextId,
+        context: ctx.toApiContext(),
+        clientContext: ctx.toClientContextPayload(),
         languageCode: context.l10n.locale.languageCode,
       );
       if (!mounted) return;
@@ -286,19 +417,15 @@ class ChatScreenState extends State<ChatScreen> {
             messageId: result.messageId ?? 0,
             role: 'assistant',
             text: result.reply,
-            source: widget.source.apiValue,
+            source: _effectiveSource.apiValue,
             createdAt: DateTime.now(),
           ),
         );
-        _status = ChatStatus(
+        _status = status.copyWith(
           allowed: result.remaining > 0,
-          tier: status.tier,
           dailyLimit: result.dailyLimit,
           used: result.dailyLimit - result.remaining,
           remaining: result.remaining,
-          resetsAt: status.resetsAt,
-          requiredTier: status.requiredTier,
-          dayBoundary: status.dayBoundary,
         );
       });
       _scrollToEnd();
@@ -522,26 +649,50 @@ class ChatScreenState extends State<ChatScreen> {
       return pane;
     }
 
-    final itemCount = _messages.length + (_showTyping ? 1 : 0);
+    final showGreeting =
+        (_greetingText ?? '').trim().isNotEmpty && _messages.isEmpty;
+    // greeting (+optional) + messages + typing
+    final greetingSlots = showGreeting ? 1 : 0;
+    final itemCount =
+        greetingSlots + _messages.length + (_showTyping ? 1 : 0);
     return Column(
       children: [
+        if (_activeContext.isGrounded)
+          _ContextChipBar(
+            label: l10n.chatTalkingAbout(_chipLabel(l10n)),
+            openTooltip: l10n.chatContextOpenSourceTooltip,
+            closeTooltip: l10n.chatContextChipCloseTooltip,
+            onOpen: widget.onOpenContextSource == null
+                ? null
+                : _openContextSource,
+            onClear: _clearContext,
+          ),
         Expanded(
           child: ListView.builder(
             controller: _scroll,
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
             itemCount: itemCount,
             itemBuilder: (context, index) {
-              if (_showTyping && index == _messages.length) {
+              if (showGreeting && index == 0) {
+                return _GreetingBubble(
+                  label: l10n.chatAiAssistantLabel,
+                  text: _greetingText!,
+                );
+              }
+              final msgIndex = index - greetingSlots;
+              if (_showTyping && msgIndex == _messages.length) {
                 return CiloriaTypingIndicator(showSlowHint: _showSlowHint);
               }
-              final msg = _messages[index];
+              final msg = _messages[msgIndex];
               return _Bubble(message: msg);
             },
           ),
         ),
         if (!_sending)
           _SuggestedChips(
-            questions: l10n.chatSuggestedQuestions(widget.source.apiValue),
+            questions: _suggestionTexts.isNotEmpty
+                ? _suggestionTexts
+                : l10n.chatSuggestedQuestions(_effectiveSource.apiValue),
             onTap: _fillComposer,
           ),
         _ComposerBar(
@@ -552,6 +703,136 @@ class ChatScreenState extends State<ChatScreen> {
           onSend: _send,
         ),
       ],
+    );
+  }
+}
+
+class _ContextChipBar extends StatelessWidget {
+  const _ContextChipBar({
+    required this.label,
+    required this.openTooltip,
+    required this.closeTooltip,
+    required this.onOpen,
+    required this.onClear,
+  });
+
+  final String label;
+  final String openTooltip;
+  final String closeTooltip;
+  final VoidCallback? onOpen;
+  final VoidCallback onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+      child: Material(
+        color: SeraColors.lightPink,
+        borderRadius: BorderRadius.circular(SeraColors.radiusSm),
+        child: InkWell(
+          onTap: onOpen,
+          borderRadius: BorderRadius.circular(SeraColors.radiusSm),
+          child: Padding(
+            padding: const EdgeInsetsDirectional.only(
+              start: 12,
+              end: 4,
+              top: 6,
+              bottom: 6,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: SeraColors.blushPinkDeep,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                if (onOpen != null)
+                  IconButton(
+                    tooltip: openTooltip,
+                    onPressed: onOpen,
+                    icon: const Icon(Icons.open_in_new_rounded, size: 18),
+                    color: SeraColors.blushPinkDeep,
+                    visualDensity: VisualDensity.compact,
+                    constraints: const BoxConstraints(
+                      minWidth: 40,
+                      minHeight: 40,
+                    ),
+                  ),
+                IconButton(
+                  tooltip: closeTooltip,
+                  onPressed: onClear,
+                  icon: const Icon(Icons.close_rounded, size: 18),
+                  color: SeraColors.textSecondary,
+                  visualDensity: VisualDensity.compact,
+                  constraints: const BoxConstraints(
+                    minWidth: 40,
+                    minHeight: 40,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _GreetingBubble extends StatelessWidget {
+  const _GreetingBubble({
+    required this.label,
+    required this.text,
+  });
+
+  final String label;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: MediaQuery.sizeOf(context).width * 0.86,
+        ),
+        child: Container(
+          margin: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(
+            color: SeraColors.aiBubble,
+            borderRadius: BorderRadius.circular(SeraColors.radiusSm),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: SeraColors.blushPinkDeep,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                text,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: SeraColors.textBody,
+                  fontSize: 13.5,
+                  height: 1.35,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

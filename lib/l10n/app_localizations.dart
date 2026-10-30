@@ -2680,6 +2680,74 @@ class AppLocalizations {
   String get chatAskAboutTip =>
       isArabic ? 'اسألي سيلوريا' : 'Ask Ciloria';
 
+  String get chatAskAboutSafetyHub => isArabic
+      ? 'اسألي سيلوريا عن مركز الروتين'
+      : 'Ask Ciloria about the safety hub';
+
+  /// Context chip — "Talking about: …"
+  String chatTalkingAbout(String label) => isArabic
+      ? 'نتحدث عن: $label'
+      : 'Talking about: $label';
+
+  String get chatContextChipCloseTooltip =>
+      isArabic ? 'إزالة السياق' : 'Clear context';
+
+  String get chatContextOpenSourceTooltip =>
+      isArabic ? 'فتح المصدر' : 'Open source';
+
+  /// Greeting bubble label — AI disclosure (unchanged medical line stays above).
+  String get chatAiAssistantLabel => isArabic
+      ? 'سيلوريا · مساعدة بالذكاء الاصطناعي'
+      : 'Ciloria · AI assistant';
+
+  String get chatContextFaceScanLabel =>
+      isArabic ? 'فحص الوجه' : 'face scan';
+
+  String get chatContextRoutineLabel =>
+      isArabic ? 'الروتين' : 'routine';
+
+  String get chatContextSafetyHubLabel =>
+      isArabic ? 'مركز سلامة الروتين' : 'routine safety hub';
+
+  String get chatContextDailyTipLabel =>
+      isArabic ? 'نصيحة اليوم' : 'daily tip';
+
+  String get chatContextProductFallbackLabel =>
+      isArabic ? 'المنتج' : 'this product';
+
+  /// Local greeting fallbacks when the backend omits greeting (old APK/server).
+  String chatContextGreetingFallback(String source, String objectName) {
+    final name = objectName.trim().isEmpty
+        ? chatContextProductFallbackLabel
+        : objectName.trim();
+    switch (source) {
+      case 'product_scan':
+        return isArabic
+            ? 'شايفة مسح «$name». اسألي عن أي حاجة في المنتج ده.'
+            : 'I can see your scan of $name. Ask me anything about this product.';
+      case 'face_scan':
+        return isArabic
+            ? 'عندي ملخص مسح وجهكِ الأخير. تحبي تسألي عن إيه؟'
+            : 'I have your latest face-scan summary. What would you like to know?';
+      case 'owned_routine':
+        return isArabic
+            ? 'شايفة الروتين المبني من منتجاتكِ. نبص على إيه؟'
+            : 'I can see the routine built from your products. What should we look at?';
+      case 'safety_hub':
+        return isArabic
+            ? 'معاكي في مركز سلامة الروتين. تحبي نراجع إيه؟'
+            : "I'm with you on the routine safety hub. What do you want to check?";
+      case 'daily_tip':
+        return isArabic
+            ? 'بخصوص نصيحة اليوم — تحبي نتعمّق في إيه؟'
+            : "About today's tip — what would you like to dig into?";
+      default:
+        return isArabic
+            ? 'أهلاً — موجودة لأسئلة العناية ببشرتكِ.'
+            : "Hi — I'm here for your skincare questions.";
+    }
+  }
+
   List<String> chatSuggestedQuestions(String source) {
     switch (source) {
       case 'owned_routine':
@@ -2729,6 +2797,18 @@ class AppLocalizations {
                 'Explain today’s tip a bit more',
                 'How do I apply this tip in my routine?',
                 'If my skin is sensitive, what should I tweak?',
+              ];
+      case 'safety_hub':
+        return isArabic
+            ? const [
+                'حالة المركز معناها إيه؟',
+                'قولي عن المكونات المشتبه فيها.',
+                'فيه نصائح استخدام ألتزم بيها؟',
+              ]
+            : const [
+                'What does my hub status mean?',
+                'Tell me about my suspect ingredients.',
+                'Any usage tips I should follow?',
               ];
       default:
         return isArabic

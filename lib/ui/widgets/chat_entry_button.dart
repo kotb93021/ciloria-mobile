@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../models/chat_context.dart';
 import '../../models/chat_models.dart';
 import '../../models/subscription_tier.dart';
 import '../../providers/profile_provider.dart';
@@ -14,6 +15,9 @@ class ChatEntryButton extends StatelessWidget {
     super.key,
     required this.source,
     this.contextId,
+    this.chatContext = ChatContext.none,
+    this.onOpenContextSource,
+    this.initialComposerText,
     this.label,
     this.iconOnly = false,
     this.compact = false,
@@ -21,16 +25,38 @@ class ChatEntryButton extends StatelessWidget {
 
   final ChatSource source;
   final int? contextId;
+
+  /// PROMPT 34B — grounded feature context for this entry.
+  final ChatContext chatContext;
+  final ChatContextSourceOpener? onOpenContextSource;
+  final String? initialComposerText;
+
   final String? label;
   final bool iconOnly;
   final bool compact;
 
   Future<void> _open(BuildContext context) async {
+    final ctx = chatContext.isGrounded
+        ? chatContext
+        : (contextId != null && contextId! > 0
+            ? ChatContext(
+                kind: source == ChatSource.faceScan ||
+                        source == ChatSource.treatment
+                    ? ChatContextKind.faceScan
+                    : source == ChatSource.productScan
+                        ? ChatContextKind.productScan
+                        : ChatContextKind.none,
+                id: contextId,
+              )
+            : ChatContext.none);
     await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
         builder: (_) => ChatScreen(
-          source: source,
-          contextId: contextId,
+          source: ctx.isGrounded ? ctx.chatSource : source,
+          contextId: ctx.id ?? contextId,
+          chatContext: ctx,
+          onOpenContextSource: onOpenContextSource,
+          initialComposerText: initialComposerText,
         ),
       ),
     );
