@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../models/routine.dart';
+import '../../models/scan_history_item.dart';
 import '../theme.dart';
 import 'ingredient_conflict_banner.dart';
 
@@ -10,6 +11,7 @@ Future<void> showOwnedProductsRoutineDialog(
   BuildContext context, {
   required Routine routine,
   required Future<void> Function() onAskCiloria,
+  Future<void> Function(int scanId)? onOpenLeftOutScan,
 }) {
   return showDialog<void>(
     context: context,
@@ -21,6 +23,7 @@ Future<void> showOwnedProductsRoutineDialog(
           await onAskCiloria();
         },
         onClose: () => Navigator.of(dialogContext).pop(),
+        onOpenLeftOutScan: onOpenLeftOutScan,
       );
     },
   );
@@ -32,11 +35,19 @@ class OwnedProductsRoutineDialog extends StatefulWidget {
     required this.routine,
     required this.onAskCiloria,
     required this.onClose,
+    this.onOpenLeftOutScan,
+    this.onOpenScanReport,
   });
 
   final Routine routine;
   final VoidCallback onAskCiloria;
   final VoidCallback onClose;
+
+  /// Prefer this when opening a left-out product's scan by id.
+  final Future<void> Function(int scanId)? onOpenLeftOutScan;
+
+  /// Test seam: receives a stub [ScanHistoryItem] when [onOpenLeftOutScan] is null.
+  final Future<void> Function(ScanHistoryItem item)? onOpenScanReport;
 
   @override
   State<OwnedProductsRoutineDialog> createState() =>
@@ -59,11 +70,48 @@ class _OwnedProductsRoutineDialogState
         .map((m) => l10n.routineCategoryLabel(m.key))
         .take(3)
         .join(', ');
-    final soft = missing.any((m) => m.uncertain);
+    final soft = missing.any(
+      (m) => m.uncertain || m.reasonCode == 'maybe_unknown',
+    );
     if (soft) {
       return l10n.ownedProductsMissingSummaryUncertain(labels);
     }
     return l10n.ownedProductsMissingSummary(labels);
+  }
+
+  String _reasonText(AppLocalizations l10n, RoutineMissingCategory item) {
+    final label = l10n.routineCategoryLabel(item.key);
+    final coded = l10n.ownedProductsMissingReason(item.reasonCode, label);
+    if (coded.trim().isNotEmpty) {
+      return coded;
+    }
+    return item.reasonShort.trim();
+  }
+
+  Future<void> _openLeftOut(int scanId) async {
+    final byId = widget.onOpenLeftOutScan;
+    if (byId != null) {
+      await byId(scanId);
+      return;
+    }
+    final byItem = widget.onOpenScanReport;
+    if (byItem != null) {
+      await byItem(
+        ScanHistoryItem(
+          scanId: scanId,
+          productLabel: 'Scan #$scanId',
+          ingredientsText: '',
+          skinType: '',
+          compatibilityScore: 0,
+          safetyScore: 0,
+          skinTypeCompatibility: false,
+          harmfulIngredients: const [],
+          medicalVerdict: '',
+          recommendedAlternatives: const [],
+          scanDate: DateTime.fromMillisecondsSinceEpoch(0),
+        ),
+      );
+    }
   }
 
   @override
@@ -131,7 +179,8 @@ class _OwnedProductsRoutineDialogState
                               const SizedBox(height: 8),
                               Text(
                                 l10n.routineCategoryLabel(item.key) +
-                                    (item.uncertain
+                                    (item.uncertain ||
+                                            item.reasonCode == 'maybe_unknown'
                                         ? ' (${l10n.ownedProductsMissingUncertainHint})'
                                         : ''),
                                 style: theme.textTheme.titleSmall?.copyWith(
@@ -140,18 +189,39 @@ class _OwnedProductsRoutineDialogState
                                 ),
                                 softWrap: true,
                               ),
-                              if (item.reasonShort.trim().isNotEmpty)
-                                Padding(
-                                  padding: const EdgeInsets.only(top: 2),
-                                  child: Text(
-                                    item.reasonShort,
-                                    style: theme.textTheme.bodySmall?.copyWith(
-                                      color: SeraColors.textSecondary,
-                                      height: 1.35,
+                              Builder(
+                                builder: (_) {
+                                  final reason = _reasonText(l10n, item);
+                                  if (reason.isEmpty) {
+                                    return const SizedBox.shrink();
+                                  }
+                                  return Padding(
+                                    padding: const EdgeInsets.only(top: 2),
+                                    child: Text(
+                                      reason,
+                                      style:
+                                          theme.textTheme.bodySmall?.copyWith(
+                                        color: SeraColors.textSecondary,
+                                        height: 1.35,
+                                      ),
+                                      softWrap: true,
                                     ),
-                                    softWrap: true,
+                                  );
+                                },
+                              ),
+                              if (item.reasonCode == 'left_out_by_scan')
+                                for (final scanId in item.leftOutIds)
+                                  ListTile(
+                                    contentPadding: EdgeInsets.zero,
+                                    dense: true,
+                                    title: Text(
+                                      l10n.ownedProductsLeftOutRow(scanId),
+                                      softWrap: true,
+                                    ),
+                                    trailing:
+                                        const Icon(Icons.chevron_right),
+                                    onTap: () => _openLeftOut(scanId),
                                   ),
-                                ),
                               if (item.guidance != null &&
                                   item.guidance!.lookFor.isNotEmpty) ...[
                                 const SizedBox(height: 4),

@@ -1692,6 +1692,27 @@ class AppLocalizations {
   String get ownedProductsMissingUncertainHint =>
       isArabic ? 'ممكن يكون ناقص' : 'might be missing';
 
+  /// PROMPT 31A — wording keyed by server reason_code (feminine Arabic).
+  /// TODO(expert-review): missing-category reason_code copy.
+  String ownedProductsMissingReason(String reasonCode, String categoryLabel) {
+    switch (reasonCode) {
+      case 'none_owned':
+        return isArabic
+            ? 'مفيش $categoryLabel في الروتين ده لسه'
+            : "You don't have a $categoryLabel in this routine yet";
+      case 'left_out_by_scan':
+        return isArabic
+            ? '$categoryLabel عندكِ ما عدّاش فحصه، عشان كده مش موجود في الروتين — وإيه تدوري عليه'
+            : "Your $categoryLabel didn't pass its scan, so it isn't included — here's what to look for";
+      case 'maybe_unknown':
+        return isArabic
+            ? 'ممكن يكون $categoryLabel ناقص — منقدرش نحدد نوع بعض منتجاتكِ'
+            : "A $categoryLabel might be missing — we couldn't tell what some of your products are";
+      default:
+        return '';
+    }
+  }
+
   String get ownedProductsShowMore =>
       isArabic ? 'عرض المزيد' : 'Show more';
 

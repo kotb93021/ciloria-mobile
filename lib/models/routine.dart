@@ -58,6 +58,8 @@ class RoutineMissingCategory {
     this.reasonShort = '',
     this.guidance,
     this.uncertain = false,
+    this.reasonCode = '',
+    this.leftOutIds = const [],
   });
 
   final String key;
@@ -65,6 +67,13 @@ class RoutineMissingCategory {
   final String reasonShort;
   final ScanGuidance? guidance;
   final bool uncertain;
+
+  /// PROMPT 30B/31A additive — empty when legacy backend omits the field.
+  /// Values: none_owned | left_out_by_scan | maybe_unknown
+  final String reasonCode;
+
+  /// Scan ids of excluded products whose category equals this missing key.
+  final List<int> leftOutIds;
 
   factory RoutineMissingCategory.fromJson(Map<String, dynamic> json) {
     final rawGuidance = json['guidance'];
@@ -75,6 +84,7 @@ class RoutineMissingCategory {
         guidance = null;
       }
     }
+    final leftRaw = json['left_out_ids'] ?? json['leftOutIds'];
     return RoutineMissingCategory(
       key: (json['key'] ?? '').toString(),
       required: json['required'] != false,
@@ -82,6 +92,15 @@ class RoutineMissingCategory {
           .toString(),
       guidance: guidance,
       uncertain: json['uncertain'] == true,
+      reasonCode: (json['reason_code'] ?? json['reasonCode'] ?? '')
+          .toString()
+          .trim(),
+      leftOutIds: leftRaw is List
+          ? leftRaw
+              .map((e) => (e as num?)?.toInt() ?? int.tryParse('$e') ?? 0)
+              .where((e) => e > 0)
+              .toList()
+          : const [],
     );
   }
 }

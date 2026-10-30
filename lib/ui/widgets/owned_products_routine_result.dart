@@ -71,6 +71,7 @@ class OwnedProductsRoutineResultBodyState
       context,
       routine: widget.routine,
       onAskCiloria: () => _openChat(_prefillText(context.l10n)),
+      onOpenLeftOutScan: _openExcludedScan,
     );
   }
 
