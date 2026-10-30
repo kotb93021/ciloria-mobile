@@ -16,6 +16,7 @@ import '../../providers/language_provider.dart';
 import '../../providers/points_provider.dart';
 import '../../providers/profile_provider.dart';
 import '../../providers/treatment_course_provider.dart';
+import '../../utils/chat_context_builders.dart';
 import '../../utils/feature_gate.dart';
 import '../../utils/skin_age_copy.dart';
 import '../theme.dart';
@@ -456,6 +457,14 @@ class _FaceScanScreenState extends State<FaceScanScreen> {
                         contextId: result.faceScanId > 0
                             ? result.faceScanId
                             : null,
+                        chatContext: buildFaceScanChatContext(
+                          faceScanId: result.faceScanId,
+                        ),
+                        onOpenContextSource: () async {
+                          if (!context.mounted) return false;
+                          Navigator.of(context).pop();
+                          return true;
+                        },
                         label: l10n.chatAskAboutFaceScan,
                       ),
                     ],

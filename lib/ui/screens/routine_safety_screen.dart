@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../models/chat_models.dart';
 import '../../models/ingredient_conflict.dart';
 import '../../models/subscription_tier.dart';
 import '../../providers/auth_provider.dart';
@@ -11,8 +12,10 @@ import '../../providers/profile_provider.dart';
 import '../../providers/routine_provider.dart';
 import '../../providers/routine_safety_provider.dart';
 import '../../providers/scan_history_provider.dart';
+import '../../utils/chat_context_builders.dart';
 import '../../utils/clinic_maps_launcher.dart';
 import '../theme.dart';
+import '../widgets/chat_entry_button.dart';
 import '../widgets/feature_gate_widget.dart';
 import '../widgets/irritated_now_sheet.dart';
 import '../widgets/irritation_notice_card.dart';
@@ -192,6 +195,28 @@ class _RoutineSafetyScreenState extends State<RoutineSafetyScreen> {
                 minimumSize: const Size.fromHeight(48),
               ),
               child: Text(l10n.routineSafetyIrritatedNowCta),
+            ),
+            const SizedBox(height: SeraColors.spacingMd),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: ChatEntryButton(
+                source: ChatSource.safetyHub,
+                chatContext: buildSafetyHubChatContext(
+                  status: safety.chipState(
+                    hasIrritationFinding: irritation.topFinding != null,
+                  ),
+                  suspectNames: irritation.suspectIngredients,
+                  coverageChecked: safety.result.checkedCount,
+                  coverageTotal: safety.result.totalConsidered,
+                ),
+                onOpenContextSource: () async {
+                  if (!context.mounted) return false;
+                  Navigator.of(context).pop();
+                  return true;
+                },
+                label: l10n.chatAskAboutSafetyHub,
+                compact: true,
+              ),
             ),
             const SizedBox(height: SeraColors.spacingLg),
             OutlinedButton.icon(

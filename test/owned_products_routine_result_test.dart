@@ -6,7 +6,6 @@ import 'package:nadara_mobile/models/chat_models.dart';
 import 'package:nadara_mobile/models/ingredient_conflict.dart';
 import 'package:nadara_mobile/models/routine.dart';
 import 'package:nadara_mobile/models/scan_analysis_result.dart';
-import 'package:nadara_mobile/models/scan_history_item.dart';
 import 'package:nadara_mobile/providers/auth_provider.dart';
 import 'package:nadara_mobile/providers/language_provider.dart';
 import 'package:nadara_mobile/providers/profile_provider.dart';

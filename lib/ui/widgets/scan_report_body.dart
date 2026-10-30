@@ -5,6 +5,7 @@ import '../../l10n/app_localizations.dart';
 import '../../models/chat_models.dart';
 import '../../models/scan_analysis_result.dart';
 import '../../providers/profile_provider.dart';
+import '../../utils/chat_context_builders.dart';
 import '../../utils/scan_copy_templates.dart';
 import '../theme.dart';
 import 'chat_entry_button.dart';
@@ -232,6 +233,16 @@ class ScanReportBody extends StatelessWidget {
             child: ChatEntryButton(
               source: ChatSource.productScan,
               contextId: result.scanId > 0 ? result.scanId : null,
+              chatContext: buildProductScanChatContext(
+                scanId: result.scanId,
+                productName: (productLabel ?? result.detectedProductName)
+                    .trim(),
+              ),
+              onOpenContextSource: () async {
+                if (!context.mounted) return false;
+                Navigator.of(context).pop();
+                return true;
+              },
               label: l10n.chatAskAboutProduct,
               compact: true,
             ),

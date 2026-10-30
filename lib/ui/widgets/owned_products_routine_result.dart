@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../models/chat_context.dart';
 import '../../models/chat_models.dart';
 import '../../models/routine.dart';
 import '../../models/scan_history_item.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/language_provider.dart';
 import '../../providers/scan_history_provider.dart';
+import '../../utils/chat_context_builders.dart';
 import '../screens/chat_screen.dart';
 import '../screens/scan_history_detail_screen.dart';
 import '../screens/scan_screen.dart';
@@ -30,7 +32,7 @@ class OwnedProductsRoutineResultBody extends StatefulWidget {
   /// Show the combined missing/conflicts dialog once after first frame.
   final bool autoShowDialog;
 
-  /// Test seam — defaults to pushing [ChatScreen] with prefilled composer.
+  /// Test seam — defaults to pushing [ChatScreen] with prefill + owned_routine context.
   final Future<void> Function(String prefill)? onOpenChat;
 
   /// Test seam — defaults to pushing [ScanHistoryDetailScreen].
@@ -80,6 +82,20 @@ class OwnedProductsRoutineResultBodyState
     );
   }
 
+  ChatContext _routineChatContext() {
+    final missing = widget.routine.missing.map((m) => m.key).toList();
+    final eligible = <String>[];
+    for (final group in widget.routine.categories) {
+      for (final p in group.products) {
+        if (p.name.trim().isNotEmpty) eligible.add(p.name);
+      }
+    }
+    return buildOwnedRoutineChatContext(
+      missingKeys: missing,
+      eligibleNames: eligible,
+    );
+  }
+
   Future<void> _openChat(String prefill) async {
     final custom = widget.onOpenChat;
     if (custom != null) {
@@ -87,11 +103,18 @@ class OwnedProductsRoutineResultBodyState
       return;
     }
     if (!mounted) return;
+    final chatCtx = _routineChatContext();
     await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
         builder: (_) => ChatScreen(
           source: ChatSource.ownedRoutine,
+          chatContext: chatCtx,
           initialComposerText: prefill,
+          onOpenContextSource: () async {
+            if (!context.mounted) return false;
+            Navigator.of(context).pop();
+            return true;
+          },
         ),
       ),
     );

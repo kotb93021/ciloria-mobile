@@ -35,8 +35,10 @@ import '../widgets/routine_safety_status_chip.dart';
 import '../widgets/chat_entry_button.dart';
 import '../widgets/home_quick_actions.dart';
 import '../widgets/treatment_progress_card.dart';
+import '../../models/chat_context.dart';
 import '../../models/chat_models.dart';
 import '../../providers/treatment_course_provider.dart';
+import '../../utils/chat_context_builders.dart';
 import 'chat_screen.dart';
 import 'face_scan_screen.dart';
 import 'owned_products_routine_screen.dart';
@@ -495,7 +497,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               onChat: () {
                 Navigator.of(context).push<void>(
                   MaterialPageRoute<void>(
-                    builder: (_) => const ChatScreen(source: ChatSource.home),
+                    builder: (_) => const ChatScreen(
+                      source: ChatSource.home,
+                      chatContext: ChatContext.none,
+                    ),
                   ),
                 );
               },
@@ -693,6 +698,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                                 alignment: AlignmentDirectional.centerStart,
                                 child: ChatEntryButton(
                                   source: ChatSource.dailyTip,
+                                  chatContext: buildDailyTipChatContext(
+                                    tipText: tipText,
+                                  ),
+                                  onOpenContextSource: () async {
+                                    if (!context.mounted) return false;
+                                    Navigator.of(context).pop();
+                                    return true;
+                                  },
                                   label: l10n.chatAskAboutTip,
                                   compact: true,
                                 ),
