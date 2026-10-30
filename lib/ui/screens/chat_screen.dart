@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'dart:async';
+
 import '../../data/api_service.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/chat_models.dart';
 import '../../models/subscription_tier.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/profile_provider.dart';
+import '../../utils/chat_typing_policy.dart';
 import '../theme.dart';
+import '../widgets/ciloria_typing_indicator.dart';
 import 'subscription_screen.dart';
 
 /// Ciloria AI chat v2 — quota-aware composer with soft Free / exhausted gates.
@@ -47,10 +51,17 @@ class ChatScreenState extends State<ChatScreen> {
   final List<ChatHistoryMessage> _messages = [];
   bool _loading = true;
   bool _sending = false;
+  bool _showTyping = false;
+  bool _showSlowHint = false;
   String? _bannerError;
   /// Soft gates from send errors — do not mutate quota counters.
   bool _errorForceLocked = false;
   bool _errorForceExhausted = false;
+  Timer? _slowHintTimer;
+  Timer? _minVisibleTimer;
+  Completer<void>? _minVisibleCompleter;
+  /// Optimistic user bubble text — restored to composer on failure.
+  String? _pendingUserText;
 
   @override
   void initState() {
@@ -72,9 +83,56 @@ class ChatScreenState extends State<ChatScreen> {
 
   @override
   void dispose() {
+    _cancelTypingTimers();
     _composer.dispose();
     _scroll.dispose();
     super.dispose();
+  }
+
+  void _cancelTypingTimers() {
+    _slowHintTimer?.cancel();
+    _slowHintTimer = null;
+    _minVisibleTimer?.cancel();
+    _minVisibleTimer = null;
+    final min = _minVisibleCompleter;
+    _minVisibleCompleter = null;
+    if (min != null && !min.isCompleted) {
+      min.complete();
+    }
+  }
+
+  void _beginTypingWait() {
+    _cancelTypingTimers();
+    final minHold = ChatTypingPolicy.minVisible > ChatTypingPolicy.maxArtificialHold
+        ? ChatTypingPolicy.maxArtificialHold
+        : ChatTypingPolicy.minVisible;
+    final minCompleter = Completer<void>();
+    _minVisibleCompleter = minCompleter;
+    _minVisibleTimer = Timer(minHold, () {
+      if (!minCompleter.isCompleted) {
+        minCompleter.complete();
+      }
+    });
+    _slowHintTimer = Timer(ChatTypingPolicy.slowHintAfter, () {
+      if (!mounted || !_showTyping) return;
+      setState(() => _showSlowHint = true);
+    });
+  }
+
+  Future<void> _awaitMinVisibleIfNeeded({required bool isCrisis}) async {
+    if (isCrisis) {
+      _minVisibleTimer?.cancel();
+      _minVisibleTimer = null;
+      final min = _minVisibleCompleter;
+      _minVisibleCompleter = null;
+      if (min != null && !min.isCompleted) {
+        min.complete();
+      }
+      return;
+    }
+    final min = _minVisibleCompleter;
+    if (min == null) return;
+    await min.future;
   }
 
   Future<void> _bootstrap() async {
@@ -182,10 +240,26 @@ class ChatScreenState extends State<ChatScreen> {
     final token = auth.token;
     if (token == null) return;
 
+    final now = DateTime.now();
     setState(() {
       _sending = true;
       _bannerError = null;
+      _pendingUserText = text;
+      _composer.clear();
+      _showTyping = true;
+      _showSlowHint = false;
+      _messages.add(
+        ChatHistoryMessage(
+          messageId: 0,
+          role: 'user',
+          text: text,
+          source: widget.source.apiValue,
+          createdAt: now,
+        ),
+      );
     });
+    _scrollToEnd();
+    _beginTypingWait();
 
     try {
       final resultJson = await _api.sendChatMessage(
@@ -197,26 +271,25 @@ class ChatScreenState extends State<ChatScreen> {
       );
       if (!mounted) return;
       final result = ChatSendResult.fromJson(resultJson);
-      final now = DateTime.now();
+      await _awaitMinVisibleIfNeeded(
+        isCrisis: ChatTypingPolicy.isCrisisKind(result.kind),
+      );
+      if (!mounted) return;
+      _cancelTypingTimers();
       setState(() {
-        _composer.clear();
+        _showTyping = false;
+        _showSlowHint = false;
         _sending = false;
-        _messages.addAll([
-          ChatHistoryMessage(
-            messageId: 0,
-            role: 'user',
-            text: text,
-            source: widget.source.apiValue,
-            createdAt: now,
-          ),
+        _pendingUserText = null;
+        _messages.add(
           ChatHistoryMessage(
             messageId: result.messageId ?? 0,
             role: 'assistant',
             text: result.reply,
             source: widget.source.apiValue,
-            createdAt: now,
+            createdAt: DateTime.now(),
           ),
-        ]);
+        );
         _status = ChatStatus(
           allowed: result.remaining > 0,
           tier: status.tier,
@@ -232,9 +305,22 @@ class ChatScreenState extends State<ChatScreen> {
       await _refreshStatusOnly();
     } on ApiException catch (e) {
       if (!mounted) return;
-      // Keep typed text and quota counter unchanged on every failure.
+      _cancelTypingTimers();
+      // Restore typed text and drop optimistic user bubble on failure.
       setState(() {
         _sending = false;
+        _showTyping = false;
+        _showSlowHint = false;
+        if (_messages.isNotEmpty && _messages.last.isUser) {
+          _messages.removeLast();
+        }
+        final pending = _pendingUserText;
+        _pendingUserText = null;
+        if (pending != null && pending.isNotEmpty) {
+          _composer.text = pending;
+          _composer.selection =
+              TextSelection.collapsed(offset: pending.length);
+        }
         if (e.isRateLimited) {
           _bannerError = context.l10n.chatWaitASecond;
         } else if (e.isFeatureTierLocked) {
@@ -255,8 +341,21 @@ class ChatScreenState extends State<ChatScreen> {
       });
     } catch (_) {
       if (!mounted) return;
+      _cancelTypingTimers();
       setState(() {
         _sending = false;
+        _showTyping = false;
+        _showSlowHint = false;
+        if (_messages.isNotEmpty && _messages.last.isUser) {
+          _messages.removeLast();
+        }
+        final pending = _pendingUserText;
+        _pendingUserText = null;
+        if (pending != null && pending.isNotEmpty) {
+          _composer.text = pending;
+          _composer.selection =
+              TextSelection.collapsed(offset: pending.length);
+        }
         _bannerError = context.l10n.chatSendError;
       });
     }
@@ -423,23 +522,28 @@ class ChatScreenState extends State<ChatScreen> {
       return pane;
     }
 
+    final itemCount = _messages.length + (_showTyping ? 1 : 0);
     return Column(
       children: [
         Expanded(
           child: ListView.builder(
             controller: _scroll,
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-            itemCount: _messages.length,
+            itemCount: itemCount,
             itemBuilder: (context, index) {
+              if (_showTyping && index == _messages.length) {
+                return CiloriaTypingIndicator(showSlowHint: _showSlowHint);
+              }
               final msg = _messages[index];
               return _Bubble(message: msg);
             },
           ),
         ),
-        _SuggestedChips(
-          questions: l10n.chatSuggestedQuestions(widget.source.apiValue),
-          onTap: _fillComposer,
-        ),
+        if (!_sending)
+          _SuggestedChips(
+            questions: l10n.chatSuggestedQuestions(widget.source.apiValue),
+            onTap: _fillComposer,
+          ),
         _ComposerBar(
           controller: _composer,
           sending: _sending,

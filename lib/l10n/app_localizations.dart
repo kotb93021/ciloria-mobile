@@ -2544,6 +2544,14 @@ class AppLocalizations {
       ? 'تعذّر تحميل المحادثة السابقة.'
       : 'Couldn’t load previous chat.';
 
+  String get chatTypingIndicatorLabel => isArabic
+      ? 'سيلوريا بتجهّز رد…'
+      : 'Ciloria is composing a reply…';
+
+  String get chatTypingSlowHint => isArabic
+      ? 'الرد بياخد وقت أطول من المعتاد — لسه بنجهّزه.'
+      : 'This is taking longer than usual — still composing.';
+
   String get chatAskAboutRoutine => isArabic
       ? 'اسألي سيلوريا عن الروتين'
       : 'Ask Ciloria about this routine';
