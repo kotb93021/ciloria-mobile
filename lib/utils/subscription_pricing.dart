@@ -11,8 +11,6 @@ class SubscriptionPricing {
   const SubscriptionPricing({
     required this.region,
     required this.currencyCode,
-    required this.currencyLabelAr,
-    required this.currencyLabelEn,
     required this.standardMonthly,
     required this.vipMonthly,
     required this.standardOriginalMonthly,
@@ -21,8 +19,6 @@ class SubscriptionPricing {
 
   final PricingRegion region;
   final String currencyCode;
-  final String currencyLabelAr;
-  final String currencyLabelEn;
   final double standardMonthly;
   final double vipMonthly;
   final double standardOriginalMonthly;
@@ -49,8 +45,6 @@ class SubscriptionPricing {
         return const SubscriptionPricing(
           region: PricingRegion.egypt,
           currencyCode: 'EGP',
-          currencyLabelAr: 'جنيه',
-          currencyLabelEn: 'EGP',
           standardOriginalMonthly: 199.99,
           standardMonthly: 99.99,
           vipOriginalMonthly: 299.99,
@@ -60,8 +54,6 @@ class SubscriptionPricing {
         return const SubscriptionPricing(
           region: PricingRegion.uae,
           currencyCode: 'AED',
-          currencyLabelAr: 'درهم',
-          currencyLabelEn: 'AED',
           standardOriginalMonthly: 29.99,
           standardMonthly: 19.99,
           vipOriginalMonthly: 39.99,
@@ -75,8 +67,6 @@ class SubscriptionPricing {
         return const SubscriptionPricing(
           region: PricingRegion.saudi,
           currencyCode: 'SAR',
-          currencyLabelAr: 'ريال',
-          currencyLabelEn: 'SAR',
           standardOriginalMonthly: 29.99,
           standardMonthly: 19.99,
           vipOriginalMonthly: 39.99,
@@ -87,8 +77,6 @@ class SubscriptionPricing {
           return const SubscriptionPricing(
             region: PricingRegion.saudi,
             currencyCode: 'SAR',
-            currencyLabelAr: 'ريال',
-            currencyLabelEn: 'SAR',
             standardOriginalMonthly: 29.99,
             standardMonthly: 19.99,
             vipOriginalMonthly: 39.99,
@@ -98,8 +86,6 @@ class SubscriptionPricing {
         return const SubscriptionPricing(
           region: PricingRegion.world,
           currencyCode: 'USD',
-          currencyLabelAr: '\$',
-          currencyLabelEn: 'USD',
           standardOriginalMonthly: 9.99,
           standardMonthly: 5.99,
           vipOriginalMonthly: 14.99,
@@ -108,51 +94,103 @@ class SubscriptionPricing {
     }
   }
 
-  String formatAmount(double amount, {required bool isArabic}) {
+  /// Formats a bare amount. English mode always uses Latin [currencyCode]
+  /// (EGP/AED/SAR/USD). Optional [currencyLabel] overrides the unit for
+  /// Arabic UI (passed from l10n — never hard-coded here).
+  String formatAmount(
+    double amount, {
+    required bool isArabic,
+    String? currencyLabel,
+  }) {
     final value = amount.toStringAsFixed(2);
-    if (currencyCode == 'USD') {
+    if (currencyCode == 'USD' && !isArabic) {
       return '\$$value';
     }
-    final currency = isArabic ? currencyLabelAr : currencyLabelEn;
-    return isArabic ? '$value $currency' : '$currency $value';
+    final label = (currencyLabel != null && currencyLabel.trim().isNotEmpty)
+        ? currencyLabel.trim()
+        : currencyCode;
+    // English: Latin code first. Arabic: amount then localized label.
+    return isArabic ? '$value $label' : '$label $value';
   }
 
-  String standardPrice({required bool yearly, required bool isArabic}) {
+  String standardPrice({
+    required bool yearly,
+    required bool isArabic,
+    String? currencyLabel,
+    String? periodLabel,
+  }) {
     final amount = yearly ? standardYearly : standardMonthly;
-    return _withPeriod(formatAmount(amount, isArabic: isArabic), yearly, isArabic);
-  }
-
-  String vipPrice({required bool yearly, required bool isArabic}) {
-    final amount = yearly ? vipYearly : vipMonthly;
-    return _withPeriod(formatAmount(amount, isArabic: isArabic), yearly, isArabic);
-  }
-
-  String standardOriginalPrice({required bool yearly, required bool isArabic}) {
-    final amount = yearly ? standardOriginalYearly : standardOriginalMonthly;
     return _withPeriod(
-      formatAmount(amount, isArabic: isArabic),
+      formatAmount(amount, isArabic: isArabic, currencyLabel: currencyLabel),
       yearly,
-      isArabic,
+      periodLabel: periodLabel,
     );
   }
 
-  String vipOriginalPrice({required bool yearly, required bool isArabic}) {
+  String vipPrice({
+    required bool yearly,
+    required bool isArabic,
+    String? currencyLabel,
+    String? periodLabel,
+  }) {
+    final amount = yearly ? vipYearly : vipMonthly;
+    return _withPeriod(
+      formatAmount(amount, isArabic: isArabic, currencyLabel: currencyLabel),
+      yearly,
+      periodLabel: periodLabel,
+    );
+  }
+
+  String standardOriginalPrice({
+    required bool yearly,
+    required bool isArabic,
+    String? currencyLabel,
+    String? periodLabel,
+  }) {
+    final amount = yearly ? standardOriginalYearly : standardOriginalMonthly;
+    return _withPeriod(
+      formatAmount(amount, isArabic: isArabic, currencyLabel: currencyLabel),
+      yearly,
+      periodLabel: periodLabel,
+    );
+  }
+
+  String vipOriginalPrice({
+    required bool yearly,
+    required bool isArabic,
+    String? currencyLabel,
+    String? periodLabel,
+  }) {
     final amount = yearly ? vipOriginalYearly : vipOriginalMonthly;
     return _withPeriod(
-      formatAmount(amount, isArabic: isArabic),
+      formatAmount(amount, isArabic: isArabic, currencyLabel: currencyLabel),
       yearly,
-      isArabic,
+      periodLabel: periodLabel,
     );
   }
 
   /// Alias for older screens.
-  String luxuryPrice({required bool yearly, required bool isArabic}) =>
-      vipPrice(yearly: yearly, isArabic: isArabic);
+  String luxuryPrice({
+    required bool yearly,
+    required bool isArabic,
+    String? currencyLabel,
+    String? periodLabel,
+  }) =>
+      vipPrice(
+        yearly: yearly,
+        isArabic: isArabic,
+        currencyLabel: currencyLabel,
+        periodLabel: periodLabel,
+      );
 
-  String _withPeriod(String amount, bool yearly, bool isArabic) {
-    final period = yearly
-        ? (isArabic ? 'سنة' : 'year')
-        : (isArabic ? 'شهر' : 'month');
+  String _withPeriod(
+    String amount,
+    bool yearly, {
+    String? periodLabel,
+  }) {
+    final period = (periodLabel != null && periodLabel.trim().isNotEmpty)
+        ? periodLabel.trim()
+        : (yearly ? 'year' : 'month');
     return '$amount / $period';
   }
 }

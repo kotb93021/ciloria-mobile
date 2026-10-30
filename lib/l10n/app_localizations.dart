@@ -253,6 +253,24 @@ class AppLocalizations {
 
   String get subscriptionBillingMonthly => isArabic ? 'شهري' : 'Monthly';
 
+  String get subscriptionPricePeriodMonth => isArabic ? 'شهر' : 'month';
+
+  String get subscriptionPricePeriodYear => isArabic ? 'سنة' : 'year';
+
+  /// Native currency unit for Arabic UI; English always uses Latin codes.
+  String currencyUnitLabel(String currencyCode) {
+    if (!isArabic) {
+      return currencyCode;
+    }
+    return switch (currencyCode) {
+      'EGP' => 'جنيه',
+      'AED' => 'درهم',
+      'SAR' => 'ريال',
+      'USD' => 'دولار',
+      _ => currencyCode,
+    };
+  }
+
   // 10 months billed instead of 12 for annual plans — a real ~17% saving.
   String get subscriptionBillingYearly =>
       isArabic ? 'سنوي (وفّري 17%)' : 'Yearly (save 17%)';
@@ -2114,19 +2132,20 @@ class AppLocalizations {
       : 'For $skinLabel skin after a pore-clogging ingredient: cleanse gently with a creamy wash and a short lukewarm green-tea compress — no scrubbing.';
 
   String scanTemplateAltReason(String categoryKey, String skinLabel) {
+    // Shopping-criteria guidance only — never names or ranks products.
     return switch (categoryKey) {
       'best_overall' => isArabic
-          ? 'اختيار سيلوريا الأقوى لجودة احترافية مناسبة للبشرة ال$skinLabel.'
-          : 'Ciloria’s strongest pick for professional-quality care suited to $skinLabel skin.',
+          ? 'أقوى مواصفات ممكنة تناسب البشرة ال$skinLabel — دوري عليها في الليبل واسكني المنتج.'
+          : 'Strongest match criteria for $skinLabel skin — check the label and scan the product.',
       'best_value' => isArabic
-          ? 'توازن ذكي بين الجودة والسعر للبشرة ال$skinLabel.'
-          : 'A smart balance of quality and price for $skinLabel skin.',
+          ? 'توازن ذكي بين الجودة والسعر للبشرة ال$skinLabel — من غير ترشيح براند.'
+          : 'A smart balance of quality and price for $skinLabel skin — no brand picks.',
       'best_budget' => isArabic
-          ? 'خيار موفر ولطيف ولسه فعّال لروتين البشرة ال$skinLabel.'
-          : 'A budget-friendly option that stays gentle and effective for $skinLabel skin.',
+          ? 'مواصفات بفئة أوفر ولطيفة على البشرة ال$skinLabel.'
+          : 'Budget-tier criteria that stay gentle for $skinLabel skin.',
       _ => isArabic
-          ? 'مقترح سيلوريا المناسب للبشرة ال$skinLabel.'
-          : 'A Ciloria pick matched to $skinLabel skin.',
+          ? 'دليل تسوّق مناسب للبشرة ال$skinLabel — اسكني اللي تلاقيه.'
+          : 'Shopping guide for $skinLabel skin — scan what you find.',
     };
   }
 
@@ -2675,12 +2694,12 @@ class AppLocalizations {
             ? const [
                 'ينفع المنتج ده مع نوع بشرتي؟',
                 'أحطه الصبح ولا بالليل؟',
-                'لو مش مناسب، بديل ألطف؟',
+                'لو مش مناسب، إيه أدور عليه في منتج ألطف؟',
               ]
             : const [
                 'Is this product okay for my skin type?',
                 'Morning or night use?',
-                'If it’s not a fit, a gentler alternative?',
+                "If it's not a fit, what should I look for in a gentler product?",
               ];
       case 'daily_tip':
         return isArabic

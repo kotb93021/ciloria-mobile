@@ -343,10 +343,22 @@ class _SubscriptionScreenState extends State<SubscriptionScreen>
                                 price: _pricing!.standardPrice(
                                   yearly: _yearly,
                                   isArabic: l10n.isArabic,
+                                  currencyLabel: l10n.currencyUnitLabel(
+                                    _pricing!.currencyCode,
+                                  ),
+                                  periodLabel: _yearly
+                                      ? l10n.subscriptionPricePeriodYear
+                                      : l10n.subscriptionPricePeriodMonth,
                                 ),
                                 originalPrice: _pricing!.standardOriginalPrice(
                                   yearly: _yearly,
                                   isArabic: l10n.isArabic,
+                                  currencyLabel: l10n.currencyUnitLabel(
+                                    _pricing!.currencyCode,
+                                  ),
+                                  periodLabel: _yearly
+                                      ? l10n.subscriptionPricePeriodYear
+                                      : l10n.subscriptionPricePeriodMonth,
                                 ),
                                 discountBadge: l10n.subscriptionDiscountBadge,
                                 features: [
@@ -368,10 +380,22 @@ class _SubscriptionScreenState extends State<SubscriptionScreen>
                                 price: _pricing!.vipPrice(
                                   yearly: _yearly,
                                   isArabic: l10n.isArabic,
+                                  currencyLabel: l10n.currencyUnitLabel(
+                                    _pricing!.currencyCode,
+                                  ),
+                                  periodLabel: _yearly
+                                      ? l10n.subscriptionPricePeriodYear
+                                      : l10n.subscriptionPricePeriodMonth,
                                 ),
                                 originalPrice: _pricing!.vipOriginalPrice(
                                   yearly: _yearly,
                                   isArabic: l10n.isArabic,
+                                  currencyLabel: l10n.currencyUnitLabel(
+                                    _pricing!.currencyCode,
+                                  ),
+                                  periodLabel: _yearly
+                                      ? l10n.subscriptionPricePeriodYear
+                                      : l10n.subscriptionPricePeriodMonth,
                                 ),
                                 discountBadge: l10n.subscriptionDiscountBadge,
                                 badge: l10n.subscriptionVipBadge,
