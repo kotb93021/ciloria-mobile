@@ -2263,6 +2263,54 @@ class AppLocalizations {
       ? 'حدث خطأ غير متوقع. حاول مرة أخرى.'
       : 'An unexpected error occurred. Please try again.';
 
+  // PROMPT 31C — backend error codes (feminine Arabic).
+  // TODO(expert-review): API error-code snackbar copy.
+  String get apiErrorInvalidCredentials => isArabic
+      ? 'البريد الإلكتروني أو كلمة المرور غير صحيحة'
+      : 'Email or password is incorrect.';
+
+  String get apiErrorEmailAlreadyRegistered => isArabic
+      ? 'البريد الإلكتروني مسجّل مسبقًا'
+      : 'Email is already registered.';
+
+  String get apiErrorUserNotFound =>
+      isArabic ? 'المستخدمة غير موجودة' : 'User not found.';
+
+  String get apiErrorVerificationResendWait => isArabic
+      ? 'استني دقيقتين قبل ما تطلبي إيميل تحقق تاني.'
+      : 'Please wait two minutes before requesting another verification email.';
+
+  String get apiErrorResetLinkInvalid => isArabic
+      ? 'رابط إعادة التعيين غير صالح أو منتهي الصلاحية.'
+      : 'Reset link is invalid or has expired.';
+
+  String get apiErrorMessageRequired =>
+      isArabic ? 'اكتبي رسالة.' : 'Please write a message.';
+
+  String get apiErrorMessageTooLong =>
+      isArabic ? 'الرسالة طويلة جدًا.' : 'That message is too long.';
+
+  String get apiErrorChatInFlight => isArabic
+      ? 'لسه بيرد على رسالة سابقة.'
+      : 'Still answering your previous message.';
+
+  String get apiErrorChatMinInterval => isArabic
+      ? 'استني لحظة قبل ما تبعاتي تاني.'
+      : 'Please wait a moment before sending again.';
+
+  String get apiErrorContextForbidden => isArabic
+      ? 'مقدرش أوصل للسياق ده.'
+      : "You can't use that scan or routine context.";
+
+  String get apiErrorPromoInvalid =>
+      isArabic ? 'كود غير صالح.' : 'Invalid code.';
+
+  String get apiErrorProfileNotFound =>
+      isArabic ? 'ملف البشرة غير موجود' : 'Skin profile not found.';
+
+  String get apiErrorInvalidBirthDate =>
+      isArabic ? 'تاريخ الميلاد غير صالح.' : 'Birth date is invalid.';
+
   String get errorTokenMissing => isArabic
       ? 'لم يتم استلام التوكن من السيرفر.'
       : 'No authentication token was received from the server.';

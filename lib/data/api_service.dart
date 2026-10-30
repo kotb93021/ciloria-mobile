@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 import '../models/ingredient_conflict.dart';
 import '../models/points_models.dart';
+import '../utils/api_error_l10n.dart';
 
 
 
@@ -1508,49 +1509,17 @@ class ApiService {
   }) {
     final responseData = error.response?.data;
     final statusCode = error.response?.statusCode;
+    final fields = extractApiErrorFields(responseData);
 
-    String? serverMessage;
-
-    if (responseData is Map<String, dynamic>) {
-      final detail = responseData['detail'];
-      if (detail is Map) {
-        final code = detail['code']?.toString();
-        if (code != null && code.isNotEmpty) {
-          serverMessage = code;
-        } else if (detail['message'] is String) {
-          serverMessage = detail['message'] as String;
-        }
-      } else if (detail is String && detail.isNotEmpty) {
-        serverMessage = detail;
-      } else if (detail is List && detail.isNotEmpty) {
-        final first = detail.first;
-        if (first is Map && first['msg'] != null) {
-          serverMessage = first['msg'].toString();
-        }
-      }
-
-      serverMessage ??= responseData['message'] is String
-          ? responseData['message'] as String
-          : null;
-    }
-
-    if (serverMessage != null && serverMessage.isNotEmpty) {
-      final upper = serverMessage.toUpperCase();
-      if (upper.contains('FEATURE_LIMIT_REACHED')) {
-        return l10n.featureLimitReached;
-      }
-      if (upper.contains('FEATURE_LOCKED_UPGRADE_REQUIRED') ||
-          upper.contains('FEATURE_')) {
-        return l10n.featureLockedUpgradeRequired;
-      }
-      final mapped = _mapKnownServerMessage(serverMessage, l10n);
-      if (mapped != null) {
-        return mapped;
-      }
-      return l10n.localizeServerMessage(
-        serverMessage,
-        statusCode: statusCode,
-      );
+    final resolved = resolveApiErrorMessage(
+      l10n: l10n,
+      code: fields.code,
+      detail: fields.detail,
+      statusCode: statusCode,
+      fallback: '',
+    );
+    if (resolved.trim().isNotEmpty) {
+      return resolved;
     }
 
     // Scan OCR failures often come back as bare 400s — prefer a clear
@@ -1570,43 +1539,6 @@ class ApiService {
     return fallback;
   }
 
-  /// Maps well-known Arabic/English backend detail strings to localized UX
-  /// copy, so a language mismatch (Arabic detail + English UI) never collapses
-  /// into a useless "unexpected error".
-  String? _mapKnownServerMessage(String message, AppLocalizations l10n) {
-    final lower = message.toLowerCase();
-    if (message.contains('تعذر إيجاد قائمة المكونات') ||
-        message.contains('تعذر التعرف على المنتج') ||
-        message.contains('ظهر العبوة') ||
-        lower.contains('could not find') && lower.contains('ingredient') ||
-        lower.contains('could not identify') && lower.contains('product')) {
-      return l10n.scanIngredientsNotFound;
-    }
-    if (message.contains('تعذر قراءة قائمة المكونات') ||
-        message.contains('تصويرها بوضوح') ||
-        lower.contains('could not read') && lower.contains('ingredient')) {
-      return l10n.scanImageUnclear;
-    }
-    if (message.contains('الصورة المرسلة فارغة') ||
-        lower.contains('empty image') ||
-        lower.contains('image is empty')) {
-      return l10n.scanImageEmpty;
-    }
-    if (message.contains('حجم الصورة كبير') ||
-        (lower.contains('too large') && lower.contains('image')) ||
-        (lower.contains('8') &&
-            (message.contains('ميجابايت') || lower.contains('mb')))) {
-      return l10n.scanImageTooLarge;
-    }
-    if (message.contains('فشل قراءة المكونات') ||
-        message.contains('فشل تحليل المكونات') ||
-        lower.contains('failed to analyze') ||
-        lower.contains('failed to read')) {
-      return l10n.errorAnalyzeProduct;
-    }
-    return null;
-  }
-
   ApiException _apiExceptionFromDio(
     DioException error, {
     required AppLocalizations l10n,
@@ -1616,15 +1548,17 @@ class ApiService {
     String? requiredTier;
     String? feature;
     final responseData = error.response?.data;
-    if (responseData is Map<String, dynamic>) {
+    final fields = extractApiErrorFields(responseData);
+    featureCode = fields.code;
+    if (responseData is Map) {
       final detail = responseData['detail'];
       if (detail is Map) {
-        featureCode = detail['code']?.toString();
         requiredTier = detail['required_tier']?.toString();
         feature = detail['feature']?.toString();
+        featureCode ??= detail['code']?.toString();
       } else if (detail is String &&
           detail.toUpperCase().contains('FEATURE_')) {
-        featureCode = detail;
+        featureCode ??= detail;
       }
     }
 
