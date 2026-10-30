@@ -1871,6 +1871,23 @@ class AppLocalizations {
 
       isArabic ? 'الملف الشخصي' : 'Profile';
 
+  // PROMPT 33 — short always-visible labels under home quick-action icons.
+  // TODO(expert-review): home quick-action short labels.
+  String get homeQuickScanLabel =>
+      isArabic ? 'فحص منتج' : 'Scan product';
+
+  String get homeQuickFaceLabel =>
+      isArabic ? 'فحص الوجه' : 'Face scan';
+
+  String get homeQuickSkinLabel =>
+      isArabic ? 'نوع بشرتك' : 'Skin type';
+
+  String get homeQuickChatLabel =>
+      isArabic ? 'سيلوريا' : 'Ask Ciloria';
+
+  String get homeQuickProfileLabel =>
+      isArabic ? 'حسابي' : 'Profile';
+
   String get skinYour => isArabic ? 'بشرتكِ' : 'Your skin';
 
   String skinTypeLabel(String? skinType) {

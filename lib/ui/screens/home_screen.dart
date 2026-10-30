@@ -33,9 +33,11 @@ import '../widgets/irritation_notice_card.dart';
 import '../widgets/routine_checklist_section.dart';
 import '../widgets/routine_safety_status_chip.dart';
 import '../widgets/chat_entry_button.dart';
+import '../widgets/home_quick_actions.dart';
 import '../widgets/treatment_progress_card.dart';
 import '../../models/chat_models.dart';
 import '../../providers/treatment_course_provider.dart';
+import 'chat_screen.dart';
 import 'face_scan_screen.dart';
 import 'owned_products_routine_screen.dart';
 import 'profile_screen.dart';
@@ -461,77 +463,49 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       body: SafeArea(
         child: Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                SeraColors.spacingMd,
-                SeraColors.spacingMd,
-                SeraColors.spacingMd,
-                SeraColors.spacingSm,
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  IconButton(
-                    key: _scanKey,
-                    onPressed: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => const ScanScreen(),
-                        ),
-                      );
-                    },
-                    icon: const Icon(Icons.document_scanner_outlined),
-                    color: SeraColors.blushPinkDeep,
-                    tooltip: l10n.homeScanTooltip,
+            HomeQuickActionsBar(
+              scanKey: _scanKey,
+              faceKey: _faceKey,
+              profileKey: _profileKey,
+              onScan: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const ScanScreen(),
                   ),
-                  IconButton(
-                    key: _faceKey,
-                    onPressed: () async {
-                      final allowed = await ensureStandardAccess(context);
-                      if (!allowed || !context.mounted) {
-                        return;
-                      }
-                      await Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => const FaceScanScreen(),
-                        ),
-                      );
-                    },
-                    icon: const Icon(Icons.face_retouching_natural),
-                    color: SeraColors.blushPinkDeep,
-                    tooltip: l10n.faceScanHomeButton,
+                );
+              },
+              onFaceScan: () async {
+                final allowed = await ensureStandardAccess(context);
+                if (!allowed || !context.mounted) {
+                  return;
+                }
+                await Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const FaceScanScreen(),
                   ),
-                  IconButton(
-                    onPressed: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => const SkinTypeChoiceScreen(),
-                        ),
-                      );
-                    },
-                    icon: const Icon(Icons.water_drop_outlined),
-                    color: SeraColors.blushPinkDeep,
-                    tooltip: l10n.skinTypeDetectHomeButton,
+                );
+              },
+              onSkinType: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const SkinTypeChoiceScreen(),
                   ),
-                  const ChatEntryButton(
-                    source: ChatSource.home,
-                    iconOnly: true,
+                );
+              },
+              onChat: () {
+                Navigator.of(context).push<void>(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const ChatScreen(source: ChatSource.home),
                   ),
-                  IconButton(
-                    key: _profileKey,
-                    onPressed: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => const ProfileScreen(),
-                        ),
-                      );
-                    },
-                    icon: const Icon(Icons.person_outline_rounded),
-                    color: SeraColors.blushPinkDeep,
-                    tooltip: l10n.homeProfileTooltip,
+                );
+              },
+              onProfile: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const ProfileScreen(),
                   ),
-                ],
-              ),
+                );
+              },
             ),
             if (showVerifyBanner)
               Padding(
