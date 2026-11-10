@@ -166,6 +166,10 @@ class AppLocalizations {
 
       isArabic ? 'مستخدمة سيلوريا' : 'Ciloria member';
 
+  /// Neutral profile header when no display name is set (PROMPT 46 D1).
+  String get profileHeaderFallback =>
+      isArabic ? 'ملفك الشخصي' : 'Your profile';
+
   String get profileSkinSection =>
 
       isArabic ? 'تفاصيل البشرة والهرمونات' : 'Skin & cycle details';
@@ -2303,6 +2307,10 @@ class AppLocalizations {
   String get scanGuidanceGenericWhy => isArabic
       ? 'عشان تقدري تفحصي المنتج قبل الشراء.'
       : 'So you can scan the product before buying.';
+
+  String get scanGuidanceScanNext => isArabic
+      ? 'لما تلاقي منتج مناسب، امسحيه في التطبيق قبل ما تضيفه للروتين.'
+      : 'When you find a product that fits, scan it in the app before adding it to your routine.';
 
   String get scanErrorUnclearPhoto => isArabic
       ? 'الصورة مش واضحة كفاية لقراءة المكوّنات. ثبّتي الموبايل، صوّري قائمة INCI، وفي إضاءة كويسة.'

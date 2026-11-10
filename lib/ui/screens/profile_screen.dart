@@ -68,12 +68,7 @@ class ProfileScreen extends StatelessWidget {
 
             children: [
               _ProfileHeaderCard(
-                displayName: authProvider.displayFirstName.isNotEmpty
-                    ? authProvider.displayFirstName
-                    : (authProvider.fullName?.trim().isNotEmpty == true
-                        ? authProvider.fullName!.trim()
-                        : l10n.profileDefaultUser),
-                email: authProvider.email ?? '',
+                displayName: _profileHeaderDisplayName(authProvider, l10n),
                 accountLabel: l10n.profileAccountSection,
                 vipBadge: profileProvider.isVip ? l10n.profileVipBadge : null,
               ),
@@ -356,6 +351,23 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
+  /// Display name only — never email / email local-part (PROMPT 46 D1).
+  static String _profileHeaderDisplayName(
+    AuthProvider auth,
+    AppLocalizations l10n,
+  ) {
+    final full = auth.fullName?.trim() ?? '';
+    if (full.isEmpty) {
+      return l10n.profileHeaderFallback;
+    }
+    final parts =
+        full.split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
+    if (parts.isEmpty) {
+      return l10n.profileHeaderFallback;
+    }
+    return parts.first;
+  }
+
   Widget _buildInfoCard({
     required ThemeData theme,
     required ColorScheme colorScheme,
@@ -567,7 +579,7 @@ Future<void> finishAccountDeletionLocalWipe(
     await treatment.reset(userId: userId);
   } catch (_) {}
   try {
-    await care.reset(userId: userId);
+    await care.reset();
   } catch (_) {}
   await lang.setLocale(locale, forcePersist: true);
 
@@ -693,13 +705,11 @@ class _ProfileAppVersionFooterState extends State<_ProfileAppVersionFooter> {
 class _ProfileHeaderCard extends StatelessWidget {
   const _ProfileHeaderCard({
     required this.displayName,
-    required this.email,
     required this.accountLabel,
     this.vipBadge,
   });
 
   final String displayName;
-  final String email;
   final String accountLabel;
   final String? vipBadge;
 
@@ -877,14 +887,6 @@ class _ProfileHeaderCard extends StatelessWidget {
                       key: const Key('profile_header_name'),
                       style: theme.textTheme.titleMedium?.copyWith(
                         color: colorScheme.primary,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      email,
-                      key: const Key('profile_header_email_detail'),
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: SeraColors.textSecondary,
                       ),
                     ),
                     if (vipBadge != null) ...[
