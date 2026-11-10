@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../data/api_service.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/subscription_tier.dart';
 import '../../providers/auth_provider.dart';
@@ -9,18 +10,26 @@ import '../../providers/profile_provider.dart';
 import '../../providers/routine_provider.dart';
 import '../../providers/scan_history_provider.dart';
 import '../../utils/feature_gate.dart';
+import '../../utils/routine_builder_candidates.dart';
+import '../../utils/routine_builder_catalog.dart';
 import '../theme.dart';
 import '../widgets/feature_gate_widget.dart';
+import 'face_scan_screen.dart';
 import 'owned_products_routine_result_screen.dart';
+import 'scan_screen.dart';
 
 class OwnedProductsRoutineScreen extends StatefulWidget {
   const OwnedProductsRoutineScreen({
     super.key,
     this.prefillGoals = const [],
+    this.apiService,
   });
 
-  /// Course goals shown above the builder when opened from a care course.
+  /// Course goals shown as pre-selected chips when opened from a care course.
   final List<String> prefillGoals;
+
+  /// Test seam.
+  final ApiService? apiService;
 
   @override
   State<OwnedProductsRoutineScreen> createState() =>
@@ -29,18 +38,28 @@ class OwnedProductsRoutineScreen extends StatefulWidget {
 
 class _OwnedProductsRoutineScreenState
     extends State<OwnedProductsRoutineScreen> {
-  final _controller = TextEditingController();
-  final _selectedFromArchive = <String>{};
+  final Set<String> _selectedGoals = {};
+  final Set<int> _selectedScanIds = {};
+  final Map<int, String> _assignedCategory = {};
+  RoutineBuilderSnapshot? _snapshot;
+  bool _loadingSnapshot = true;
+  List<String> _faceConcerns = const [];
+
+  ApiService get _api => widget.apiService ?? ApiService();
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _loadArchive());
+    for (final g in widget.prefillGoals.take(kRoutineBuilderMaxGoals)) {
+      _selectedGoals.add(g);
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) => _bootstrap());
   }
 
-  Future<void> _loadArchive() async {
+  Future<void> _bootstrap() async {
     final token = context.read<AuthProvider>().token;
     if (token == null) {
+      setState(() => _loadingSnapshot = false);
       return;
     }
     final languageCode = context.read<LanguageProvider>().locale.languageCode;
@@ -48,24 +67,101 @@ class _OwnedProductsRoutineScreenState
     if (!history.hasLoaded) {
       await history.loadHistory(token: token, languageCode: languageCode);
     }
+    try {
+      final rows = await _api.fetchFaceScanHistory(
+        token: token,
+        languageCode: languageCode,
+      );
+      if (rows.isNotEmpty) {
+        final concerns = rows.first['concerns'];
+        if (concerns is List) {
+          _faceConcerns = concerns.map((e) => e.toString()).toList();
+        }
+      }
+    } catch (_) {
+      _faceConcerns = const [];
+    }
+    final snap = await loadRoutineBuilderSnapshot(
+      api: _api,
+      token: token,
+      history: history.items,
+      faceConcerns: _faceConcerns,
+      languageCode: languageCode,
+    );
+    if (!mounted) return;
+    setState(() {
+      _snapshot = snap;
+      _loadingSnapshot = false;
+      // Pre-select nothing for products — user toggles Add.
+      if (_selectedGoals.isEmpty && snap.goalsFromFaceScan) {
+        for (final g in snap.goalIds.take(kRoutineBuilderMaxGoals)) {
+          _selectedGoals.add(g);
+        }
+      }
+    });
   }
 
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
+  void _toggleGoal(String id) {
+    setState(() {
+      if (_selectedGoals.contains(id)) {
+        _selectedGoals.remove(id);
+      } else if (_selectedGoals.length < kRoutineBuilderMaxGoals) {
+        _selectedGoals.add(id);
+      }
+    });
   }
 
-  List<String> _collectProducts() {
-    final manual = _controller.text
-        .split(RegExp(r'[\n,;]+'))
-        .map((s) => s.trim())
-        .where((s) => s.isNotEmpty);
-    return {...manual, ..._selectedFromArchive}.toList();
+  void _toggleProduct(int scanId) {
+    setState(() {
+      if (_selectedScanIds.contains(scanId)) {
+        _selectedScanIds.remove(scanId);
+      } else {
+        _selectedScanIds.add(scanId);
+      }
+    });
+  }
+
+  List<String> _collectProductLabels() {
+    final snap = _snapshot;
+    if (snap == null) return const [];
+    final labels = <String>[];
+    void consider(RoutineBuilderProduct p) {
+      if (!_selectedScanIds.contains(p.scanId)) return;
+      if (p.label.trim().isEmpty) return;
+      labels.add(p.label.trim());
+    }
+
+    for (final list in snap.byCategory.values) {
+      for (final p in list) {
+        consider(p);
+      }
+    }
+    for (final p in snap.unknown) {
+      final cat = _assignedCategory[p.scanId];
+      if (cat == null || cat == 'unknown') continue;
+      consider(p);
+    }
+    return labels;
+  }
+
+  List<String> _personalizationSources(AppLocalizations l10n) {
+    final sources = <String>[l10n.ownedProductsSourceScanHistory];
+    if (_snapshot?.goalsFromFaceScan == true || _faceConcerns.isNotEmpty) {
+      sources.add(l10n.ownedProductsSourceFaceScan);
+    }
+    final profile = context.read<ProfileProvider>().profile;
+    if ((profile?['skin_type'] ?? '').toString().trim().isNotEmpty) {
+      sources.add(l10n.ownedProductsSourceSkinType);
+    }
+    if ((profile?['cycle_start_date'] ?? '').toString().trim().isNotEmpty ||
+        (profile?['current_phase'] ?? '').toString().trim().isNotEmpty) {
+      sources.add(l10n.ownedProductsSourceCycle);
+    }
+    return sources;
   }
 
   Future<void> _buildRoutine() async {
-    final products = _collectProducts();
+    final products = _collectProductLabels();
     final l10n = context.l10n;
     if (products.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -75,19 +171,16 @@ class _OwnedProductsRoutineScreenState
     }
 
     final allowed = await ensureStandardAccess(context);
-    if (!allowed || !mounted) {
-      return;
-    }
+    if (!allowed || !mounted) return;
 
     final token = context.read<AuthProvider>().token;
     final userId = context.read<AuthProvider>().userId;
-    if (token == null) {
-      return;
-    }
+    if (token == null) return;
 
     final languageCode = context.read<LanguageProvider>().locale.languageCode;
     final routineProvider = context.read<RoutineProvider>();
     final profile = context.read<ProfileProvider>().profile;
+    final sources = _personalizationSources(l10n);
 
     await routineProvider.generateFromOwnedProducts(
       token: token,
@@ -98,9 +191,7 @@ class _OwnedProductsRoutineScreenState
       forceRefresh: true,
     );
 
-    if (!mounted) {
-      return;
-    }
+    if (!mounted) return;
 
     if (routineProvider.errorMessage != null) {
       final message = routineProvider.errorMessage!;
@@ -119,14 +210,14 @@ class _OwnedProductsRoutineScreenState
     }
 
     final routine = routineProvider.routine;
-    if (routine == null || !mounted) {
-      return;
-    }
+    if (routine == null || !mounted) return;
 
-    // Result screen shows category sections + one combined pop-up (PROMPT 27B).
     await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
-        builder: (_) => OwnedProductsRoutineResultScreen(routine: routine),
+        builder: (_) => OwnedProductsRoutineResultScreen(
+          routine: routine,
+          personalizationSources: sources,
+        ),
       ),
     );
   }
@@ -135,149 +226,338 @@ class _OwnedProductsRoutineScreenState
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final history = context.watch<ScanHistoryProvider>();
     final routineProvider = context.watch<RoutineProvider>();
+    final snap = _snapshot;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.ownedProductsTitle),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(SeraColors.spacingMd),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              l10n.ownedProductsSubtitle,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-              ),
-            ),
-            if (widget.prefillGoals.isNotEmpty) ...[
-              const SizedBox(height: SeraColors.spacingMd),
-              Text(
-                l10n.careCourseGoalsPrefillLabel,
-                style: theme.textTheme.titleSmall?.copyWith(
-                  color: SeraColors.sageGreenDeep,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: widget.prefillGoals
-                    .map(
-                      (g) => Chip(
-                        key: Key('care_course_goal_$g'),
-                        label: Text(g),
-                        backgroundColor:
-                            SeraColors.sageGreenLight.withValues(alpha: 0.7),
-                      ),
-                    )
-                    .toList(),
-              ),
-            ],
-            const SizedBox(height: SeraColors.spacingMd),
-            TextField(
-              controller: _controller,
-              minLines: 3,
-              maxLines: 6,
-              decoration: InputDecoration(
-                hintText: l10n.ownedProductsHint,
-                filled: true,
-                fillColor: SeraColors.inputFill,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(SeraColors.radiusSm),
-                  borderSide: BorderSide.none,
-                ),
-              ),
-            ),
-            const SizedBox(height: SeraColors.spacingLg),
-            Text(
-              l10n.ownedProductsFromArchive,
-              style: theme.textTheme.titleMedium?.copyWith(
-                color: colorScheme.primary,
-              ),
-            ),
-            const SizedBox(height: SeraColors.spacingSm),
-            if (history.isLoading && history.items.isEmpty)
-              const Padding(
-                padding: EdgeInsets.all(SeraColors.spacingMd),
-                child: Center(
-                  child: CircularProgressIndicator(
-                    color: SeraColors.blushPinkDeep,
+      appBar: AppBar(title: Text(l10n.ownedProductsTitle)),
+      body: MediaQuery(
+        data: MediaQuery.of(context),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(SeraColors.spacingMd),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 520),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  l10n.ownedProductsIntro,
+                  key: const Key('owned_products_intro'),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: SeraColors.textSecondary,
+                    height: 1.45,
                   ),
                 ),
-              )
-            else if (history.items.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.inventory_2_outlined,
-                      size: 28,
-                      color: colorScheme.onSurfaceVariant,
+                const SizedBox(height: SeraColors.spacingLg),
+                Text(
+                  l10n.ownedProductsStep1Goals,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                if (_loadingSnapshot)
+                  const Padding(
+                    padding: EdgeInsets.all(12),
+                    child: Center(child: CircularProgressIndicator()),
+                  )
+                else ...[
+                  Text(
+                    snap?.goalsFromFaceScan == true
+                        ? l10n.ownedProductsGoalsFromFaceScan
+                        : l10n.ownedProductsGoalsGeneral,
+                    key: const Key('owned_products_goals_source'),
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      color: SeraColors.sageGreenDeep,
+                      fontWeight: FontWeight.w600,
                     ),
-                    const SizedBox(width: 10),
-                    Expanded(
+                  ),
+                  if (snap?.goalsFromFaceScan != true) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      l10n.ownedProductsGoalsFaceScanHint,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: SeraColors.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    OutlinedButton(
+                      key: const Key('owned_products_face_scan_cta'),
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const FaceScanScreen(),
+                          ),
+                        );
+                      },
+                      child: Text(l10n.ownedProductsGoalsFaceScanCta),
+                    ),
+                  ],
+                  const SizedBox(height: 6),
+                  Text(
+                    l10n.ownedProductsGoalsMaxHint,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: SeraColors.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final id
+                          in snap?.goalIds ?? kRoutineBuilderGeneralGoalIds)
+                        FilterChip(
+                          key: Key('owned_goal_$id'),
+                          label: Text(l10n.ownedProductsGoalLabel(id)),
+                          selected: _selectedGoals.contains(id),
+                          onSelected: (_) => _toggleGoal(id),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: SeraColors.spacingLg),
+                  Text(
+                    l10n.ownedProductsStep2Products,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  if (snap != null && snap.excludedCount > 0)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
                       child: Text(
-                        l10n.ownedProductsNoArchive,
+                        l10n.ownedProductsNotIncludedNote(snap.excludedCount),
+                        key: const Key('owned_products_not_included'),
                         style: theme.textTheme.bodySmall?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
+                          color: SeraColors.textSecondary,
                         ),
                       ),
                     ),
-                  ],
-                ),
-              )
-            else
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: history.items.map((item) {
-                  final selected =
-                      _selectedFromArchive.contains(item.productLabel);
-                  return FilterChip(
-                    label: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 160),
-                      child: Text(
-                        item.productLabel,
-                        softWrap: true,
-                        maxLines: 2,
-                        overflow: TextOverflow.visible,
+                  for (final key in kRoutineBuilderCategoryKeys)
+                    _CategorySection(
+                      categoryKey: key,
+                      title: l10n.ownedProductsCategoryTitle(key),
+                      products: snap?.byCategory[key] ?? const [],
+                      lookFor: snap?.lookForByCategory[key] ??
+                          lookForHintForCategory(
+                            key,
+                            isArabic: l10n.isArabic,
+                          ),
+                      selectedIds: _selectedScanIds,
+                      onToggle: _toggleProduct,
+                      onScan: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const ScanScreen(),
+                          ),
+                        );
+                      },
+                      addLabel: l10n.ownedProductsAddToggle,
+                      scanLabel: l10n.ownedProductsScanProductCta,
+                    ),
+                  if (snap != null && snap.unknown.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    Text(
+                      l10n.ownedProductsCategoryTitle('unknown'),
+                      key: const Key('owned_products_unknown_section'),
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
-                    selected: selected,
-                    onSelected: (value) {
-                      setState(() {
-                        if (value) {
-                          _selectedFromArchive.add(item.productLabel);
-                        } else {
-                          _selectedFromArchive.remove(item.productLabel);
-                        }
-                      });
-                    },
-                  );
-                }).toList(),
-              ),
-            const SizedBox(height: SeraColors.spacingLg),
-            FilledButton.icon(
-              onPressed: routineProvider.isLoading ? null : _buildRoutine,
-              icon: routineProvider.isLoading
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: SeraColors.onPrimary,
+                    const SizedBox(height: 8),
+                    for (final p in snap.unknown)
+                      _UnknownProductRow(
+                        product: p,
+                        assigned: _assignedCategory[p.scanId],
+                        selected: _selectedScanIds.contains(p.scanId),
+                        assignLabel: l10n.ownedProductsAssignCategory,
+                        addLabel: l10n.ownedProductsAddToggle,
+                        categoryTitle: l10n.ownedProductsCategoryTitle,
+                        onAssign: (cat) {
+                          setState(() {
+                            _assignedCategory[p.scanId] = cat;
+                            if (cat != 'unknown') {
+                              _selectedScanIds.add(p.scanId);
+                            }
+                          });
+                        },
+                        onToggle: () => _toggleProduct(p.scanId),
                       ),
-                    )
-                  : const Icon(Icons.science_outlined),
-              label: Text(l10n.ownedProductsBuildButton),
+                  ],
+                  const SizedBox(height: SeraColors.spacingLg),
+                  Text(
+                    l10n.ownedProductsStep3Build,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  FilledButton.icon(
+                    key: const Key('owned_products_build'),
+                    onPressed:
+                        routineProvider.isLoading ? null : _buildRoutine,
+                    icon: routineProvider.isLoading
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: SeraColors.onPrimary,
+                            ),
+                          )
+                        : const Icon(Icons.science_outlined),
+                    label: Text(l10n.ownedProductsBuildButton),
+                  ),
+                ],
+              ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CategorySection extends StatelessWidget {
+  const _CategorySection({
+    required this.categoryKey,
+    required this.title,
+    required this.products,
+    required this.lookFor,
+    required this.selectedIds,
+    required this.onToggle,
+    required this.onScan,
+    required this.addLabel,
+    required this.scanLabel,
+  });
+
+  final String categoryKey;
+  final String title;
+  final List<RoutineBuilderProduct> products;
+  final String lookFor;
+  final Set<int> selectedIds;
+  final ValueChanged<int> onToggle;
+  final VoidCallback onScan;
+  final String addLabel;
+  final String scanLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            title,
+            key: Key('owned_cat_title_$categoryKey'),
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w700,
+              color: SeraColors.sageGreenDeep,
+            ),
+          ),
+          const SizedBox(height: 6),
+          if (products.isEmpty) ...[
+            Text(
+              lookFor,
+              key: Key('owned_cat_lookfor_$categoryKey'),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: SeraColors.textSecondary,
+                height: 1.35,
+              ),
+            ),
+            const SizedBox(height: 6),
+            OutlinedButton(
+              key: Key('owned_cat_scan_$categoryKey'),
+              onPressed: onScan,
+              child: Text(scanLabel),
+            ),
+          ] else
+            ...products.map(
+              (p) => SwitchListTile.adaptive(
+                key: Key('owned_product_${p.scanId}'),
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                title: Text(
+                  p.label,
+                  softWrap: true,
+                  maxLines: 2,
+                ),
+                subtitle: Text(addLabel),
+                value: selectedIds.contains(p.scanId),
+                onChanged: (_) => onToggle(p.scanId),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _UnknownProductRow extends StatelessWidget {
+  const _UnknownProductRow({
+    required this.product,
+    required this.assigned,
+    required this.selected,
+    required this.assignLabel,
+    required this.addLabel,
+    required this.categoryTitle,
+    required this.onAssign,
+    required this.onToggle,
+  });
+
+  final RoutineBuilderProduct product;
+  final String? assigned;
+  final bool selected;
+  final String assignLabel;
+  final String addLabel;
+  final String Function(String) categoryTitle;
+  final ValueChanged<String> onAssign;
+  final VoidCallback onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      key: Key('owned_unknown_${product.scanId}'),
+      margin: const EdgeInsets.only(bottom: 8),
+      child: Padding(
+        padding: const EdgeInsets.all(10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(product.label, style: Theme.of(context).textTheme.titleSmall),
+            const SizedBox(height: 6),
+            DropdownButtonFormField<String>(
+              isExpanded: true,
+              value: assigned,
+              decoration: InputDecoration(
+                labelText: assignLabel,
+                isDense: true,
+              ),
+              items: [
+                for (final k in kRoutineBuilderCategoryKeys)
+                  DropdownMenuItem(
+                    value: k,
+                    child: Text(
+                      categoryTitle(k),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+              ],
+              onChanged: (v) {
+                if (v != null) onAssign(v);
+              },
+            ),
+            if (assigned != null && assigned != 'unknown')
+              SwitchListTile.adaptive(
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                title: Text(addLabel),
+                value: selected,
+                onChanged: (_) => onToggle(),
+              ),
           ],
         ),
       ),
