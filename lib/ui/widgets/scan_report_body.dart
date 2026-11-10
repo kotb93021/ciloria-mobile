@@ -223,8 +223,12 @@ class ScanReportBody extends StatelessWidget {
               ),
             ),
           ],
-          if (result.guidance != null && result.guidance!.hasContent)
-            ScanGuidanceCard(guidance: result.guidance!),
+          // PROMPT 39: always show what-to-look-for (generic if missing).
+          ScanGuidanceCard(
+            guidance: (result.guidance != null && result.guidance!.hasContent)
+                ? result.guidance!
+                : ScanGuidance.generic(l10n),
+          ),
           const SizedBox(height: SeraColors.spacingMd),
           _NaturalTipCard(tip: naturalTip),
           const SizedBox(height: SeraColors.spacingSm),

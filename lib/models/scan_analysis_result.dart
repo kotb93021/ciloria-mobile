@@ -1,3 +1,4 @@
+import '../l10n/app_localizations.dart';
 import 'ingredient_conflict.dart';
 
 class HarmfulIngredient {
@@ -111,6 +112,22 @@ class ScanGuidance {
       watchOut.isNotEmpty ||
       textureTip.trim().isNotEmpty;
 
+  /// Localized generic card when the backend omits guidance (PROMPT 39).
+  factory ScanGuidance.generic(AppLocalizations l10n) {
+    return ScanGuidance(
+      lookFor: [
+        GuidanceLookForItem(
+          ingredientType: l10n.scanGuidanceGenericLookFor,
+          why: l10n.scanGuidanceGenericWhy,
+        ),
+      ],
+      watchOut: const [],
+      textureTip: '',
+      disclaimer: l10n.scanGuidanceIntro,
+      category: 'general',
+    );
+  }
+
   factory ScanGuidance.fromJson(Map<String, dynamic> json) {
     final look = json['look_for'];
     final watch = json['watch_out'];
@@ -182,6 +199,26 @@ class ScanAnalysisResult {
       safetyScore >= 7 &&
       skinTypeCompatibility &&
       harmfulIngredients.isEmpty;
+
+  ScanAnalysisResult withGuidance(ScanGuidance guidance) {
+    return ScanAnalysisResult(
+      scanId: scanId,
+      compatibilityScore: compatibilityScore,
+      safetyScore: safetyScore,
+      skinTypeCompatibility: skinTypeCompatibility,
+      harmfulIngredients: harmfulIngredients,
+      medicalVerdict: medicalVerdict,
+      recommendedAlternatives: recommendedAlternatives,
+      fromCache: fromCache,
+      naturalTip: naturalTip,
+      guidance: guidance,
+      ingredientConflicts: ingredientConflicts,
+      ingredientsSource: ingredientsSource,
+      ingredientsSourceLabel: ingredientsSourceLabel,
+      detectedProductName: detectedProductName,
+      detectedBrand: detectedBrand,
+    );
+  }
 
   factory ScanAnalysisResult.fromJson(Map<String, dynamic> json) {
     final harmful = json['harmful_ingredients'];
