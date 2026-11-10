@@ -10,6 +10,7 @@ import 'package:nadara_mobile/data/local_avatar_store.dart';
 import 'package:nadara_mobile/l10n/app_localizations.dart';
 import 'package:nadara_mobile/providers/auth_provider.dart';
 import 'package:nadara_mobile/providers/avatar_provider.dart';
+import 'package:nadara_mobile/providers/care_course_provider.dart';
 import 'package:nadara_mobile/providers/irritation_provider.dart';
 import 'package:nadara_mobile/providers/language_provider.dart';
 import 'package:nadara_mobile/providers/points_provider.dart';
@@ -107,6 +108,16 @@ class _QuietTreatment extends TreatmentCourseProvider {
   Future<void> load(String? userId) async {}
 }
 
+class _QuietCare extends CareCourseProvider {
+  @override
+  Future<void> load(
+    String? userId, {
+    String? token,
+    String languageCode = 'en',
+    String? countryCode,
+  }) async {}
+}
+
 File _writeTinyJpeg(Directory dir, {String name = 'source.jpg'}) {
   final image = img.Image(width: 64, height: 48);
   img.fill(image, color: img.ColorRgb8(200, 120, 140));
@@ -145,6 +156,7 @@ Widget _app({required Widget home, required AvatarProvider avatar}) {
       ChangeNotifierProvider<TreatmentCourseProvider>(
         create: (_) => _QuietTreatment(),
       ),
+      ChangeNotifierProvider<CareCourseProvider>(create: (_) => _QuietCare()),
     ],
     child: MaterialApp(
       locale: const Locale('en'),
