@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 
 import '../../data/local_user_data.dart';
@@ -365,6 +366,9 @@ class ProfileScreen extends StatelessWidget {
                   ),
                 ),
               ),
+
+              const SizedBox(height: SeraColors.spacingLg),
+              const _ProfileAppVersionFooter(),
             ],
           ),
         ),
@@ -735,6 +739,58 @@ class _PersonalSuspectsCard extends StatelessWidget {
                   ),
               ],
             ),
+    );
+  }
+}
+
+class _ProfileAppVersionFooter extends StatefulWidget {
+  const _ProfileAppVersionFooter();
+
+  @override
+  State<_ProfileAppVersionFooter> createState() =>
+      _ProfileAppVersionFooterState();
+}
+
+class _ProfileAppVersionFooterState extends State<_ProfileAppVersionFooter> {
+  String? _label;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final info = await PackageInfo.fromPlatform();
+      if (!mounted) {
+        return;
+      }
+      final l10n = context.l10n;
+      setState(() {
+        _label = l10n.profileAppVersionLabel(info.version, info.buildNumber);
+      });
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _label = context.l10n.profileAppVersionLabel('1.1.0', '?');
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final text = _label;
+    if (text == null || text.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    return Text(
+      text,
+      textAlign: TextAlign.center,
+      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            color: SeraColors.textSecondary,
+          ),
     );
   }
 }
