@@ -7,6 +7,8 @@ import '../../utils/app_languages.dart';
 import '../../utils/locale_refresh.dart';
 import '../theme.dart';
 
+export '../../utils/app_languages.dart' show showComingSoonLanguages;
+
 /// Shared language rows for first-launch and settings.
 class LanguageList extends StatelessWidget {
   const LanguageList({
@@ -144,7 +146,12 @@ void showLanguageComingSoonMessage(BuildContext context) {
 }
 
 /// Bottom sheet using the same [LanguageList] (settings / login).
-Future<void> showLanguagePickerSheet(BuildContext context) {
+///
+/// When [availableOnly] is true (Profile), coming-soon languages are omitted.
+Future<void> showLanguagePickerSheet(
+  BuildContext context, {
+  bool availableOnly = false,
+}) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -161,7 +168,9 @@ Future<void> showLanguagePickerSheet(BuildContext context) {
           child: Consumer<LanguageProvider>(
             builder: (context, language, _) {
               final l10n = context.l10n;
-              final height = MediaQuery.sizeOf(context).height * 0.62;
+              final height = availableOnly
+                  ? MediaQuery.sizeOf(context).height * 0.36
+                  : MediaQuery.sizeOf(context).height * 0.62;
               return Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -189,6 +198,7 @@ Future<void> showLanguagePickerSheet(BuildContext context) {
                     height: height,
                     child: LanguageList(
                       selectedCode: language.locale.languageCode,
+                      showComingSoon: !availableOnly && showComingSoonLanguages,
                       onSelectAvailable: (lang) async {
                         await language.setAppLanguage(lang);
                         if (!context.mounted) {
@@ -199,8 +209,9 @@ Future<void> showLanguagePickerSheet(BuildContext context) {
                           Navigator.of(context).maybePop();
                         }
                       },
-                      onTapUnavailable: (_) =>
-                          showLanguageComingSoonMessage(context),
+                      onTapUnavailable: availableOnly
+                          ? null
+                          : (_) => showLanguageComingSoonMessage(context),
                     ),
                   ),
                 ],

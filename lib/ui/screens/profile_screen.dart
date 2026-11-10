@@ -16,7 +16,7 @@ import '../../providers/scan_provider.dart';
 import '../../providers/treatment_course_provider.dart';
 import '../theme.dart';
 import '../widgets/delete_account_dialog.dart';
-import '../widgets/language_toggle.dart';
+import '../widgets/profile_language_row.dart';
 import '../widgets/routine_notifications_toggle.dart';
 import '../widgets/routine_safety_status_chip.dart';
 import 'my_points_screen.dart';
@@ -73,7 +73,7 @@ class ProfileScreen extends StatelessWidget {
               ),
 
               const SizedBox(height: SeraColors.spacingLg),
-              const LanguageToggle(),
+              const ProfileLanguageRow(),
               const SizedBox(height: SeraColors.spacingSm),
               const RoutineNotificationsToggle(),
               const SizedBox(height: SeraColors.spacingSm),

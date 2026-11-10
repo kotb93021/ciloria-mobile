@@ -21,14 +21,14 @@ Future<void> refreshContentForLocale(
   String languageCode,
 ) async {
   final auth = context.read<AuthProvider>();
-  final profileProvider = context.read<ProfileProvider>();
-  final routineProvider = context.read<RoutineProvider>();
-
   final token = auth.token;
   final userId = auth.userId;
   if (token == null || userId == null) {
     return;
   }
+
+  final profileProvider = context.read<ProfileProvider>();
+  final routineProvider = context.read<RoutineProvider>();
 
   try {
     await ApiService().syncUserLanguage(
