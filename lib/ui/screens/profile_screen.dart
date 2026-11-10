@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
@@ -5,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../../data/local_user_data.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/avatar_provider.dart';
 import '../../providers/irritation_provider.dart';
 import '../../providers/language_provider.dart';
 import '../../providers/points_provider.dart';
@@ -63,11 +66,13 @@ class ProfileScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
 
             children: [
-              _buildUserCard(
-                theme: theme,
-                colorScheme: colorScheme,
-                ciloria: ciloria,
-                email: authProvider.email ?? l10n.profileDefaultUser,
+              _ProfileHeaderCard(
+                displayName: authProvider.displayFirstName.isNotEmpty
+                    ? authProvider.displayFirstName
+                    : (authProvider.fullName?.trim().isNotEmpty == true
+                        ? authProvider.fullName!.trim()
+                        : l10n.profileDefaultUser),
+                email: authProvider.email ?? '',
                 accountLabel: l10n.profileAccountSection,
                 vipBadge: profileProvider.isVip ? l10n.profileVipBadge : null,
               ),
@@ -346,95 +351,6 @@ class ProfileScreen extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildUserCard({
-    required ThemeData theme,
-    required ColorScheme colorScheme,
-    required SeraThemeExtension ciloria,
-    required String email,
-    required String accountLabel,
-    String? vipBadge,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(SeraColors.spacingLg),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [colorScheme.primaryContainer, ciloria.cardFill],
-          begin: Alignment.topRight,
-          end: Alignment.bottomLeft,
-        ),
-        borderRadius: BorderRadius.circular(SeraColors.radiusLg),
-        boxShadow: SeraColors.cardShadow,
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 72,
-            height: 72,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: colorScheme.surface,
-              border: Border.all(
-                color: vipBadge != null
-                    ? SeraColors.vipGold
-                    : colorScheme.primary.withValues(alpha: 0.35),
-                width: 2,
-              ),
-            ),
-            child: Icon(
-              vipBadge != null
-                  ? Icons.workspace_premium_rounded
-                  : Icons.person_outline_rounded,
-              size: 38,
-              color: vipBadge != null
-                  ? SeraColors.vipGoldDeep
-                  : colorScheme.primary,
-            ),
-          ),
-          const SizedBox(width: SeraColors.spacingMd),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(accountLabel, style: theme.textTheme.bodySmall),
-                const SizedBox(height: 4),
-                Text(
-                  email,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: colorScheme.primary,
-                  ),
-                ),
-                if (vipBadge != null) ...[
-                  const SizedBox(height: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [SeraColors.vipGold, SeraColors.primaryPink],
-                      ),
-                      borderRadius: BorderRadius.circular(
-                        SeraColors.radiusButton,
-                      ),
-                    ),
-                    child: Text(
-                      vipBadge,
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -765,6 +681,241 @@ class _ProfileAppVersionFooterState extends State<_ProfileAppVersionFooter> {
       style: Theme.of(context).textTheme.bodySmall?.copyWith(
             color: SeraColors.textSecondary,
           ),
+    );
+  }
+}
+
+class _ProfileHeaderCard extends StatelessWidget {
+  const _ProfileHeaderCard({
+    required this.displayName,
+    required this.email,
+    required this.accountLabel,
+    this.vipBadge,
+  });
+
+  final String displayName;
+  final String email;
+  final String accountLabel;
+  final String? vipBadge;
+
+  Future<void> _openAvatarSheet(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final avatar = context.read<AvatarProvider>();
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) {
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                key: const Key('avatar_take_photo'),
+                leading: const Icon(Icons.photo_camera_outlined),
+                title: Text(l10n.profileAvatarTakePhoto),
+                onTap: () async {
+                  Navigator.of(sheetContext).pop();
+                  await avatar.pickFromCamera();
+                },
+              ),
+              ListTile(
+                key: const Key('avatar_choose_gallery'),
+                leading: const Icon(Icons.photo_library_outlined),
+                title: Text(l10n.profileAvatarChooseGallery),
+                onTap: () async {
+                  Navigator.of(sheetContext).pop();
+                  await avatar.pickFromGallery();
+                },
+              ),
+              if (avatar.hasAvatar)
+                ListTile(
+                  key: const Key('avatar_remove_photo'),
+                  leading: Icon(
+                    Icons.delete_outline,
+                    color: Theme.of(sheetContext).colorScheme.error,
+                  ),
+                  title: Text(l10n.profileAvatarRemove),
+                  onTap: () async {
+                    Navigator.of(sheetContext).pop();
+                    await avatar.remove();
+                  },
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildAvatar({
+    required ColorScheme colorScheme,
+    required String? path,
+    required String initials,
+  }) {
+    final borderColor = vipBadge != null
+        ? SeraColors.vipGold
+        : colorScheme.primary.withValues(alpha: 0.35);
+    Widget child;
+    if (path != null && File(path).existsSync()) {
+      child = ClipOval(
+        child: Image.file(
+          File(path),
+          width: 72,
+          height: 72,
+          fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) => _fallbackAvatar(
+            colorScheme: colorScheme,
+            initials: initials,
+          ),
+        ),
+      );
+    } else {
+      child = _fallbackAvatar(colorScheme: colorScheme, initials: initials);
+    }
+    return Container(
+      width: 72,
+      height: 72,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: colorScheme.surface,
+        border: Border.all(color: borderColor, width: 2),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: child,
+    );
+  }
+
+  Widget _fallbackAvatar({
+    required ColorScheme colorScheme,
+    required String initials,
+  }) {
+    if (initials.isNotEmpty) {
+      return Center(
+        child: Text(
+          initials,
+          style: TextStyle(
+            fontSize: 24,
+            fontWeight: FontWeight.w700,
+            color: vipBadge != null
+                ? SeraColors.vipGoldDeep
+                : colorScheme.primary,
+          ),
+        ),
+      );
+    }
+    return Icon(
+      vipBadge != null
+          ? Icons.workspace_premium_rounded
+          : Icons.person_outline_rounded,
+      size: 38,
+      color: vipBadge != null
+          ? SeraColors.vipGoldDeep
+          : colorScheme.primary,
+    );
+  }
+
+  String _initialsFrom(String name) {
+    final parts = name
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((p) => p.isNotEmpty)
+        .toList();
+    if (parts.isEmpty) return '';
+    if (parts.length == 1) {
+      final s = parts.first;
+      return s.substring(0, s.length >= 2 ? 2 : 1).toUpperCase();
+    }
+    return ('${parts.first[0]}${parts.last[0]}').toUpperCase();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final ciloria = theme.extension<SeraThemeExtension>()!;
+    final avatar = context.watch<AvatarProvider>();
+    final initials = _initialsFrom(displayName);
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        key: const Key('profile_header_tap'),
+        borderRadius: BorderRadius.circular(SeraColors.radiusLg),
+        onTap: () => _openAvatarSheet(context),
+        child: Ink(
+          padding: const EdgeInsets.all(SeraColors.spacingLg),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [colorScheme.primaryContainer, ciloria.cardFill],
+              begin: Alignment.topRight,
+              end: Alignment.bottomLeft,
+            ),
+            borderRadius: BorderRadius.circular(SeraColors.radiusLg),
+            boxShadow: SeraColors.cardShadow,
+          ),
+          child: Row(
+            children: [
+              _buildAvatar(
+                colorScheme: colorScheme,
+                path: avatar.avatarPath,
+                initials: initials,
+              ),
+              const SizedBox(width: SeraColors.spacingMd),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(accountLabel, style: theme.textTheme.bodySmall),
+                    const SizedBox(height: 4),
+                    Text(
+                      displayName,
+                      key: const Key('profile_header_name'),
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: colorScheme.primary,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      email,
+                      key: const Key('profile_header_email_detail'),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: SeraColors.textSecondary,
+                      ),
+                    ),
+                    if (vipBadge != null) ...[
+                      const SizedBox(height: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            colors: [
+                              SeraColors.vipGold,
+                              SeraColors.primaryPink,
+                            ],
+                          ),
+                          borderRadius: BorderRadius.circular(
+                            SeraColors.radiusButton,
+                          ),
+                        ),
+                        child: Text(
+                          vipBadge!,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

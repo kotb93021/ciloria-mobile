@@ -9,6 +9,7 @@ import 'core/services/notification_service.dart';
 import 'data/routine_checklist_storage.dart';
 import 'l10n/app_localizations.dart';
 import 'providers/auth_provider.dart';
+import 'providers/avatar_provider.dart';
 import 'providers/irritation_provider.dart';
 import 'providers/language_provider.dart';
 import 'providers/points_provider.dart';
@@ -51,6 +52,8 @@ Future<void> main() async {
   final routineSafetyProvider = RoutineSafetyProvider();
   await routineSafetyProvider.bindUser(authProvider.userId);
   final pointsProvider = PointsProvider();
+  final avatarProvider = AvatarProvider();
+  await avatarProvider.load();
 
   runApp(
     MultiProvider(
@@ -73,6 +76,7 @@ Future<void> main() async {
           value: routineSafetyProvider,
         ),
         ChangeNotifierProvider<PointsProvider>.value(value: pointsProvider),
+        ChangeNotifierProvider<AvatarProvider>.value(value: avatarProvider),
       ],
       child: const SeraApp(),
     ),

@@ -1,4 +1,6 @@
-﻿import 'package:flutter/material.dart';
+﻿import 'dart:io';
+
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../data/routine_storage.dart';
@@ -9,6 +11,7 @@ import '../../core/services/notification_service.dart';
 import '../../data/api_service.dart';
 import '../../data/weather_service.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/avatar_provider.dart';
 
 import '../../providers/profile_provider.dart';
 
@@ -783,6 +786,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         children: [
           Row(
             children: [
+              _HomeGreetingAvatar(
+                name: authProvider.displayFirstName,
+                vip: context.watch<ProfileProvider>().isVip,
+              ),
+              const SizedBox(width: SeraColors.spacingSm + 2),
               Expanded(
                 child: Text(
                   l10n.homeGreetingNamed(authProvider.displayFirstName),
@@ -1286,6 +1294,86 @@ class _EmailVerifyBanner extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _HomeGreetingAvatar extends StatelessWidget {
+  const _HomeGreetingAvatar({required this.name, required this.vip});
+
+  final String name;
+  final bool vip;
+
+  String _initials() {
+    final parts = name
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((p) => p.isNotEmpty)
+        .toList();
+    if (parts.isEmpty) return '';
+    if (parts.length == 1) {
+      final s = parts.first;
+      return s.substring(0, s.length >= 2 ? 2 : 1).toUpperCase();
+    }
+    return ('${parts.first[0]}${parts.last[0]}').toUpperCase();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final avatar = context.watch<AvatarProvider>();
+    final path = avatar.avatarPath;
+    final initials = _initials();
+    final borderColor = vip
+        ? SeraColors.vipGold
+        : colorScheme.primary.withValues(alpha: 0.35);
+
+    Widget child;
+    if (path != null && File(path).existsSync()) {
+      child = ClipOval(
+        child: Image.file(
+          File(path),
+          width: 44,
+          height: 44,
+          fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) => _fallback(colorScheme, initials),
+        ),
+      );
+    } else {
+      child = _fallback(colorScheme, initials);
+    }
+
+    return Container(
+      key: const Key('home_greeting_avatar'),
+      width: 44,
+      height: 44,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: colorScheme.surface,
+        border: Border.all(color: borderColor, width: 1.5),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: child,
+    );
+  }
+
+  Widget _fallback(ColorScheme colorScheme, String initials) {
+    if (initials.isNotEmpty) {
+      return Center(
+        child: Text(
+          initials,
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w700,
+            color: vip ? SeraColors.vipGoldDeep : colorScheme.primary,
+          ),
+        ),
+      );
+    }
+    return Icon(
+      vip ? Icons.workspace_premium_rounded : Icons.person_outline_rounded,
+      size: 22,
+      color: vip ? SeraColors.vipGoldDeep : colorScheme.primary,
     );
   }
 }

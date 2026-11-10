@@ -1090,6 +1090,15 @@ class AppLocalizations {
       ? 'هيوصل مع الرسالة: اشتراككِ ($tier) ونسخة التطبيق ($version).'
       : 'We’ll include your plan ($tier) and app version ($version).';
 
+  String get profileAvatarTakePhoto =>
+      isArabic ? 'التقاط صورة' : 'Take photo';
+  String get profileAvatarChooseGallery =>
+      isArabic ? 'اختيار من المعرض' : 'Choose from gallery';
+  String get profileAvatarRemove =>
+      isArabic ? 'إزالة الصورة' : 'Remove photo';
+  String get profileAvatarSheetTitle =>
+      isArabic ? 'صورتكِ الشخصية' : 'Your profile photo';
+
   String get profileLogoutTitle => isArabic ? 'تسجيل الخروج' : 'Sign out';
 
   String get profileLogoutConfirm => isArabic
