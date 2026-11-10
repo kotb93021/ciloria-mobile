@@ -73,28 +73,23 @@ class ScanProductTitle {
     if (canonical.contains(raw)) return raw;
     if (legacyToCanonical.containsKey(raw)) return legacyToCanonical[raw]!;
     final blob = '$brand $productName $ingredientsText'.toLowerCase();
-    if (blob.contains('sunscreen') ||
-        blob.contains('spf') ||
-        blob.contains('واقي شمس')) {
+    // English heuristic needles only — Arabic UI lives in l10n.
+    if (blob.contains('sunscreen') || blob.contains('spf')) {
       return 'sun_care';
     }
-    if (blob.contains('cleanser') ||
-        blob.contains('غسول') ||
-        blob.contains('face wash')) {
+    if (blob.contains('cleanser') || blob.contains('face wash')) {
       return 'cleansers_removers';
     }
-    if (blob.contains('moisturizer') || blob.contains('مرطب')) {
+    if (blob.contains('moisturizer') || blob.contains('moisturiser')) {
       return 'moisturizers_barrier';
     }
-    if (blob.contains('toner') || blob.contains('تونر')) return 'toners_mists';
-    if (blob.contains('serum') || blob.contains('سيروم')) {
-      return 'serums_treatments';
-    }
-    if (blob.contains('mask') || blob.contains('ماسك')) return 'masks_extras';
-    if (blob.contains('exfoliant') || blob.contains('مقشر')) {
+    if (blob.contains('toner')) return 'toners_mists';
+    if (blob.contains('serum')) return 'serums_treatments';
+    if (blob.contains('mask')) return 'masks_extras';
+    if (blob.contains('exfoliant') || blob.contains('exfoliator')) {
       return 'exfoliators';
     }
-    if (blob.contains('eye cream') || blob.contains('كريم عين')) {
+    if (blob.contains('eye cream') || blob.contains('eye care')) {
       return 'eye_care';
     }
     return 'unknown';

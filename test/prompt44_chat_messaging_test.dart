@@ -13,11 +13,9 @@ import 'package:nadara_mobile/providers/profile_provider.dart';
 import 'package:nadara_mobile/ui/screens/chat_screen.dart';
 import 'package:nadara_mobile/ui/theme.dart';
 import 'package:nadara_mobile/ui/widgets/ciloria_typing_indicator.dart';
-import 'package:nadara_mobile/utils/care_course_planner.dart';
 import 'package:nadara_mobile/utils/chat_context_builders.dart';
 import 'package:nadara_mobile/utils/chat_typing_policy.dart';
 import 'package:nadara_mobile/utils/routine_safety_status.dart';
-import 'package:nadara_mobile/models/face_scan_result.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -297,22 +295,32 @@ void main() {
     expect(tip.toApiContext(), {'type': 'daily_tip'});
     expect(tip.toClientContextPayload()?['tip_text'], isNotEmpty);
 
-    final plan = CareCoursePlanner.plan(
-      FaceScanResult(
-        faceScanId: 7,
-        acneScore: 6,
-        pigmentationScore: 6,
-        radianceScore: 6,
-        overallScore: 6,
-        summary: 's',
-        advice: 'a',
-        concerns: const ['acne'],
-        scanDate: DateTime(2026, 11, 10),
-      ),
-      CareCourseKind.care,
-      languageCode: 'en',
+    final course = CareCourse.fromServer(
+      {
+        'id': 1,
+        'type': 'care',
+        'title': 'Care course',
+        'status': 'active',
+        'start_at': '2026-11-10T00:00:00Z',
+        'duration_weeks': 4,
+        'duration_days': 28,
+        'linked_face_scan_id': 7,
+        'focus': [
+          {
+            'category': 'serums_treatments',
+            'concern': 'acne',
+            'reason': 'Breakout focus',
+            'look_for': ['niacinamide', 'gentle actives'],
+            'duration_days': 28,
+          },
+        ],
+        'weekly_outline': [
+          {'week': 1, 'title': 'Week 1', 'bullets': ['Start gentle']},
+        ],
+        'disclaimer': 'Educational only.',
+      },
+      userId: 'u1',
     );
-    final course = CareCourse.fromPlan(userId: 'u1', plan: plan);
     final courseCtx = buildCareCourseChatContext(course: course);
     expect(courseCtx.apiType, 'course');
     expect(courseCtx.toClientContextPayload()?['course_kind'], 'care');

@@ -1,4 +1,4 @@
-/// Server-driven face-scan care course (كورس عناية) — PROMPT 46.
+/// Server-driven face-scan care course — PROMPT 46.
 enum CareCourseKind {
   care,
   maintenance,

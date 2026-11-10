@@ -34,8 +34,8 @@ class _FakeApi extends ApiService {
     if (candidatesThrows404) return null;
     return {
       'categories': {
-        'cleanser': [
-          {'scan_id': 1, 'label': 'Gel Cleanser'},
+        'cleansers_removers': [
+          {'scan_id': 1, 'label': 'Gel Cleanser', 'display_name': 'Gel Cleanser'},
         ],
       },
       'excluded_count': 2,
@@ -211,7 +211,7 @@ void main() {
       languageCode: 'en',
     );
     expect(snap.fromServerCandidates, isFalse);
-    expect(snap.byCategory['cleanser'], isNotEmpty);
+    expect(snap.byCategory['cleansers_removers'], isNotEmpty);
   });
 
   testWidgets('intro + general goals + category sections on 320px',
@@ -239,11 +239,23 @@ void main() {
         .length;
     expect(selected, lessThanOrEqualTo(3));
 
-    expect(find.byKey(const Key('owned_cat_title_cleanser')), findsOneWidget);
-    expect(find.byKey(const Key('owned_cat_title_toner')), findsOneWidget);
+    expect(
+      find.byKey(const Key('owned_cat_title_cleansers_removers')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('owned_cat_title_toners_mists')),
+      findsOneWidget,
+    );
     expect(find.byKey(const Key('owned_product_10')), findsOneWidget);
-    expect(find.byKey(const Key('owned_cat_lookfor_toner')), findsOneWidget);
-    expect(find.byKey(const Key('owned_cat_scan_toner')), findsOneWidget);
+    expect(
+      find.byKey(const Key('owned_cat_lookfor_toners_mists')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('owned_cat_scan_toners_mists')),
+      findsOneWidget,
+    );
     expect(find.byKey(const Key('owned_products_unknown_section')), findsOneWidget);
     expect(find.byKey(const Key('owned_products_not_included')), findsOneWidget);
     expect(find.byType(TextField), findsNothing);

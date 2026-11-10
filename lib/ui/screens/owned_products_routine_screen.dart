@@ -340,10 +340,7 @@ class _OwnedProductsRoutineScreenState
                       title: l10n.ownedProductsCategoryTitle(key),
                       products: snap?.byCategory[key] ?? const [],
                       lookFor: snap?.lookForByCategory[key] ??
-                          lookForHintForCategory(
-                            key,
-                            isArabic: l10n.isArabic,
-                          ),
+                          l10n.ownedProductsLookForHint(key),
                       selectedIds: _selectedScanIds,
                       onToggle: _toggleProduct,
                       onScan: () {

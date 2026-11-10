@@ -2021,6 +2021,55 @@ class AppLocalizations {
   String get ownedProductsStep2Products =>
       isArabic ? '٢) المنتجات حسب الفئة' : '2) Products by category';
 
+  /// Empty-category "what to look for" one-liner (PROMPT 46).
+  String ownedProductsLookForHint(String key) {
+    switch (key) {
+      case 'cleansers_removers':
+      case 'cleanser':
+        return isArabic
+            ? 'غسول لطيف ينظّف من غير إحساس شدّ.'
+            : 'A gentle cleanser that cleans without a tight feel.';
+      case 'toners_mists':
+      case 'toner':
+        return isArabic
+            ? 'تونر أو رذاذ خفيف يهدّي بعد الغسول.'
+            : 'A light toner or mist that feels calm after cleansing.';
+      case 'serums_treatments':
+      case 'treatment':
+        return isArabic
+            ? 'سيروم يركّز على هدف واحد بوضوح.'
+            : 'A serum that clearly supports one focus.';
+      case 'exfoliators':
+      case 'exfoliant':
+        return isArabic
+            ? 'تقشير لطيف تستخدمينه على فترات متباعدة.'
+            : 'A gentle exfoliant used on spaced evenings.';
+      case 'moisturizers_barrier':
+      case 'moisturizer':
+        return isArabic
+            ? 'مرطب يثبّت الراحة صباحًا ومساءً.'
+            : 'A moisturizer that keeps comfort morning and night.';
+      case 'sun_care':
+      case 'sunscreen':
+        return isArabic
+            ? 'واقي شمس يومي مريح على البشرة.'
+            : 'A daily sun product that feels comfortable on skin.';
+      case 'eye_care':
+        return isArabic
+            ? 'عناية خفيفة حول العين من غير ثقل.'
+            : 'Light eye care without a heavy feel.';
+      case 'masks_extras':
+      case 'mask':
+        return isArabic
+            ? 'ماسك إضافي للتهدئة أو الترطيب أحيانًا.'
+            : 'An occasional mask for calm or moisture.';
+      default:
+        return isArabic
+            ? 'منتج يناسب هذه الفئة ومرّ بفحصكِ.'
+            : 'A product that fits this category and passed your scan.';
+    }
+  }
+
   String ownedProductsCategoryTitle(String key) {
     switch (key) {
       case 'cleansers_removers':
