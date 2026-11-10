@@ -6,7 +6,6 @@ import '../../data/api_service.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/language_provider.dart';
-import '../../providers/profile_provider.dart';
 import '../theme.dart';
 import '../widgets/sera_snackbar.dart';
 
@@ -120,7 +119,6 @@ class _SupportScreenState extends State<SupportScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final tier = context.watch<ProfileProvider>().subscriptionTier;
 
     return Scaffold(
       backgroundColor: SeraColors.offWhite,
@@ -199,16 +197,6 @@ class _SupportScreenState extends State<SupportScreen> {
                     }
                     return null;
                   },
-                ),
-                const SizedBox(height: SeraColors.spacingSm),
-                Text(
-                  l10n.supportMetaHint(
-                    tier.storageValue,
-                    _appVersion ?? '…',
-                  ),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: SeraColors.textSecondary,
-                  ),
                 ),
                 const SizedBox(height: SeraColors.spacingLg),
                 if (_sent)
