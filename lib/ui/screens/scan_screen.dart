@@ -18,7 +18,6 @@ import '../../providers/scan_provider.dart';
 import '../../utils/feature_gate.dart';
 import '../theme.dart';
 import '../widgets/scan_report_body.dart';
-import '../widgets/sera_snackbar.dart';
 import 'scan_history_screen.dart';
 
 class ScanScreen extends StatefulWidget {
@@ -69,6 +68,14 @@ class _ScanScreenState extends State<ScanScreen> {
           }
           if (scanProvider.analysisResult != null) {
             return _ResultView(result: scanProvider.analysisResult!);
+          }
+          if (scanProvider.failureKind != null ||
+              (scanProvider.errorMessage != null &&
+                  scanProvider.pickedImage != null)) {
+            return _ScanErrorView(
+              imageFile: scanProvider.pickedImage,
+              message: scanProvider.errorMessage ?? l10n.scanAnalyzeError,
+            );
           }
           if (scanProvider.pickedImage != null) {
             return _PreviewView(imageFile: scanProvider.pickedImage!);
@@ -158,7 +165,6 @@ class _PreviewView extends StatelessWidget {
     final languageCode = context.read<LanguageProvider>().locale.languageCode;
     final scanProvider = context.read<ScanProvider>();
     final profileProvider = context.read<ProfileProvider>();
-    final l10n = context.l10n;
 
     final success = await scanProvider.analyzeProduct(
       token,
@@ -184,23 +190,21 @@ class _PreviewView extends StatelessWidget {
       return;
     }
 
+    // Failed scans do NOT call recordSuccessfulScan (quota stays intact).
+    // Non-feature errors: _ScanErrorView is shown by the Consumer — no snackbar
+    // that can be missed while the photo preview looks "stuck".
     final error = scanProvider.errorMessage;
-    if (error != null) {
-      if (error.toUpperCase().contains('FEATURE_LOCKED') ||
-          error.toUpperCase().contains('FEATURE_LIMIT')) {
-        await handleFeatureLockError(
-          context,
-          ApiException(
-            error,
-            statusCode: 403,
-            featureCode: error,
-          ),
-        );
-      } else {
-        SeraSnackBar.showError(context, error);
-      }
-    } else {
-      SeraSnackBar.showError(context, l10n.scanAnalyzeError);
+    if (error != null &&
+        (error.toUpperCase().contains('FEATURE_LOCKED') ||
+            error.toUpperCase().contains('FEATURE_LIMIT'))) {
+      await handleFeatureLockError(
+        context,
+        ApiException(
+          error,
+          statusCode: 403,
+          featureCode: error,
+        ),
+      );
     }
   }
 
@@ -326,8 +330,117 @@ class _AnalyzingView extends StatelessWidget {
                 fontWeight: FontWeight.w600,
               ),
             ),
+            const SizedBox(height: SeraColors.spacingSm),
+            Text(
+              l10n.scanAnalyzingProgressHint,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: SeraColors.textSecondary,
+                height: 1.4,
+              ),
+            ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _ScanErrorView extends StatelessWidget {
+  const _ScanErrorView({
+    required this.message,
+    this.imageFile,
+  });
+
+  final String message;
+  final File? imageFile;
+
+  Future<void> _retry(BuildContext context) async {
+    final scan = context.read<ScanProvider>();
+    scan.clearError();
+    final auth = context.read<AuthProvider>();
+    final token = auth.token;
+    if (token == null || scan.pickedImage == null) {
+      return;
+    }
+    final languageCode = context.read<LanguageProvider>().locale.languageCode;
+    final success = await scan.analyzeProduct(
+      token,
+      languageCode: languageCode,
+    );
+    if (!context.mounted) {
+      return;
+    }
+    if (success) {
+      await context.read<ProfileProvider>().recordSuccessfulScan();
+      if (context.mounted) {
+        unawaited(
+          context.read<RoutineSafetyProvider>().invalidateAfterScan(),
+        );
+        unawaited(
+          context.read<PointsProvider>().refreshAndAnnounceDelta(
+                label: context.l10n.pointsMissionLabel('scan_daily'),
+                eventTypeHint: 'scan_daily',
+              ),
+        );
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final scan = context.read<ScanProvider>();
+
+    return Padding(
+      padding: const EdgeInsets.all(SeraColors.spacingMd),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (imageFile != null) ...[
+            Expanded(
+              flex: 2,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(SeraColors.radiusLg),
+                child: Opacity(
+                  opacity: 0.55,
+                  child: Image.file(
+                    imageFile!,
+                    fit: BoxFit.cover,
+                    width: double.infinity,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: SeraColors.spacingMd),
+          ] else
+            const Spacer(),
+          const Icon(
+            Icons.error_outline_rounded,
+            size: 40,
+            color: SeraColors.blushPinkDeep,
+          ),
+          const SizedBox(height: SeraColors.spacingSm),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyLarge?.copyWith(
+              color: SeraColors.textBody,
+              height: 1.4,
+            ),
+          ),
+          const Spacer(),
+          FilledButton(
+            onPressed: () => unawaited(_retry(context)),
+            child: Text(l10n.scanTryAgain),
+          ),
+          const SizedBox(height: SeraColors.spacingSm),
+          OutlinedButton(
+            onPressed: () => scan.clearImage(),
+            child: Text(l10n.scanPickAnotherPhoto),
+          ),
+        ],
       ),
     );
   }

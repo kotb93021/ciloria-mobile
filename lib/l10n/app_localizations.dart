@@ -2073,8 +2073,45 @@ class AppLocalizations {
       isArabic ? 'لقيتي واحد؟ افحصيه من هنا' : 'Found one? Scan it here';
 
   String get scanGuidanceFoundOneHint => isArabic
-      ? 'بنقرأ قائمة المكوّنات ونحلّلها — مش بنخمّن من الاسم، ومفيش روابط شراء.'
-      : 'We read and analyze the ingredient list — we don’t guess from the name, and there are no buy links.';
+      ? 'لما تلاقي منتج بالمواصفات دي، افحصيه من هنا قبل ما تشتريه عشان نتأكد إنه مناسب لبشرتكِ ووضعكِ.'
+      : 'When you find a product with these features, scan it here before you buy to double-check it suits your skin and condition.';
+
+  String get scanGuidanceGenericLookFor => isArabic
+      ? 'قائمة مكوّنات واضحة على العبوة'
+      : 'A clear on-pack ingredient list';
+
+  String get scanGuidanceGenericWhy => isArabic
+      ? 'عشان تقدري تفحصي المنتج قبل الشراء.'
+      : 'So you can scan the product before buying.';
+
+  String get scanErrorUnclearPhoto => isArabic
+      ? 'الصورة مش واضحة كفاية لقراءة المكوّنات. ثبّتي الموبايل، صوّري قائمة INCI، وفي إضاءة كويسة.'
+      : 'The photo is not clear enough to read ingredients. Hold steady, show the INCI list, and use good light.';
+
+  String get scanErrorNoInternet => isArabic
+      ? 'مفيش اتصال بالإنترنت. اتأكدي من الشبكة وجرّبي تاني.'
+      : 'No internet connection. Check your network and try again.';
+
+  String get scanErrorServerBusy => isArabic
+      ? 'السيرفر مشغول دلوقتي. جرّبي بعد شوية.'
+      : 'The server is busy right now. Please try again in a moment.';
+
+  String get scanErrorTimeout => isArabic
+      ? 'التحليل أخد وقت أطول من المتوقع. جرّبي تاني أو صوّري أوضح.'
+      : 'Analysis took too long. Please try again or take a clearer photo.';
+
+  String get scanTryAgain => isArabic ? 'حاولي تاني' : 'Try again';
+
+  String get scanPickAnotherPhoto =>
+      isArabic ? 'اختاري صورة تانية' : 'Pick another photo';
+
+  String get scanAnalyzingProgressHint => isArabic
+      ? 'بنقرأ قائمة المكوّنات… ممكن ياخد دقيقة.'
+      : 'Reading the ingredient list… this can take up to a minute.';
+
+  String profileAppVersionLabel(String version, String build) => isArabic
+      ? 'سيلوريا $version (بناء $build)'
+      : 'Ciloria $version (build $build)';
 
   // Legacy keys kept so older call sites compile during the transition.
   String get scanAlternativesTitle => scanGuidanceTitle;

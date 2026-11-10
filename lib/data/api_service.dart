@@ -911,9 +911,10 @@ class ApiService {
 
           },
 
-          receiveTimeout: const Duration(seconds: 120),
+          // Keep under the client overall scan bound (PROMPT 39 ~60s).
+          receiveTimeout: const Duration(seconds: 55),
 
-          sendTimeout: const Duration(seconds: 60),
+          sendTimeout: const Duration(seconds: 30),
 
         ),
 
