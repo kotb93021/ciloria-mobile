@@ -2802,6 +2802,11 @@ class AppLocalizations {
       ? 'ما قدرناش نبعت الرسالة. جرّبي تاني.'
       : 'Couldn’t send the message. Please try again.';
 
+  String get chatNotSentLabel =>
+      isArabic ? 'لم تُرسل' : 'Not sent';
+
+  String get chatRetrySend => isArabic ? 'إعادة المحاولة' : 'Retry';
+
   String get chatStatusError => isArabic
       ? 'تعذّر تحميل حالة الشات.'
       : 'Couldn’t load chat status.';

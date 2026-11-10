@@ -221,12 +221,9 @@ class ChatScreenState extends State<ChatScreen> {
 
   void _beginTypingWait() {
     _cancelTypingTimers();
-    final minHold = ChatTypingPolicy.minVisible > ChatTypingPolicy.maxArtificialHold
-        ? ChatTypingPolicy.maxArtificialHold
-        : ChatTypingPolicy.minVisible;
     final minCompleter = Completer<void>();
     _minVisibleCompleter = minCompleter;
-    _minVisibleTimer = Timer(minHold, () {
+    _minVisibleTimer = Timer(ChatTypingPolicy.minVisible, () {
       if (!minCompleter.isCompleted) {
         minCompleter.complete();
       }
@@ -368,6 +365,28 @@ class ChatScreenState extends State<ChatScreen> {
   Future<void> _send() async {
     final text = _composer.text.trim();
     if (text.isEmpty || _sending) return;
+    await _dispatchSend(text);
+  }
+
+  Future<void> _retryFailedSend(String localId) async {
+    if (_sending) return;
+    final index = _messages.indexWhere((m) => m.localId == localId);
+    if (index < 0) return;
+    final text = _messages[index].text.trim();
+    if (text.isEmpty) return;
+    setState(() {
+      _messages[index] = _messages[index].copyWith(
+        delivery: ChatSendDelivery.pending,
+      );
+      _bannerError = null;
+    });
+    await _dispatchSend(text, existingLocalId: localId);
+  }
+
+  Future<void> _dispatchSend(
+    String text, {
+    String? existingLocalId,
+  }) async {
     final status = _status;
     if (status == null) return;
     if (status.isFreeLocked || status.isExhausted) return;
@@ -376,6 +395,8 @@ class ChatScreenState extends State<ChatScreen> {
     final token = auth.token;
     if (token == null) return;
 
+    final localId = existingLocalId ??
+        'local_${DateTime.now().microsecondsSinceEpoch}';
     final now = DateTime.now();
     setState(() {
       _sending = true;
@@ -384,15 +405,19 @@ class ChatScreenState extends State<ChatScreen> {
       _composer.clear();
       _showTyping = true;
       _showSlowHint = false;
-      _messages.add(
-        ChatHistoryMessage(
-          messageId: 0,
-          role: 'user',
-          text: text,
-          source: _effectiveSource.apiValue,
-          createdAt: now,
-        ),
-      );
+      if (existingLocalId == null) {
+        _messages.add(
+          ChatHistoryMessage(
+            messageId: 0,
+            role: 'user',
+            text: text,
+            source: _effectiveSource.apiValue,
+            createdAt: now,
+            delivery: ChatSendDelivery.pending,
+            localId: localId,
+          ),
+        );
+      }
     });
     _scrollToEnd();
     _beginTypingWait();
@@ -420,6 +445,13 @@ class ChatScreenState extends State<ChatScreen> {
         _showSlowHint = false;
         _sending = false;
         _pendingUserText = null;
+        final idx = _messages.indexWhere((m) => m.localId == localId);
+        if (idx >= 0) {
+          _messages[idx] = _messages[idx].copyWith(
+            messageId: result.messageId ?? 0,
+            delivery: ChatSendDelivery.sent,
+          );
+        }
         _messages.add(
           ChatHistoryMessage(
             messageId: result.messageId ?? 0,
@@ -440,60 +472,51 @@ class ChatScreenState extends State<ChatScreen> {
       await _refreshStatusOnly();
     } on ApiException catch (e) {
       if (!mounted) return;
-      _cancelTypingTimers();
-      // Restore typed text and drop optimistic user bubble on failure.
-      setState(() {
-        _sending = false;
-        _showTyping = false;
-        _showSlowHint = false;
-        if (_messages.isNotEmpty && _messages.last.isUser) {
-          _messages.removeLast();
-        }
-        final pending = _pendingUserText;
-        _pendingUserText = null;
-        if (pending != null && pending.isNotEmpty) {
-          _composer.text = pending;
-          _composer.selection =
-              TextSelection.collapsed(offset: pending.length);
-        }
-        if (e.isRateLimited) {
-          _bannerError = context.l10n.chatWaitASecond;
-        } else if (e.isFeatureTierLocked) {
-          _bannerError = null;
-          _errorForceLocked = true;
-          _errorForceExhausted = false;
-        } else if (e.isFeatureLimitReached) {
-          _bannerError = null;
-          _errorForceLocked = false;
-          _errorForceExhausted = true;
-        } else if (e.isServerError) {
-          _bannerError = context.l10n.errorServerInternal;
-        } else {
-          _bannerError = e.message.isNotEmpty
-              ? e.message
-              : context.l10n.chatSendError;
-        }
-      });
+      _markSendFailed(localId: localId, error: e);
     } catch (_) {
       if (!mounted) return;
-      _cancelTypingTimers();
-      setState(() {
-        _sending = false;
-        _showTyping = false;
-        _showSlowHint = false;
-        if (_messages.isNotEmpty && _messages.last.isUser) {
-          _messages.removeLast();
-        }
-        final pending = _pendingUserText;
-        _pendingUserText = null;
-        if (pending != null && pending.isNotEmpty) {
-          _composer.text = pending;
-          _composer.selection =
-              TextSelection.collapsed(offset: pending.length);
-        }
-        _bannerError = context.l10n.chatSendError;
-      });
+      _markSendFailed(localId: localId, error: null);
     }
+  }
+
+  void _markSendFailed({
+    required String localId,
+    ApiException? error,
+  }) {
+    _cancelTypingTimers();
+    setState(() {
+      _sending = false;
+      _showTyping = false;
+      _showSlowHint = false;
+      _pendingUserText = null;
+      final idx = _messages.indexWhere((m) => m.localId == localId);
+      if (idx >= 0) {
+        _messages[idx] = _messages[idx].copyWith(
+          delivery: ChatSendDelivery.failed,
+        );
+      }
+      if (error == null) {
+        _bannerError = context.l10n.chatSendError;
+        return;
+      }
+      if (error.isRateLimited) {
+        _bannerError = context.l10n.chatWaitASecond;
+      } else if (error.isFeatureTierLocked) {
+        _bannerError = null;
+        _errorForceLocked = true;
+        _errorForceExhausted = false;
+      } else if (error.isFeatureLimitReached) {
+        _bannerError = null;
+        _errorForceLocked = false;
+        _errorForceExhausted = true;
+      } else if (error.isServerError) {
+        _bannerError = context.l10n.errorServerInternal;
+      } else {
+        _bannerError = error.message.isNotEmpty
+            ? error.message
+            : context.l10n.chatSendError;
+      }
+    });
   }
 
   @override
@@ -692,7 +715,12 @@ class ChatScreenState extends State<ChatScreen> {
                 return CiloriaTypingIndicator(showSlowHint: _showSlowHint);
               }
               final msg = _messages[msgIndex];
-              return _Bubble(message: msg);
+              return _Bubble(
+                message: msg,
+                onRetry: msg.isFailedSend && msg.localId != null
+                    ? () => unawaited(_retryFailedSend(msg.localId!))
+                    : null,
+              );
             },
           ),
         ),
@@ -907,13 +935,15 @@ class _LockedPane extends StatelessWidget {
 }
 
 class _Bubble extends StatelessWidget {
-  const _Bubble({required this.message});
+  const _Bubble({required this.message, this.onRetry});
 
   final ChatHistoryMessage message;
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final isUser = message.isUser;
     final align =
         isUser ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart;
@@ -930,14 +960,55 @@ class _Bubble extends StatelessWidget {
           decoration: BoxDecoration(
             color: bg,
             borderRadius: BorderRadius.circular(SeraColors.radiusSm),
+            border: message.isFailedSend
+                ? Border.all(
+                    color: SeraColors.warningRed.withValues(alpha: 0.55),
+                  )
+                : null,
           ),
-          child: Text(
-            message.text,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: SeraColors.textBody,
-              fontSize: 13.5,
-              height: 1.35,
-            ),
+          child: Column(
+            crossAxisAlignment: isUser
+                ? CrossAxisAlignment.end
+                : CrossAxisAlignment.start,
+            children: [
+              Text(
+                message.text,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: SeraColors.textBody,
+                  fontSize: 13.5,
+                  height: 1.35,
+                ),
+              ),
+              if (message.isFailedSend) ...[
+                const SizedBox(height: 6),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      l10n.chatNotSentLabel,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: SeraColors.warningRedText,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    if (onRetry != null) ...[
+                      const SizedBox(width: 8),
+                      TextButton(
+                        onPressed: onRetry,
+                        style: TextButton.styleFrom(
+                          visualDensity: VisualDensity.compact,
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          foregroundColor: SeraColors.blushPinkDeep,
+                          minimumSize: const Size(40, 32),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        child: Text(l10n.chatRetrySend),
+                      ),
+                    ],
+                  ],
+                ),
+              ],
+            ],
           ),
         ),
       ),
@@ -1031,23 +1102,16 @@ class _ComposerBar extends StatelessWidget {
             height: 48,
             child: IconButton(
               tooltip: sendTooltip,
-              onPressed: sending ? null : onSend,
+              // No spinner/loading on send (PROMPT 44) — icon stays; double-send
+              // is ignored in [_send] while a request is in flight.
+              onPressed: onSend,
               style: IconButton.styleFrom(
-                backgroundColor: SeraColors.blushPinkDeep,
+                backgroundColor: sending
+                    ? SeraColors.blushPinkDeep.withValues(alpha: 0.85)
+                    : SeraColors.blushPinkDeep,
                 foregroundColor: Colors.white,
-                disabledBackgroundColor:
-                    SeraColors.blushPinkDeep.withValues(alpha: 0.4),
               ),
-              icon: sending
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      ),
-                    )
-                  : Icon(Icons.send_rounded, semanticLabel: sendTooltip),
+              icon: Icon(Icons.send_rounded, semanticLabel: sendTooltip),
             ),
           ),
         ],

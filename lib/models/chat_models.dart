@@ -153,6 +153,17 @@ class ChatStatus {
   }
 }
 
+enum ChatSendDelivery {
+  /// Confirmed by server / history load.
+  sent,
+
+  /// Optimistic local bubble waiting on the network.
+  pending,
+
+  /// Network/API failed — keep text; show retry.
+  failed,
+}
+
 class ChatHistoryMessage {
   const ChatHistoryMessage({
     required this.messageId,
@@ -160,6 +171,8 @@ class ChatHistoryMessage {
     required this.text,
     required this.source,
     required this.createdAt,
+    this.delivery = ChatSendDelivery.sent,
+    this.localId,
   });
 
   final int messageId;
@@ -168,7 +181,31 @@ class ChatHistoryMessage {
   final String source;
   final DateTime createdAt;
 
+  /// Client-only delivery state for optimistic user bubbles (PROMPT 44).
+  final ChatSendDelivery delivery;
+
+  /// Stable id for optimistic/failed bubbles (not a server message_id).
+  final String? localId;
+
   bool get isUser => role == 'user';
+  bool get isFailedSend => isUser && delivery == ChatSendDelivery.failed;
+  bool get isPendingSend => isUser && delivery == ChatSendDelivery.pending;
+
+  ChatHistoryMessage copyWith({
+    int? messageId,
+    ChatSendDelivery? delivery,
+    String? text,
+  }) {
+    return ChatHistoryMessage(
+      messageId: messageId ?? this.messageId,
+      role: role,
+      text: text ?? this.text,
+      source: source,
+      createdAt: createdAt,
+      delivery: delivery ?? this.delivery,
+      localId: localId,
+    );
+  }
 
   factory ChatHistoryMessage.fromJson(Map<String, dynamic> json) {
     DateTime created;

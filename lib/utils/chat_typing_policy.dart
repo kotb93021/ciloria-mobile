@@ -1,12 +1,13 @@
-/// Timing rules for the "Ciloria is typing…" indicator (PROMPT 28 part 1).
+/// Timing rules for the "Ciloria is typing…" indicator (PROMPT 44).
 class ChatTypingPolicy {
   ChatTypingPolicy._();
 
   /// Minimum time the indicator stays visible for normal (non-crisis) replies.
-  static const Duration minVisible = Duration(milliseconds: 800);
+  /// Owner decision: ~3s messaging feel (replaces earlier 800ms / 2s cap).
+  static const Duration minVisible = Duration(seconds: 3);
 
-  /// Cap on artificial hold after the reply is already ready.
-  static const Duration maxArtificialHold = Duration(seconds: 2);
+  /// Kept for older call sites; equals [minVisible] (no shorter artificial cap).
+  static const Duration maxArtificialHold = Duration(seconds: 3);
 
   /// After this wait for the network reply, show a calm "taking longer" line.
   static const Duration slowHintAfter = Duration(seconds: 12);
@@ -14,7 +15,7 @@ class ChatTypingPolicy {
   /// How long to keep showing dots after the reply payload is ready.
   ///
   /// Crisis / distress template replies (`isCrisis: true`) get zero hold.
-  /// Artificial hold never exceeds [maxArtificialHold].
+  /// Fast replies are held until [minVisible] has elapsed from send.
   static Duration artificialHoldAfterReply({
     required Duration elapsedUntilReply,
     required bool isCrisis,
@@ -25,11 +26,7 @@ class ChatTypingPolicy {
     if (elapsedUntilReply >= minVisible) {
       return Duration.zero;
     }
-    final needed = minVisible - elapsedUntilReply;
-    if (needed > maxArtificialHold) {
-      return maxArtificialHold;
-    }
-    return needed;
+    return minVisible - elapsedUntilReply;
   }
 
   static bool isCrisisKind(String? kind) {

@@ -139,7 +139,6 @@ Future<void> _send(WidgetTester tester, String text, {String tooltip = 'Send'}) 
 }
 
 Future<void> _flushPending(WidgetTester tester) async {
-  // Drain send delay + min-visible + slow-hint timers after leaving / finishing.
   await tester.pump(const Duration(seconds: 20));
 }
 
@@ -147,18 +146,18 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('ChatTypingPolicy', () {
-    test('instant reply holds until ~800ms, capped at 2s', () {
+    test('instant reply holds until ~3s', () {
       final hold = ChatTypingPolicy.artificialHoldAfterReply(
         elapsedUntilReply: const Duration(milliseconds: 100),
         isCrisis: false,
       );
-      expect(hold, const Duration(milliseconds: 700));
+      expect(hold, const Duration(milliseconds: 2900));
       expect(hold <= ChatTypingPolicy.maxArtificialHold, isTrue);
     });
 
-    test('reply at 1.5s needs no artificial hold', () {
+    test('reply at 3.5s needs no artificial hold', () {
       final hold = ChatTypingPolicy.artificialHoldAfterReply(
-        elapsedUntilReply: const Duration(milliseconds: 1500),
+        elapsedUntilReply: const Duration(milliseconds: 3500),
         isCrisis: false,
       );
       expect(hold, Duration.zero);
@@ -185,7 +184,7 @@ void main() {
     await _flushPending(tester);
   });
 
-  testWidgets('reply at 100ms keeps indicator until ~800ms', (tester) async {
+  testWidgets('reply at 100ms keeps indicator until ~3s', (tester) async {
     final api = DelayedFakeChatApi(delay: const Duration(milliseconds: 100));
     await _pumpChat(tester, api: api);
     await _send(tester, 'Quick');
@@ -195,22 +194,7 @@ void main() {
     expect(find.byType(CiloriaTypingIndicator), findsOneWidget);
     expect(find.text('Hello from Ciloria'), findsNothing);
 
-    await tester.pump(const Duration(milliseconds: 750));
-    expect(find.byType(CiloriaTypingIndicator), findsNothing);
-    expect(find.text('Hello from Ciloria'), findsOneWidget);
-    await _flushPending(tester);
-  });
-
-  testWidgets('reply at 1.5s removes indicator as soon as it arrives',
-      (tester) async {
-    final api = DelayedFakeChatApi(delay: const Duration(milliseconds: 1500));
-    await _pumpChat(tester, api: api);
-    await _send(tester, 'Slowish');
-
-    await tester.pump(const Duration(milliseconds: 1490));
-    expect(find.byType(CiloriaTypingIndicator), findsOneWidget);
-
-    await tester.pump(const Duration(milliseconds: 30));
+    await tester.pump(const Duration(milliseconds: 2950));
     expect(find.byType(CiloriaTypingIndicator), findsNothing);
     expect(find.text('Hello from Ciloria'), findsOneWidget);
     await _flushPending(tester);
@@ -241,8 +225,8 @@ void main() {
     await _flushPending(tester);
   });
 
-  testWidgets('error removes indicator and shows error; restores draft',
-      (tester) async {
+  testWidgets('error removes indicator; keeps failed bubble', (tester) async {
+    final en = AppLocalizations(const Locale('en'));
     final api = DelayedFakeChatApi(
       delay: const Duration(milliseconds: 80),
       error: ApiException('boom', statusCode: 500),
@@ -252,11 +236,12 @@ void main() {
     expect(find.byType(CiloriaTypingIndicator), findsOneWidget);
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.byType(CiloriaTypingIndicator), findsNothing);
-    // 5xx maps to localized server error, draft restored.
     expect(find.textContaining('Server error'), findsOneWidget);
+    expect(find.text('Will fail'), findsOneWidget);
+    expect(find.text(en.chatNotSentLabel), findsOneWidget);
     expect(
       tester.widget<TextField>(find.byType(TextField)).controller?.text,
-      'Will fail',
+      isEmpty,
     );
     await _flushPending(tester);
   });
