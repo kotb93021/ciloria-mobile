@@ -99,6 +99,8 @@ class ScanGuidance {
     this.textureTip = '',
     this.disclaimer = '',
     this.category = 'general',
+    this.why = '',
+    this.scanNext = '',
   });
 
   final List<GuidanceLookForItem> lookFor;
@@ -107,12 +109,20 @@ class ScanGuidance {
   final String disclaimer;
   final String category;
 
+  /// Category-level why line (PROMPT 46 C3) — optional.
+  final String why;
+
+  /// Next-step scan invite (PROMPT 46 C3) — optional; API key `scan_next`.
+  final String scanNext;
+
   bool get hasContent =>
       lookFor.isNotEmpty ||
       watchOut.isNotEmpty ||
-      textureTip.trim().isNotEmpty;
+      textureTip.trim().isNotEmpty ||
+      why.trim().isNotEmpty ||
+      scanNext.trim().isNotEmpty;
 
-  /// Localized generic card when the backend omits guidance (PROMPT 39).
+  /// Localized generic card when the backend omits guidance (PROMPT 39 / 46).
   factory ScanGuidance.generic(AppLocalizations l10n) {
     return ScanGuidance(
       lookFor: [
@@ -125,6 +135,8 @@ class ScanGuidance {
       textureTip: '',
       disclaimer: l10n.scanGuidanceIntro,
       category: 'general',
+      why: l10n.scanGuidanceGenericWhy,
+      scanNext: l10n.scanGuidanceScanNext,
     );
   }
 
@@ -150,6 +162,10 @@ class ScanGuidance {
       textureTip: (json['texture_tip'] ?? '').toString().trim(),
       disclaimer: (json['disclaimer'] ?? '').toString().trim(),
       category: (json['category'] ?? 'general').toString(),
+      why: (json['why'] ?? '').toString().trim(),
+      scanNext: (json['scan_next'] ?? json['scanNext'] ?? '')
+          .toString()
+          .trim(),
     );
   }
 }

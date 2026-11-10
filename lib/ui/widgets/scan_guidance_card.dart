@@ -69,6 +69,18 @@ class ScanGuidanceCard extends StatelessWidget {
             ),
             softWrap: true,
           ),
+          if (guidance.why.trim().isNotEmpty) ...[
+            const SizedBox(height: SeraColors.spacingSm),
+            Text(
+              guidance.why,
+              key: const Key('scan_guidance_why'),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: SeraColors.textBody,
+                height: 1.4,
+              ),
+              softWrap: true,
+            ),
+          ],
           const SizedBox(height: SeraColors.spacingSm + 2),
           Container(
             decoration: BoxDecoration(
@@ -175,7 +187,10 @@ class ScanGuidanceCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    l10n.scanGuidanceFoundOneHint,
+                    guidance.scanNext.trim().isNotEmpty
+                        ? guidance.scanNext
+                        : l10n.scanGuidanceFoundOneHint,
+                    key: const Key('scan_guidance_scan_next'),
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: SeraColors.textSecondary,
                       height: 1.35,

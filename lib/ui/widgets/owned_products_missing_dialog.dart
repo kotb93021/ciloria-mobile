@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../models/routine.dart';
+import '../../models/scan_analysis_result.dart';
 import '../../models/scan_history_item.dart';
 import '../theme.dart';
 import 'ingredient_conflict_banner.dart';
@@ -222,25 +223,59 @@ class _OwnedProductsRoutineDialogState
                                         const Icon(Icons.chevron_right),
                                     onTap: () => _openLeftOut(scanId),
                                   ),
-                              if (item.guidance != null &&
-                                  item.guidance!.lookFor.isNotEmpty) ...[
-                                const SizedBox(height: 4),
-                                Text(
-                                  l10n.scanGuidanceLookForLabel,
-                                  style: theme.textTheme.labelLarge?.copyWith(
-                                    color: SeraColors.sageGreenDeep,
-                                  ),
-                                ),
-                                ...item.guidance!.lookFor.map(
-                                  (row) => Text(
-                                    '• ${row.ingredientType}',
-                                    style: theme.textTheme.bodySmall?.copyWith(
-                                      height: 1.35,
-                                    ),
-                                    softWrap: true,
-                                  ),
-                                ),
-                              ],
+                              Builder(
+                                builder: (_) {
+                                  // PROMPT 46 C3 — generic fallback when absent.
+                                  final guidance = (item.guidance != null &&
+                                          item.guidance!.hasContent)
+                                      ? item.guidance!
+                                      : ScanGuidance.generic(l10n);
+                                  if (guidance.lookFor.isEmpty) {
+                                    return const SizedBox.shrink();
+                                  }
+                                  return Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        l10n.scanGuidanceLookForLabel,
+                                        style: theme.textTheme.labelLarge
+                                            ?.copyWith(
+                                          color: SeraColors.sageGreenDeep,
+                                        ),
+                                      ),
+                                      ...guidance.lookFor.map(
+                                        (row) => Text(
+                                          '• ${row.ingredientType}',
+                                          style: theme.textTheme.bodySmall
+                                              ?.copyWith(
+                                            height: 1.35,
+                                          ),
+                                          softWrap: true,
+                                        ),
+                                      ),
+                                      if (guidance.scanNext
+                                          .trim()
+                                          .isNotEmpty) ...[
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          guidance.scanNext,
+                                          key: const Key(
+                                            'missing_guidance_scan_next',
+                                          ),
+                                          style: theme.textTheme.bodySmall
+                                              ?.copyWith(
+                                            color: SeraColors.textSecondary,
+                                            height: 1.35,
+                                          ),
+                                          softWrap: true,
+                                        ),
+                                      ],
+                                    ],
+                                  );
+                                },
+                              ),
                             ],
                           ],
                         )

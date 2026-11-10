@@ -60,7 +60,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(ScanGuidanceCard), findsOneWidget);
     expect(find.text(en.scanGuidanceTitle), findsOneWidget);
-    expect(find.text(en.scanGuidanceFoundOneHint), findsOneWidget);
+    // PROMPT 46 C3 — generic uses scanNext when present.
+    expect(find.text(en.scanGuidanceScanNext), findsOneWidget);
     expect(find.text(en.scanGuidanceGenericLookFor), findsOneWidget);
   });
 
