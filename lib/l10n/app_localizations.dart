@@ -1940,9 +1940,12 @@ class AppLocalizations {
       ? 'رف منتجاتي'
       : 'My product shelf';
 
-  String get ownedProductsSubtitle => isArabic
-      ? 'أدخلي أسماء المنتجات اللي عندكِ أو اختاري من الأرشيف، وسيلوريا ترتّب روتين من اللي عدّى فحصكِ.'
-      : 'Enter product names you own or pick from your archive — Ciloria builds a routine from products that passed your scan.';
+  /// PROMPT 42B intro (2–3 short lines). No "safe/آمن".
+  String get ownedProductsIntro => isArabic
+      ? 'روتينكِ مبني من المنتجات اللي مسحتيها وعدّت فحصنا، ومن نتيجة مسح الوجه (لو عملتيه)، ومن نوع بشرتكِ. بنعرض بس المنتجات اللي عدّت الفحص.'
+      : 'Your routine is built from the products you scanned that passed our check, from your face scan results (if you did one) and from your skin type. We only show products that passed the scan.';
+
+  String get ownedProductsSubtitle => ownedProductsIntro;
 
   String get ownedProductsHint => isArabic
       ? 'مثال: غسول CeraVe، سيروم Niacinamide، مرطب La Roche...'
@@ -1963,6 +1966,107 @@ class AppLocalizations {
   String get ownedProductsEmptyError => isArabic
       ? 'أضيفي منتجاً واحداً على الأقل.'
       : 'Add at least one product.';
+
+  String get ownedProductsStep1Goals =>
+      isArabic ? '١) الأهداف' : '1) Goals';
+
+  String get ownedProductsGoalsFromFaceScan =>
+      isArabic ? 'بناءً على مسح وجهكِ' : 'Based on your face scan';
+
+  String get ownedProductsGoalsGeneral =>
+      isArabic ? 'أهداف عامة' : 'General goals';
+
+  String get ownedProductsGoalsFaceScanHint => isArabic
+      ? 'اعملي مسح وجه عشان أهداف أوضح تناسب بشرتكِ.'
+      : 'Do a face scan for goals tailored to your skin.';
+
+  String get ownedProductsGoalsFaceScanCta =>
+      isArabic ? 'مسح الوجه' : 'Face scan';
+
+  String get ownedProductsGoalsMaxHint => isArabic
+      ? 'اختاري حتى ٣ أهداف.'
+      : 'Choose up to 3 goals.';
+
+  String ownedProductsGoalLabel(String id) {
+    switch (id) {
+      case 'clearer_look':
+        return isArabic ? 'صفاوة أوضح' : 'Clearer look';
+      case 'even_tone':
+        return isArabic ? 'توحيد اللون' : 'Even tone';
+      case 'soft_glow':
+        return isArabic ? 'إشراق لطيف' : 'Soft glow';
+      case 'hydration':
+        return isArabic ? 'ترطيب ثابت' : 'Steady hydration';
+      case 'calm_comfort':
+        return isArabic ? 'راحة وهدوء' : 'Calm comfort';
+      case 'barrier_support':
+        return isArabic ? 'دعم الحاجز' : 'Barrier support';
+      case 'oil_balance':
+        return isArabic ? 'توازن اللمعان' : 'Oil balance';
+      case 'gentle_texture':
+        return isArabic ? 'ملمس أنعم' : 'Gentler texture';
+      default:
+        return id;
+    }
+  }
+
+  String get ownedProductsStep2Products =>
+      isArabic ? '٢) المنتجات حسب الفئة' : '2) Products by category';
+
+  String ownedProductsCategoryTitle(String key) {
+    switch (key) {
+      case 'cleanser':
+        return isArabic ? 'غسولات ومزيلات' : 'Cleansers & removers';
+      case 'toner':
+        return isArabic ? 'تونر ورذاذ' : 'Toners & mists';
+      case 'treatment':
+        return isArabic ? 'سيرومات وعناية مركّزة' : 'Serums & treatments';
+      case 'exfoliant':
+        return isArabic ? 'تقشير' : 'Exfoliators';
+      case 'moisturizer':
+        return isArabic ? 'مرطبات ودعم الحاجز' : 'Moisturizers & barrier care';
+      case 'sunscreen':
+        return isArabic ? 'عناية الشمس' : 'Sun care';
+      case 'eye_care':
+        return isArabic ? 'عناية العين' : 'Eye care';
+      case 'mask':
+        return isArabic ? 'ماسكات وإضافات' : 'Masks & extras';
+      case 'unknown':
+        return isArabic ? 'فئة غير معروفة' : 'Unknown category';
+      default:
+        return key;
+    }
+  }
+
+  String get ownedProductsAddToggle => isArabic ? 'إضافة' : 'Add';
+
+  String get ownedProductsScanProductCta =>
+      isArabic ? 'امسحي منتجًا' : 'Scan a product';
+
+  String get ownedProductsAssignCategory =>
+      isArabic ? 'اختاري فئة' : 'Assign a category';
+
+  String ownedProductsNotIncludedNote(int count) => isArabic
+      ? '$count منتجات غير مضمّنة بسبب نتيجة الفحص'
+      : '$count products not included because of their scan';
+
+  String get ownedProductsStep3Build =>
+      isArabic ? '٣) بناء الروتين' : '3) Build';
+
+  String get ownedProductsPersonalizedBy =>
+      isArabic ? 'تخصيص حسب:' : 'Personalized by:';
+
+  String get ownedProductsSourceScanHistory =>
+      isArabic ? 'أرشيف الفحص' : 'scan history';
+
+  String get ownedProductsSourceFaceScan =>
+      isArabic ? 'مسح الوجه' : 'face scan';
+
+  String get ownedProductsSourceSkinType =>
+      isArabic ? 'نوع البشرة' : 'skin type';
+
+  String get ownedProductsSourceCycle =>
+      isArabic ? 'دورة الهرمونات' : 'cycle';
 
   String get routineFromProductsError => isArabic
       ? 'تعذر بناء الروتين من منتجاتك.'

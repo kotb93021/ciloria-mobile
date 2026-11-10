@@ -586,6 +586,30 @@ class ApiService {
 
   }
 
+  /// PROMPT 42A candidates for the owned-products builder.
+  /// Returns null when the endpoint is missing (old backend) so UI can fall back.
+  Future<Map<String, dynamic>?> fetchRoutineFromProductsCandidates({
+    required String token,
+    String languageCode = 'ar',
+  }) async {
+    try {
+      final response = await _dio.get<Map<String, dynamic>>(
+        '/routine/from-products/candidates',
+        queryParameters: {'language': languageCode},
+        options: _authOptions(token),
+      );
+      return response.data;
+    } on DioException catch (error) {
+      final code = error.response?.statusCode;
+      if (code == 404 || code == 405) {
+        return null;
+      }
+      return null;
+    } catch (_) {
+      return null;
+    }
+  }
+
   Future<Map<String, dynamic>> fetchRoutineDailyCompletion({
     required String token,
     String languageCode = 'ar',
