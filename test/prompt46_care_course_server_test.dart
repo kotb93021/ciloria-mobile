@@ -21,9 +21,53 @@ void main() {
     expect(ar.careCourseScreenTitle, isNot(contains('TODO(expert-review')));
   });
 
-  test('app_localizations.dart source has no TODO(expert-review)', () {
+  /// PROMPT 46 A3 — strengthen: every string literal value in the l10n
+  /// source must be free of TODO(expert-review) (case-insensitive).
+  test('app_localizations.dart values never contain TODO(expert-review)', () {
     final src = File('lib/l10n/app_localizations.dart').readAsStringSync();
-    expect(src.toLowerCase(), isNot(contains('todo(expert-review')));
+    expect(
+      src.toLowerCase(),
+      isNot(contains('todo(expert-review')),
+      reason: 'whole-file guard',
+    );
+
+    final hits = <String>[];
+    for (final match in RegExp("'([^'\\\\]|\\\\.)*'").allMatches(src)) {
+      final raw = match.group(0)!;
+      if (raw.toLowerCase().contains('todo(expert-review')) {
+        hits.add(raw);
+      }
+    }
+    for (final match in RegExp('"([^"\\\\]|\\\\.)*"').allMatches(src)) {
+      final raw = match.group(0)!;
+      if (raw.toLowerCase().contains('todo(expert-review')) {
+        hits.add(raw);
+      }
+    }
+    expect(
+      hits,
+      isEmpty,
+      reason: 'l10n string values must not contain TODO(expert-review): $hits',
+    );
+
+    // Runtime sample of new + care-course keys (ar + en).
+    for (final locale in const [Locale('en'), Locale('ar')]) {
+      final l10n = AppLocalizations(locale);
+      for (final value in [
+        l10n.careCourseScreenTitle,
+        l10n.careCourseStartCareCta,
+        l10n.profileHeaderFallback,
+        l10n.scanGuidanceScanNext,
+        l10n.scanGuidanceGenericLookFor,
+        l10n.scanGuidanceGenericWhy,
+      ]) {
+        expect(
+          value.toLowerCase(),
+          isNot(contains('todo(expert-review')),
+          reason: 'locale=${locale.languageCode} value=$value',
+        );
+      }
+    }
   });
 
   test('care_course_planner.dart is deleted', () {
