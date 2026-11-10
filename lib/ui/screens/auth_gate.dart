@@ -118,7 +118,13 @@ class _AuthGateState extends State<AuthGate> {
         if (!mounted) {
           return;
         }
-        await context.read<CareCourseProvider>().load(authProvider.userId);
+        await context.read<CareCourseProvider>().load(
+              authProvider.userId,
+              token: authProvider.token,
+              languageCode:
+                  context.read<LanguageProvider>().locale.languageCode,
+              countryCode: authProvider.countryCode,
+            );
         if (!mounted) {
           return;
         }

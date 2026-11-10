@@ -18,13 +18,11 @@ import '../../providers/language_provider.dart';
 import '../../providers/points_provider.dart';
 import '../../providers/profile_provider.dart';
 import '../../providers/treatment_course_provider.dart';
-import '../../utils/care_course_planner.dart';
 import '../../utils/chat_context_builders.dart';
 import '../../utils/feature_gate.dart';
 import '../../utils/skin_age_copy.dart';
 import '../theme.dart';
 import '../widgets/care_course_cta_row.dart';
-import '../widgets/care_course_preview_sheet.dart';
 import '../widgets/chat_entry_button.dart';
 import '../widgets/ciloria_live_face_scan.dart';
 import '../widgets/feature_gate_widget.dart';
@@ -71,9 +69,15 @@ class _FaceScanScreenState extends State<FaceScanScreen> {
       }
       return;
     }
-    final userId = context.read<AuthProvider>().userId;
+    final auth = context.read<AuthProvider>();
+    final userId = auth.userId;
     await context.read<TreatmentCourseProvider>().load(userId);
-    await context.read<CareCourseProvider>().load(userId);
+    await context.read<CareCourseProvider>().load(
+          userId,
+          token: auth.token,
+          languageCode: context.read<LanguageProvider>().locale.languageCode,
+          countryCode: auth.countryCode,
+        );
     await _loadHistory();
   }
 
@@ -215,38 +219,34 @@ class _FaceScanScreenState extends State<FaceScanScreen> {
     });
   }
 
-  Future<void> _openCareCoursePreview(CareCourseKind kind) async {
-    final result = _result;
+  Future<void> _startCareCourseFromServer(CareCourseKind kind) async {
     final auth = context.read<AuthProvider>();
     final userId = auth.userId;
-    if (result == null || userId == null) return;
+    final token = auth.token;
+    if (userId == null || token == null) return;
 
     final languageCode = context.read<LanguageProvider>().locale.languageCode;
     final care = context.read<CareCourseProvider>();
-    final plan = CareCoursePlanner.plan(
-      result,
-      kind,
-      languageCode: languageCode,
-    );
-
-    await CareCoursePreviewSheet.show(
-      context,
-      plan: plan,
-      onStart: () async {
-        await care.startFromPlan(
-          userId: userId,
-          plan: plan,
-          languageCode: languageCode,
-          countryCode: auth.countryCode,
-        );
-        if (!mounted) return;
-        await Navigator.of(context).push<void>(
-          MaterialPageRoute<void>(
-            builder: (_) => const CareCourseScreen(),
-          ),
-        );
-      },
-    );
+    try {
+      await care.startFromServer(
+        userId: userId,
+        token: token,
+        languageCode: languageCode,
+        countryCode: auth.countryCode,
+        courseType: kind.name,
+      );
+      if (!mounted) return;
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder: (_) => const CareCourseScreen(),
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.errorInvalidServerResponse)),
+      );
+    }
   }
 
   Future<void> _startTreatmentCourse() async {
@@ -469,11 +469,9 @@ class _FaceScanScreenState extends State<FaceScanScreen> {
                           score: result.overallScore,
                           active: careActive,
                           onStartCare: () =>
-                              _openCareCoursePreview(CareCourseKind.care),
-                          onStartImprovement: () => _openCareCoursePreview(
-                            CareCourseKind.improvement,
-                          ),
-                          onStartMaintenance: () => _openCareCoursePreview(
+                              _startCareCourseFromServer(CareCourseKind.care),
+                          onStartMaintenance: () =>
+                              _startCareCourseFromServer(
                             CareCourseKind.maintenance,
                           ),
                         ),

@@ -134,17 +134,23 @@ ChatContext buildDailyTipChatContext({
 ChatContext buildCareCourseChatContext({
   required CareCourse course,
 }) {
-  final goals = _capNames(course.goalLabels);
+  final goals = _capNames(
+    course.focusAreas.map((e) => e.concern).where((e) => e.isNotEmpty).toList(),
+  );
   final label = sanitizeChatLabel(course.title);
   return ChatContext(
     kind: ChatContextKind.course,
-    id: course.faceScanId > 0 ? course.faceScanId : null,
+    id: course.id > 0 ? course.id : null,
     label: label.isEmpty ? 'care course' : label,
     clientContext: {
       'course_kind': course.kind.name,
       'week': course.currentWeek,
+      'day': course.currentDay,
       'duration_weeks': course.durationWeeks,
+      'duration_days': course.durationDays,
       'goals': goals,
+      'focus_categories':
+          course.focusAreas.map((e) => e.category).where((e) => e.isNotEmpty).toList(),
     },
   );
 }

@@ -49,7 +49,12 @@ Future<void> main() async {
   final treatmentCourseProvider = TreatmentCourseProvider();
   await treatmentCourseProvider.load(authProvider.userId);
   final careCourseProvider = CareCourseProvider();
-  await careCourseProvider.load(authProvider.userId);
+  await careCourseProvider.load(
+    authProvider.userId,
+    token: authProvider.token,
+    languageCode: languageProvider.locale.languageCode,
+    countryCode: authProvider.countryCode,
+  );
   final irritationProvider = IrritationProvider();
   await irritationProvider.load(authProvider.userId);
   final routineSafetyProvider = RoutineSafetyProvider();

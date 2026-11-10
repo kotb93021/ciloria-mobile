@@ -121,14 +121,37 @@ class CareCourseScreen extends StatelessWidget {
                           color: SeraColors.sageGreenDeep,
                         ),
                       ),
+                      if (area.concern.isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          area.concern,
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: SeraColors.sageGreenDeep,
+                          ),
+                        ),
+                      ],
                       const SizedBox(height: 4),
                       Text(
-                        area.why,
+                        area.reason,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: SeraColors.textSecondary,
                           height: 1.4,
                         ),
                       ),
+                      if (area.lookFor.isNotEmpty) ...[
+                        const SizedBox(height: 6),
+                        ...area.lookFor.take(3).map(
+                              (b) => Padding(
+                                padding: const EdgeInsets.only(bottom: 2),
+                                child: Text(
+                                  '• $b',
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    height: 1.35,
+                                  ),
+                                ),
+                              ),
+                            ),
+                      ],
                     ],
                   ),
                 ),

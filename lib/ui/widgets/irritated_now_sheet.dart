@@ -6,7 +6,7 @@ import '../theme.dart';
 
 /// Conservative guidance after a manual irritation signal.
 ///
-/// TODO(expert-review): all guidance strings below need clinical review.
+/// Offline review — see docs/EXPERT_REVIEW.md. all guidance strings below need clinical review.
 Future<void> showIrritatedNowGuidanceSheet(BuildContext context) {
   return showModalBottomSheet<void>(
     context: context,

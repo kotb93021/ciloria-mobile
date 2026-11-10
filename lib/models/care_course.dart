@@ -1,37 +1,61 @@
-/// Local face-scan care course (كورس عناية) — not medical / not treatment.
+/// Server-driven face-scan care course (كورس عناية) — PROMPT 46.
 enum CareCourseKind {
   care,
-  improvement,
   maintenance,
-}
-
-enum CareCourseCtaMode {
-  careOnly,
-  chooseImproveOrMaintain,
 }
 
 class CareCourseFocusArea {
   const CareCourseFocusArea({
     required this.category,
-    required this.why,
+    required this.concern,
+    required this.reason,
     required this.lookFor,
+    this.durationDays = 0,
   });
 
   final String category;
-  final String why;
-  final String lookFor;
+  final String concern;
+  final String reason;
+  final List<String> lookFor;
+  final int durationDays;
+
+  /// Legacy alias used by older UI.
+  String get why => reason;
 
   Map<String, dynamic> toJson() => {
         'category': category,
-        'why': why,
-        'lookFor': lookFor,
+        'concern': concern,
+        'reason': reason,
+        'look_for': lookFor,
+        'duration_days': durationDays,
       };
 
   factory CareCourseFocusArea.fromJson(Map<String, dynamic> json) {
+    final look = json['look_for'] ?? json['lookFor'];
+    List<String> bullets;
+    if (look is List) {
+      bullets = look.map((e) {
+        if (e is Map) {
+          final type = (e['ingredient_type'] ?? '').toString();
+          final why = (e['why'] ?? '').toString();
+          if (type.isNotEmpty && why.isNotEmpty) return '$type — $why';
+          return type.isNotEmpty ? type : why;
+        }
+        return e.toString();
+      }).where((e) => e.trim().isNotEmpty).toList();
+    } else if (look != null) {
+      bullets = [look.toString()];
+    } else {
+      bullets = const [];
+    }
     return CareCourseFocusArea(
       category: (json['category'] ?? '').toString(),
-      why: (json['why'] ?? '').toString(),
-      lookFor: (json['lookFor'] ?? json['look_for'] ?? '').toString(),
+      concern: (json['concern'] ?? '').toString(),
+      reason: (json['reason'] ?? json['why'] ?? '').toString(),
+      lookFor: bullets,
+      durationDays: (json['duration_days'] as num?)?.toInt() ??
+          (json['durationDays'] as num?)?.toInt() ??
+          0,
     );
   }
 }
@@ -48,7 +72,7 @@ class CareCourseWeekOutline {
   final List<String> bullets;
 
   Map<String, dynamic> toJson() => {
-        'weekNumber': weekNumber,
+        'week': weekNumber,
         'title': title,
         'bullets': bullets,
       };
@@ -56,8 +80,9 @@ class CareCourseWeekOutline {
   factory CareCourseWeekOutline.fromJson(Map<String, dynamic> json) {
     final bullets = json['bullets'];
     return CareCourseWeekOutline(
-      weekNumber: json['weekNumber'] as int? ??
-          json['week_number'] as int? ??
+      weekNumber: (json['week'] as num?)?.toInt() ??
+          (json['weekNumber'] as num?)?.toInt() ??
+          (json['week_number'] as num?)?.toInt() ??
           0,
       title: (json['title'] ?? '').toString(),
       bullets: bullets is List
@@ -67,107 +92,35 @@ class CareCourseWeekOutline {
   }
 }
 
-/// Deterministic preview plan before the user starts.
-class CareCoursePlan {
-  const CareCoursePlan({
-    required this.kind,
-    required this.title,
-    required this.durationWeeks,
-    required this.focusAreas,
-    required this.weeklyOutline,
-    required this.disclaimer,
-    required this.goalLabels,
-    required this.faceScanId,
-    required this.baselineOverall,
-  });
-
-  final CareCourseKind kind;
-  final String title;
-  final int durationWeeks;
-  final List<CareCourseFocusArea> focusAreas;
-  final List<CareCourseWeekOutline> weeklyOutline;
-  final String disclaimer;
-  final List<String> goalLabels;
-  final int faceScanId;
-  final int baselineOverall;
-
-  Map<String, dynamic> toJson() => {
-        'kind': kind.name,
-        'title': title,
-        'durationWeeks': durationWeeks,
-        'focusAreas': focusAreas.map((e) => e.toJson()).toList(),
-        'weeklyOutline': weeklyOutline.map((e) => e.toJson()).toList(),
-        'disclaimer': disclaimer,
-        'goalLabels': goalLabels,
-        'faceScanId': faceScanId,
-        'baselineOverall': baselineOverall,
-      };
-
-  factory CareCoursePlan.fromJson(Map<String, dynamic> json) {
-    final focus = json['focusAreas'] ?? json['focus_areas'];
-    final weeks = json['weeklyOutline'] ?? json['weekly_outline'];
-    final goals = json['goalLabels'] ?? json['goal_labels'];
-    return CareCoursePlan(
-      kind: CareCourseKind.values.firstWhere(
-        (k) => k.name == (json['kind'] ?? 'care').toString(),
-        orElse: () => CareCourseKind.care,
-      ),
-      title: (json['title'] ?? '').toString(),
-      durationWeeks: json['durationWeeks'] as int? ??
-          json['duration_weeks'] as int? ??
-          4,
-      focusAreas: focus is List
-          ? focus
-              .whereType<Map>()
-              .map((e) => CareCourseFocusArea.fromJson(
-                    Map<String, dynamic>.from(e),
-                  ))
-              .toList()
-          : const [],
-      weeklyOutline: weeks is List
-          ? weeks
-              .whereType<Map>()
-              .map((e) => CareCourseWeekOutline.fromJson(
-                    Map<String, dynamic>.from(e),
-                  ))
-              .toList()
-          : const [],
-      disclaimer: (json['disclaimer'] ?? '').toString(),
-      goalLabels: goals is List
-          ? goals.map((e) => e.toString()).toList()
-          : const [],
-      faceScanId: json['faceScanId'] as int? ?? json['face_scan_id'] as int? ?? 0,
-      baselineOverall: json['baselineOverall'] as int? ??
-          json['baseline_overall'] as int? ??
-          0,
-    );
-  }
-}
-
-/// Persisted active / stopped care course.
+/// Active / stopped care course (server JSON + offline cache).
 class CareCourse {
   const CareCourse({
+    required this.id,
     required this.userId,
     required this.kind,
     required this.title,
     required this.startedAt,
     required this.endsAt,
     required this.durationWeeks,
+    required this.durationDays,
     required this.focusAreas,
     required this.weeklyOutline,
     required this.disclaimer,
-    required this.goalLabels,
     required this.faceScanId,
-    required this.baselineOverall,
+    this.goalLabels = const [],
+    this.baselineOverall = 0,
     this.stopped = false,
+    this.status = 'active',
   });
 
+  final int id;
   final String userId;
   final CareCourseKind kind;
   final String title;
   final DateTime startedAt;
   final DateTime endsAt;
   final int durationWeeks;
+  final int durationDays;
   final List<CareCourseFocusArea> focusAreas;
   final List<CareCourseWeekOutline> weeklyOutline;
   final String disclaimer;
@@ -175,9 +128,11 @@ class CareCourse {
   final int faceScanId;
   final int baselineOverall;
   final bool stopped;
+  final String status;
 
   bool get isActive {
     if (stopped) return false;
+    if (status != 'active') return false;
     return !DateTime.now().isAfter(endsAt);
   }
 
@@ -189,6 +144,13 @@ class CareCourse {
     return week;
   }
 
+  int get currentDay {
+    final elapsed = DateTime.now().difference(startedAt).inDays + 1;
+    if (elapsed < 1) return 1;
+    if (durationDays > 0 && elapsed > durationDays) return durationDays;
+    return elapsed;
+  }
+
   CareCourseWeekOutline? get thisWeekOutline {
     final week = currentWeek;
     for (final item in weeklyOutline) {
@@ -197,14 +159,16 @@ class CareCourse {
     return weeklyOutline.isEmpty ? null : weeklyOutline.last;
   }
 
-  CareCourse copyWith({bool? stopped}) {
+  CareCourse copyWith({bool? stopped, String? status}) {
     return CareCourse(
+      id: id,
       userId: userId,
       kind: kind,
       title: title,
       startedAt: startedAt,
       endsAt: endsAt,
       durationWeeks: durationWeeks,
+      durationDays: durationDays,
       focusAreas: focusAreas,
       weeklyOutline: weeklyOutline,
       disclaimer: disclaimer,
@@ -212,57 +176,116 @@ class CareCourse {
       faceScanId: faceScanId,
       baselineOverall: baselineOverall,
       stopped: stopped ?? this.stopped,
-    );
-  }
-
-  factory CareCourse.fromPlan({
-    required String userId,
-    required CareCoursePlan plan,
-    DateTime? now,
-  }) {
-    final start = now ?? DateTime.now();
-    return CareCourse(
-      userId: userId,
-      kind: plan.kind,
-      title: plan.title,
-      startedAt: start,
-      endsAt: start.add(Duration(days: plan.durationWeeks * 7)),
-      durationWeeks: plan.durationWeeks,
-      focusAreas: plan.focusAreas,
-      weeklyOutline: plan.weeklyOutline,
-      disclaimer: plan.disclaimer,
-      goalLabels: plan.goalLabels,
-      faceScanId: plan.faceScanId,
-      baselineOverall: plan.baselineOverall,
+      status: status ?? this.status,
     );
   }
 
   Map<String, dynamic> toJson() => {
+        'id': id,
         'userId': userId,
+        'type': kind.name,
         'kind': kind.name,
         'title': title,
         'startedAt': startedAt.toIso8601String(),
+        'start_at': startedAt.toIso8601String(),
         'endsAt': endsAt.toIso8601String(),
         'durationWeeks': durationWeeks,
+        'duration_weeks': durationWeeks,
+        'duration_days': durationDays,
+        'focus': focusAreas.map((e) => e.toJson()).toList(),
         'focusAreas': focusAreas.map((e) => e.toJson()).toList(),
+        'weekly_outline': weeklyOutline.map((e) => e.toJson()).toList(),
         'weeklyOutline': weeklyOutline.map((e) => e.toJson()).toList(),
         'disclaimer': disclaimer,
         'goalLabels': goalLabels,
+        'linked_face_scan_id': faceScanId,
         'faceScanId': faceScanId,
         'baselineOverall': baselineOverall,
         'stopped': stopped,
+        'status': status,
       };
 
+  /// Parse server `/care-course/current` or `/start` body.
+  factory CareCourse.fromServer(
+    Map<String, dynamic> json, {
+    required String userId,
+  }) {
+    final focusRaw = json['focus'] ?? json['focusAreas'] ?? json['focus_areas'];
+    final weeksRaw =
+        json['weekly_outline'] ?? json['weeklyOutline'] ?? json['weekly_outline'];
+    final plan = json['plan'];
+    final planMap = plan is Map ? Map<String, dynamic>.from(plan) : null;
+    final outlineRaw = weeksRaw ?? planMap?['weekly_outline'];
+    final type = (json['type'] ?? json['kind'] ?? 'care').toString();
+    final kind = type == 'maintenance'
+        ? CareCourseKind.maintenance
+        : CareCourseKind.care;
+    final start = DateTime.tryParse(
+          (json['start_at'] ?? json['startedAt'] ?? '').toString(),
+        ) ??
+        DateTime.now();
+    final weeks = (json['duration_weeks'] as num?)?.toInt() ??
+        (json['durationWeeks'] as num?)?.toInt() ??
+        (planMap?['duration_weeks'] as num?)?.toInt() ??
+        4;
+    final days = (json['duration_days'] as num?)?.toInt() ??
+        (json['durationDays'] as num?)?.toInt() ??
+        (planMap?['duration_days'] as num?)?.toInt() ??
+        weeks * 7;
+    final status = (json['status'] ?? 'active').toString();
+    return CareCourse(
+      id: (json['id'] as num?)?.toInt() ?? 0,
+      userId: userId,
+      kind: kind,
+      title: (json['title'] ?? planMap?['title'] ?? '').toString(),
+      startedAt: start,
+      endsAt: start.add(Duration(days: days)),
+      durationWeeks: weeks,
+      durationDays: days,
+      focusAreas: focusRaw is List
+          ? focusRaw
+              .whereType<Map>()
+              .map((e) => CareCourseFocusArea.fromJson(
+                    Map<String, dynamic>.from(e),
+                  ))
+              .toList()
+          : const [],
+      weeklyOutline: outlineRaw is List
+          ? outlineRaw
+              .whereType<Map>()
+              .map((e) => CareCourseWeekOutline.fromJson(
+                    Map<String, dynamic>.from(e),
+                  ))
+              .toList()
+          : const [],
+      disclaimer: (json['disclaimer'] ?? planMap?['disclaimer'] ?? '').toString(),
+      goalLabels: const [],
+      faceScanId: (json['linked_face_scan_id'] as num?)?.toInt() ??
+          (json['faceScanId'] as num?)?.toInt() ??
+          0,
+      stopped: status != 'active',
+      status: status,
+    );
+  }
+
   factory CareCourse.fromJson(Map<String, dynamic> json) {
-    final focus = json['focusAreas'] ?? json['focus_areas'];
+    // Cached offline payloads may be either server shape or legacy local shape.
+    if (json.containsKey('type') || json.containsKey('linked_face_scan_id')) {
+      return CareCourse.fromServer(
+        json,
+        userId: (json['userId'] ?? json['user_id'] ?? '').toString(),
+      );
+    }
+    final focus = json['focusAreas'] ?? json['focus_areas'] ?? json['focus'];
     final weeks = json['weeklyOutline'] ?? json['weekly_outline'];
     final goals = json['goalLabels'] ?? json['goal_labels'];
+    final type = (json['kind'] ?? json['type'] ?? 'care').toString();
     return CareCourse(
+      id: (json['id'] as num?)?.toInt() ?? 0,
       userId: (json['userId'] ?? json['user_id'] ?? '').toString(),
-      kind: CareCourseKind.values.firstWhere(
-        (k) => k.name == (json['kind'] ?? 'care').toString(),
-        orElse: () => CareCourseKind.care,
-      ),
+      kind: type == 'maintenance'
+          ? CareCourseKind.maintenance
+          : CareCourseKind.care,
       title: (json['title'] ?? '').toString(),
       startedAt: DateTime.tryParse(
             (json['startedAt'] ?? json['started_at'] ?? '').toString(),
@@ -272,9 +295,12 @@ class CareCourse {
             (json['endsAt'] ?? json['ends_at'] ?? '').toString(),
           ) ??
           DateTime.now(),
-      durationWeeks: json['durationWeeks'] as int? ??
-          json['duration_weeks'] as int? ??
+      durationWeeks: (json['durationWeeks'] as num?)?.toInt() ??
+          (json['duration_weeks'] as num?)?.toInt() ??
           4,
+      durationDays: (json['durationDays'] as num?)?.toInt() ??
+          (json['duration_days'] as num?)?.toInt() ??
+          0,
       focusAreas: focus is List
           ? focus
               .whereType<Map>()
@@ -295,11 +321,24 @@ class CareCourse {
       goalLabels: goals is List
           ? goals.map((e) => e.toString()).toList()
           : const [],
-      faceScanId: json['faceScanId'] as int? ?? json['face_scan_id'] as int? ?? 0,
-      baselineOverall: json['baselineOverall'] as int? ??
-          json['baseline_overall'] as int? ??
+      faceScanId: (json['faceScanId'] as num?)?.toInt() ??
+          (json['face_scan_id'] as num?)?.toInt() ??
+          (json['linked_face_scan_id'] as num?)?.toInt() ??
           0,
-      stopped: json['stopped'] == true,
+      baselineOverall: (json['baselineOverall'] as num?)?.toInt() ??
+          (json['baseline_overall'] as num?)?.toInt() ??
+          0,
+      stopped: json['stopped'] == true ||
+          (json['status']?.toString() != null &&
+              json['status'].toString() != 'active'),
+      status: (json['status'] ?? (json['stopped'] == true ? 'stopped' : 'active'))
+          .toString(),
     );
+  }
+
+  /// Score &lt; 9 → care CTA; otherwise maintenance (PROMPT 46).
+  static CareCourseKind kindForScore(num? score) {
+    final s = score ?? 0;
+    return s < 9 ? CareCourseKind.care : CareCourseKind.maintenance;
   }
 }

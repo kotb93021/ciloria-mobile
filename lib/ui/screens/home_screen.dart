@@ -270,10 +270,16 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     if (!mounted) {
       return;
     }
-    final userId = context.read<AuthProvider>().userId;
+    final auth = context.read<AuthProvider>();
+    final userId = auth.userId;
     await context.read<TreatmentCourseProvider>().load(userId);
     if (!mounted) return;
-    await context.read<CareCourseProvider>().load(userId);
+    await context.read<CareCourseProvider>().load(
+          userId,
+          token: auth.token,
+          languageCode: context.read<LanguageProvider>().locale.languageCode,
+          countryCode: auth.countryCode,
+        );
   }
 
   Future<void> _maybeShowShowcase() async {

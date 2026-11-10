@@ -1670,32 +1670,32 @@ class AppLocalizations {
       ? 'نصائح استخدام وملاحظات تهيج'
       : 'Usage tips and irritation notes';
 
-  // TODO(expert-review): conservative guidance copy — not a diagnosis.
+  // Offline review — see docs/EXPERT_REVIEW.md. conservative guidance copy — not a diagnosis.
   String get irritationGuidanceSheetTitle => isArabic
       ? 'خطوات هادية دلوقتي'
       : 'Gentle steps for now';
 
-  // TODO(expert-review)
+  // Offline review — see docs/EXPERT_REVIEW.md.
   String get irritationGuidanceNotDiagnosis => isArabic
       ? 'ده مش تشخيص طبي، ومش بديل لزيارة دكتورة جلدية.'
       : 'This is not a medical diagnosis and not a substitute for seeing a dermatologist.';
 
-  // TODO(expert-review)
+  // Offline review — see docs/EXPERT_REVIEW.md.
   String get irritationGuidancePauseNewest => isArabic
       ? 'فكّري توقّفي مؤقتًا أحدث منتج فعّال ضفتيه للروتين.'
       : 'Consider pausing the most recently added active product in your routine.';
 
-  // TODO(expert-review)
+  // Offline review — see docs/EXPERT_REVIEW.md.
   String get irritationGuidanceKeepSimple => isArabic
       ? 'خلي الروتين بسيط: غسول لطيف + مرطب + واقي شمس.'
       : 'Keep it simple: gentle cleanser + moisturizer + sunscreen.';
 
-  // TODO(expert-review)
+  // Offline review — see docs/EXPERT_REVIEW.md.
   String get irritationGuidanceReintroduce => isArabic
       ? 'لما تهدى البشرة، رجّعي منتج واحد في كل مرة وراقبي الراحة.'
       : 'When your skin settles, reintroduce one product at a time and watch comfort.';
 
-  // TODO(expert-review)
+  // Offline review — see docs/EXPERT_REVIEW.md.
   String get irritationGuidanceRedFlags => isArabic
       ? 'لو حصل تورم في الوش أو الشفايف، حرقان أو احمرار شديد أو بينتشر، بثور، ألم، أو مفيش تحسّن بعد كام يوم — روحيلِ دكتورة جلدية.'
       : 'If you get swelling of the face or lips, severe or spreading burning/redness, blisters, pain, or no improvement after several days — see a dermatologist.';
@@ -1787,7 +1787,7 @@ class AppLocalizations {
       isArabic ? 'ممكن يكون ناقص' : 'might be missing';
 
   /// PROMPT 31A — wording keyed by server reason_code (feminine Arabic).
-  /// TODO(expert-review): missing-category reason_code copy.
+  /// Offline review — see docs/EXPERT_REVIEW.md. missing-category reason_code copy.
   String ownedProductsMissingReason(String reasonCode, String categoryLabel) {
     switch (reasonCode) {
       case 'none_owned':
@@ -1836,7 +1836,7 @@ class AppLocalizations {
       ? 'فتح تقرير الفحص #$scanId'
       : 'Open scan report #$scanId';
 
-  /// TODO(expert-review): unscanned products note on owned-products result.
+  /// Offline review — see docs/EXPERT_REVIEW.md. unscanned products note on owned-products result.
   String ownedProductsUnscannedNote(int count) => isArabic
       ? '$count من المنتجات لسه متعملش لهم فحص، عشان كده مش في الروتين'
       : "$count products haven't been scanned yet, so they're not in the routine";
@@ -2095,7 +2095,7 @@ class AppLocalizations {
       isArabic ? 'الملف الشخصي' : 'Profile';
 
   // PROMPT 33 — short always-visible labels under home quick-action icons.
-  // TODO(expert-review): home quick-action short labels.
+  // Offline review — see docs/EXPERT_REVIEW.md. home quick-action short labels.
   String get homeQuickScanLabel =>
       isArabic ? 'فحص منتج' : 'Scan product';
 
@@ -2557,7 +2557,7 @@ class AppLocalizations {
       : 'An unexpected error occurred. Please try again.';
 
   // PROMPT 31C — backend error codes (feminine Arabic).
-  // TODO(expert-review): API error-code snackbar copy.
+  // Offline review — see docs/EXPERT_REVIEW.md. API error-code snackbar copy.
   String get apiErrorInvalidCredentials => isArabic
       ? 'البريد الإلكتروني أو كلمة المرور غير صحيحة'
       : 'Email or password is incorrect.';

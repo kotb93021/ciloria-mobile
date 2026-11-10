@@ -1351,6 +1351,88 @@ class ApiService {
     }
   }
 
+  /// PROMPT 46 — server care course (creates/replaces active).
+  Future<Map<String, dynamic>> startCareCourse({
+    required String token,
+    String languageCode = 'ar',
+    String? courseType,
+  }) async {
+    final l10n = _l10n(languageCode);
+    try {
+      final body = <String, dynamic>{'language': languageCode};
+      if (courseType != null && courseType.isNotEmpty) {
+        body['course_type'] = courseType;
+      }
+      final response = await _dio.post<Map<String, dynamic>>(
+        '/api/v1/care-course/start',
+        data: body,
+        options: _authOptions(token),
+      );
+      final data = response.data;
+      if (data == null) {
+        throw ApiException(l10n.errorInvalidServerResponse);
+      }
+      return data;
+    } on DioException catch (error) {
+      throw _apiExceptionFromDio(
+        error,
+        l10n: l10n,
+        fallback: l10n.errorInvalidServerResponse,
+      );
+    }
+  }
+
+  Future<Map<String, dynamic>?> fetchCareCourseCurrent({
+    required String token,
+    String languageCode = 'ar',
+  }) async {
+    final l10n = _l10n(languageCode);
+    try {
+      final response = await _dio.get<dynamic>(
+        '/api/v1/care-course/current',
+        options: _authOptions(token),
+      );
+      final data = response.data;
+      if (data == null) return null;
+      if (data is Map<String, dynamic>) return data;
+      if (data is Map) return Map<String, dynamic>.from(data);
+      return null;
+    } on DioException catch (error) {
+      final code = error.response?.statusCode;
+      if (code == 404) return null;
+      throw _apiExceptionFromDio(
+        error,
+        l10n: l10n,
+        fallback: l10n.errorInvalidServerResponse,
+      );
+    }
+  }
+
+  Future<Map<String, dynamic>> stopCareCourse({
+    required String token,
+    required int courseId,
+    String languageCode = 'ar',
+  }) async {
+    final l10n = _l10n(languageCode);
+    try {
+      final response = await _dio.post<Map<String, dynamic>>(
+        '/api/v1/care-course/$courseId/stop',
+        options: _authOptions(token),
+      );
+      final data = response.data;
+      if (data == null) {
+        throw ApiException(l10n.errorInvalidServerResponse);
+      }
+      return data;
+    } on DioException catch (error) {
+      throw _apiExceptionFromDio(
+        error,
+        l10n: l10n,
+        fallback: l10n.errorInvalidServerResponse,
+      );
+    }
+  }
+
   Future<Map<String, dynamic>> recommendTreatmentCourse({
     required String token,
     required int overallScore,
