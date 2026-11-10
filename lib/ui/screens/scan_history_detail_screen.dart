@@ -27,7 +27,7 @@ class ScanHistoryDetailScreen extends StatelessWidget {
       ),
       body: ScanReportBody(
         result: item.toAnalysisResult(),
-        productLabel: item.productLabel,
+        productLabel: item.titleFor(context.l10n),
         skinType: skinType,
       ),
     );
