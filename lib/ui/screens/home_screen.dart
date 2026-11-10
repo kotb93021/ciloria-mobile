@@ -48,7 +48,6 @@ import '../../providers/treatment_course_provider.dart';
 import '../../utils/chat_context_builders.dart';
 import 'chat_screen.dart';
 import 'face_scan_screen.dart';
-import 'owned_products_routine_screen.dart';
 import 'profile_screen.dart';
 import 'routine_safety_screen.dart';
 import 'scan_screen.dart';
@@ -653,32 +652,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                               profileProvider.profile,
                               routineProvider.routine!,
                             ),
-                            const SizedBox(height: SeraColors.spacingMd),
-                            OutlinedButton.icon(
-                              onPressed: () async {
-                                final allowed =
-                                    await ensureStandardAccess(context);
-                                if (!allowed || !context.mounted) {
-                                  return;
-                                }
-                                Navigator.of(context).push(
-                                  MaterialPageRoute<void>(
-                                    builder: (_) =>
-                                        const OwnedProductsRoutineScreen(),
-                                  ),
-                                );
-                              },
-                              style: OutlinedButton.styleFrom(
-                                minimumSize: const Size(0, 52),
-                              ),
-                              icon: const Icon(Icons.inventory_2_outlined),
-                              label: Text(
-                                l10n.homeOwnedProductsButton,
-                                softWrap: true,
-                                maxLines: 2,
-                                textAlign: TextAlign.center,
-                              ),
-                            ),
+                            // PROMPT 42B: routine builder does not appear on Home.
                             const SizedBox(height: SeraColors.spacingLg),
                             RoutineChecklistSection(
                               key: _morningChecklistKey,
