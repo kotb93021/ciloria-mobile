@@ -709,20 +709,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                                 ),
                               ),
                             ],
-                            if (routineProvider
-                                .routine!
-                                .missingEssentialSteps
-                                .isNotEmpty) ...[
-                              const SizedBox(height: SeraColors.spacingMd),
-                              _buildMissingStepsCard(
-                                context,
-                                theme,
-                                colorScheme,
-                                ciloria,
-                                l10n,
-                                routineProvider.routine!.missingEssentialSteps,
-                              ),
-                            ],
                           ]),
                         ),
                       )
@@ -1159,61 +1145,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     }
 
     return const SizedBox.shrink();
-  }
-
-  Widget _buildMissingStepsCard(
-    BuildContext context,
-
-    ThemeData theme,
-
-    ColorScheme colorScheme,
-
-    SeraThemeExtension ciloria,
-
-    AppLocalizations l10n,
-
-    List<String> steps,
-  ) {
-    return Container(
-      width: double.infinity,
-
-      padding: const EdgeInsets.all(SeraColors.spacingMd),
-
-      decoration: BoxDecoration(
-        color: ciloria.warningRedBg,
-
-        borderRadius: BorderRadius.circular(SeraColors.radiusMd),
-
-        border: Border.all(color: ciloria.warningRedBorder),
-      ),
-
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-
-        children: [
-          Text(
-            l10n.homeMissingStepsTitle,
-
-            style: theme.textTheme.titleMedium?.copyWith(
-              color: ciloria.warningRedText,
-            ),
-          ),
-
-          const SizedBox(height: SeraColors.spacingSm),
-
-          ...steps.map(
-            (step) => Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: Text(
-                '• ${l10n.homeMissingStepLabel(step)}',
-                style: theme.textTheme.bodyMedium,
-              ),
-            ),
-          ),
-
-        ],
-      ),
-    );
   }
 
 }

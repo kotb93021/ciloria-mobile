@@ -354,16 +354,9 @@ void main() {
         expect(find.text(label), findsOneWidget, reason: 'missing label: $label');
       }
 
-      // Missing-essentials card sits below the fold in the home list.
-      await tester.drag(find.byType(CustomScrollView), const Offset(0, -1200));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(find.textContaining('Missing essentials'), findsOneWidget);
-      expect(find.textContaining('Morning sunscreen'), findsOneWidget);
-      expect(find.textContaining('Moisturizer'), findsOneWidget);
-      // Mojibake bullet from mis-encoded UTF-8 must never appear.
+      // PROMPT 40: Missing essentials no longer appears on Home.
+      expect(find.textContaining('Missing essentials'), findsNothing);
       expect(find.textContaining('â€¢'), findsNothing);
-      expect(find.textContaining('واقي'), findsNothing);
       _assertNoArabic(tester, screen: 'HomeScreen');
 
       // Flush any leftover showcase/network timers so the binding stays clean.
