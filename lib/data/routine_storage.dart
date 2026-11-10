@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/routine.dart';
 import '../models/routine_source.dart';
+import '../utils/local_calendar.dart';
 
 class RoutineStorage {
   static String _profileRoutineKey(String userId) =>
@@ -227,27 +228,51 @@ class RoutineStorage {
     String userId, {
     String? languageCode,
   }) async {
+    final entry = await readDailyTipEntry(userId, languageCode: languageCode);
+    if (entry == null || entry.isOutdated) return null;
+    return entry.tip;
+  }
+
+  /// Yesterday's tip for offline display when today's fetch fails (PROMPT 41A).
+  static Future<DailyTipCacheEntry?> readStaleDailyTip(
+    String userId, {
+    String? languageCode,
+  }) async {
+    final entry = await readDailyTipEntry(userId, languageCode: languageCode);
+    if (entry == null || !entry.isOutdated) return null;
+    if (entry.tip.trim().isEmpty) return null;
+    return entry;
+  }
+
+  static Future<DailyTipCacheEntry?> readDailyTipEntry(
+    String userId, {
+    String? languageCode,
+  }) async {
     final prefs = await SharedPreferences.getInstance();
-    final storedDate = prefs.getString(_dailyTipDateKey(userId));
-    if (storedDate != _todayKey()) {
+    final tip = prefs.getString(_dailyTipKey(userId));
+    if (tip == null || tip.trim().isEmpty) return null;
+    final storedDate = prefs.getString(_dailyTipDateKey(userId)) ?? '';
+    final storedLang = prefs.getString(_dailyTipLanguageKey(userId)) ?? '';
+    if (languageCode != null && storedLang != languageCode) {
       return null;
     }
-    if (languageCode != null) {
-      final storedLang = prefs.getString(_dailyTipLanguageKey(userId));
-      if (storedLang != languageCode) {
-        return null;
-      }
-    }
-    return prefs.getString(_dailyTipKey(userId));
+    final today = _todayKey();
+    return DailyTipCacheEntry(
+      tip: tip,
+      localDate: storedDate,
+      languageCode: storedLang,
+      isOutdated: storedDate != today,
+    );
   }
 
   static Future<void> saveDailyTip(
     String userId,
     String tip, {
     required String languageCode,
+    String? localDate,
   }) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_dailyTipDateKey(userId), _todayKey());
+    await prefs.setString(_dailyTipDateKey(userId), localDate ?? _todayKey());
     await prefs.setString(_dailyTipKey(userId), tip);
     await prefs.setString(_dailyTipLanguageKey(userId), languageCode);
   }
@@ -259,10 +284,7 @@ class RoutineStorage {
     await prefs.remove(_dailyTipLanguageKey(userId));
   }
 
-  static String _todayKey() {
-    final now = DateTime.now();
-    return '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
-  }
+  static String _todayKey() => LocalCalendar.dateKey();
 }
 
 class RoutineSnapshot {

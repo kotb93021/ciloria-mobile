@@ -10,10 +10,12 @@ class DailyTipCard extends StatefulWidget {
     super.key,
     required this.tip,
     this.week = const [],
+    this.isOutdated = false,
   });
 
   final String tip;
   final List<WeatherDayOutlook> week;
+  final bool isOutdated;
 
   @override
   State<DailyTipCard> createState() => _DailyTipCardState();
@@ -58,6 +60,36 @@ class _DailyTipCardState extends State<DailyTipCard> {
               height: 1.45,
             ),
           ),
+          const SizedBox(height: SeraColors.spacingSm),
+          Row(
+            children: [
+              Icon(
+                Icons.schedule_rounded,
+                size: 16,
+                color: SeraColors.textSecondary,
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  l10n.dailyTipUpdatesAfterMidnight,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: SeraColors.textSecondary,
+                    height: 1.3,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          if (widget.isOutdated) ...[
+            const SizedBox(height: 4),
+            Text(
+              l10n.dailyTipMayBeOutdated,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: SeraColors.warmOrange,
+                height: 1.3,
+              ),
+            ),
+          ],
           if (hasWeek) ...[
             const SizedBox(height: 4),
             Align(

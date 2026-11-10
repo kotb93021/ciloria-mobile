@@ -1861,6 +1861,14 @@ class AppLocalizations {
       ? 'تعذر بناء الروتين من منتجاتك.'
       : 'Could not build a routine from your products.';
 
+  String get dailyTipUpdatesAfterMidnight => isArabic
+      ? 'تتجدد كل يوم بعد منتصف الليل'
+      : 'Updates every day after midnight';
+
+  String get dailyTipMayBeOutdated => isArabic
+      ? 'قد تكون نصيحة الأمس — حدّثي الاتصال لتجديدها'
+      : 'May be outdated — reconnect to refresh';
+
   String get dailyTipLoadError => isArabic
       ? 'تعذر تحميل النصيحة اليومية.'
       : 'Could not load today\'s tip.';

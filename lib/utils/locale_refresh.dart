@@ -9,6 +9,7 @@ import '../providers/auth_provider.dart';
 import '../providers/points_provider.dart';
 import '../providers/profile_provider.dart';
 import '../providers/routine_provider.dart';
+import 'local_calendar.dart';
 
 /// Syncs notifications, routine, and daily tip after a locale change.
 ///
@@ -69,11 +70,14 @@ Future<void> refreshContentForLocale(
       humidity: weather?.humidity,
       uvIndex: weather?.uvIndex,
       weatherCondition: weather?.condition,
+      localDate: LocalCalendar.dateKey(),
+      tzOffsetMinutes: LocalCalendar.tzOffsetMinutes(),
     );
     await RoutineStorage.saveDailyTip(
       userId,
       tip,
       languageCode: languageCode,
+      localDate: LocalCalendar.dateKey(),
     );
   } catch (_) {
     // Tip refresh is best-effort; home will retry on next open/refresh.

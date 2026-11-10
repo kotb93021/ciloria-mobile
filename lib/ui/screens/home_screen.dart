@@ -1,4 +1,5 @@
-﻿import 'dart:io';
+﻿import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -27,6 +28,7 @@ import 'my_points_screen.dart';
 import '../../l10n/app_localizations.dart';
 import '../../utils/feature_gate.dart';
 import '../../utils/cycle_timeline.dart';
+import '../../utils/local_calendar.dart';
 import '../theme.dart';
 import '../widgets/cycle_timeline_card.dart';
 import '../widgets/cycle_routine_banner.dart';
@@ -59,6 +61,8 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   String? _dailyTip;
   String? _tipLanguageCode;
+  bool _tipOutdated = false;
+  Timer? _midnightTipTimer;
   List<WeatherDayOutlook> _weatherWeek = const [];
   final _scanKey = GlobalKey();
   final _faceKey = GlobalKey();
@@ -100,14 +104,28 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    _midnightTipTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
+  }
+
+  void _scheduleMidnightTipRefresh() {
+    _midnightTipTimer?.cancel();
+    final wait = LocalCalendar.durationUntilNextLocalMidnight();
+    _midnightTipTimer = Timer(wait + const Duration(seconds: 1), () {
+      if (!mounted) return;
+      _loadDailyTip(forceNetwork: true);
+      _scheduleMidnightTipRefresh();
+    });
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed && mounted) {
       context.read<PointsProvider>().onAppResumed();
+      // PROMPT 41A — refetch tip when local calendar date may have rolled.
+      _loadDailyTip();
+      _scheduleMidnightTipRefresh();
     }
   }
 
@@ -329,7 +347,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     });
   }
 
-  Future<void> _loadDailyTip() async {
+  Future<void> _loadDailyTip({bool forceNetwork = false}) async {
     final authProvider = context.read<AuthProvider>();
 
     final token = authProvider.token;
@@ -340,6 +358,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     }
 
     final languageCode = context.read<LanguageProvider>().locale.languageCode;
+    _scheduleMidnightTipRefresh();
 
     // Week strip always refreshes from Open-Meteo (independent of tip cache).
     WeatherSnapshot? weather;
@@ -354,26 +373,32 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       // Optional enrichment — tip still loads without week icons.
     }
 
-    final cached = await RoutineStorage.readDailyTipForToday(
-      userId,
-      languageCode: languageCode,
-    );
-    if (cached != null && cached.trim().isNotEmpty) {
-      if (mounted) {
-        setState(() => _dailyTip = cached);
-      }
-      await NotificationService.instance.updateDailyTipBody(
-        tip: cached,
+    if (!forceNetwork) {
+      final cached = await RoutineStorage.readDailyTipForToday(
+        userId,
         languageCode: languageCode,
-        countryCode: authProvider.countryCode,
       );
-      return;
+      if (cached != null && cached.trim().isNotEmpty) {
+        if (mounted) {
+          setState(() {
+            _dailyTip = cached;
+            _tipOutdated = false;
+          });
+        }
+        await NotificationService.instance.updateDailyTipBody(
+          tip: cached,
+          languageCode: languageCode,
+          countryCode: authProvider.countryCode,
+        );
+        return;
+      }
     }
 
     try {
       weather ??= await WeatherService().fetchForCountry(
         authProvider.countryCode,
       );
+      final localDate = LocalCalendar.dateKey();
       final tip = await ApiService().getTodayInsight(
         token: token,
         languageCode: languageCode,
@@ -381,12 +406,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         humidity: weather?.humidity,
         uvIndex: weather?.uvIndex,
         weatherCondition: weather?.condition,
+        localDate: localDate,
+        tzOffsetMinutes: LocalCalendar.tzOffsetMinutes(),
       );
 
       await RoutineStorage.saveDailyTip(
         userId,
         tip,
         languageCode: languageCode,
+        localDate: localDate,
       );
       await NotificationService.instance.updateDailyTipBody(
         tip: tip,
@@ -397,13 +425,24 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       if (mounted) {
         setState(() {
           _dailyTip = tip;
+          _tipOutdated = false;
           if (weather != null && weather.week.isNotEmpty) {
             _weatherWeek = weather.week;
           }
         });
       }
     } catch (_) {
-      // Fallback to routine expert advice when insight API unavailable.
+      // Offline / API down — keep yesterday's tip with an outdated hint.
+      final stale = await RoutineStorage.readStaleDailyTip(
+        userId,
+        languageCode: languageCode,
+      );
+      if (stale != null && mounted) {
+        setState(() {
+          _dailyTip = stale.tip;
+          _tipOutdated = true;
+        });
+      }
     }
   }
 
@@ -694,6 +733,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                               DailyTipCard(
                                 tip: tipText,
                                 week: _weatherWeek,
+                                isOutdated: _tipOutdated,
                               ),
                               Align(
                                 alignment: AlignmentDirectional.centerStart,

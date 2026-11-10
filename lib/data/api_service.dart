@@ -693,6 +693,8 @@ class ApiService {
     double? humidity,
     double? uvIndex,
     String? weatherCondition,
+    String? localDate,
+    int? tzOffsetMinutes,
   }) async {
     final l10n = _l10n(languageCode);
 
@@ -712,6 +714,13 @@ class ApiService {
       final condition = weatherCondition?.trim();
       if (condition != null && condition.isNotEmpty) {
         query['weather_condition'] = condition;
+      }
+      final day = localDate?.trim();
+      if (day != null && day.isNotEmpty) {
+        query['local_date'] = day;
+      }
+      if (tzOffsetMinutes != null) {
+        query['tz_offset_minutes'] = tzOffsetMinutes;
       }
 
       final response = await _dio.get<Map<String, dynamic>>(
