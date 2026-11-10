@@ -1196,44 +1196,6 @@ class ApiService {
     }
   }
 
-  Future<Map<String, dynamic>> analyzeSkinType({
-    required String token,
-    required File imageFile,
-    String languageCode = 'ar',
-  }) async {
-    final l10n = _l10n(languageCode);
-    try {
-      final formData = FormData.fromMap({
-        'language': languageCode,
-        'image': await MultipartFile.fromFile(
-          imageFile.path,
-          filename: imageFile.uri.pathSegments.isNotEmpty
-              ? imageFile.uri.pathSegments.last
-              : 'face.jpg',
-        ),
-      });
-      final response = await _dio.post<Map<String, dynamic>>(
-        '/skin-type/analyze',
-        data: formData,
-        options: _authOptions(token).copyWith(
-          sendTimeout: const Duration(seconds: 90),
-          receiveTimeout: const Duration(seconds: 90),
-        ),
-      );
-      final data = response.data;
-      if (data == null) {
-        throw ApiException(l10n.errorInvalidServerResponse);
-      }
-      return data;
-    } on DioException catch (error) {
-      throw _apiExceptionFromDio(
-        error,
-        l10n: l10n,
-        fallback: l10n.skinTypeScanError,
-      );
-    }
-  }
-
   Future<Map<String, dynamic>> updateSkinAttributes({
     required String token,
     required String skinType,

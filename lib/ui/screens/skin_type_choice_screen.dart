@@ -4,21 +4,18 @@ import '../../l10n/app_localizations.dart';
 import '../../models/skin_type_result.dart';
 import '../theme.dart';
 import 'skin_type_quiz_screen.dart';
-import 'skin_type_scan_screen.dart';
 
-/// Entry: choose questionnaire vs live visual classify.
+/// Questionnaire-only entry (PROMPT 40 — camera skin-type path removed).
+///
+/// Used from onboarding ("not sure") and profile skin edit ("not sure").
 class SkinTypeChoiceScreen extends StatelessWidget {
   const SkinTypeChoiceScreen({
     super.key,
     this.returnResultOnly = false,
-    this.allowCamera = true,
   });
 
   /// Onboarding: return [SkinTypeResult] via pop; skip profile-update dialogs.
   final bool returnResultOnly;
-
-  /// Camera path only when authenticated + caller allows (quota checked upstream).
-  final bool allowCamera;
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +25,7 @@ class SkinTypeChoiceScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: SeraColors.offWhite,
       appBar: AppBar(
-        title: Text(l10n.skinTypeDetectTitle),
+        title: Text(l10n.skinTypeQuizTitle),
         backgroundColor: SeraColors.offWhite,
         foregroundColor: SeraColors.blushPinkDeep,
         elevation: 0,
@@ -90,21 +87,6 @@ class SkinTypeChoiceScreen extends StatelessWidget {
                   );
                 },
               ),
-              if (allowCamera && !returnResultOnly) ...[
-                const SizedBox(height: SeraColors.spacingMd),
-                _ChoiceCard(
-                  icon: Icons.photo_camera_outlined,
-                  title: l10n.skinTypeChoiceVisual,
-                  subtitle: l10n.skinTypeChoiceVisualHint,
-                  onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => const SkinTypeScanScreen(),
-                      ),
-                    );
-                  },
-                ),
-              ],
             ],
           ),
         ),
@@ -130,32 +112,22 @@ class _ChoiceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(SeraColors.radiusLg),
+      color: SeraColors.surfaceWhite,
+      borderRadius: BorderRadius.circular(SeraColors.radiusMd),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(SeraColors.radiusLg),
+        borderRadius: BorderRadius.circular(SeraColors.radiusMd),
         child: Container(
-          padding: const EdgeInsets.all(SeraColors.spacingLg),
+          constraints: const BoxConstraints(minHeight: 48),
+          padding: SeraColors.cardPadding,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(SeraColors.radiusLg),
-            border: Border.all(
-              color: SeraColors.blushPink.withValues(alpha: 0.35),
-            ),
-            boxShadow: SeraColors.cardShadow,
+            borderRadius: BorderRadius.circular(SeraColors.radiusMd),
+            border: Border.all(color: SeraColors.creamDark),
           ),
           child: Row(
             children: [
-              Container(
-                width: 56,
-                height: 56,
-                decoration: BoxDecoration(
-                  color: SeraColors.blushPink.withValues(alpha: 0.18),
-                  borderRadius: BorderRadius.circular(SeraColors.radiusMd),
-                ),
-                child: Icon(icon, color: SeraColors.blushPinkDeep, size: 28),
-              ),
-              const SizedBox(width: SeraColors.spacingMd),
+              Icon(icon, color: SeraColors.blushPinkDeep, size: 28),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -163,7 +135,6 @@ class _ChoiceCard extends StatelessWidget {
                     Text(
                       title,
                       style: theme.textTheme.titleMedium?.copyWith(
-                        color: SeraColors.sageGreenDeep,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -172,16 +143,13 @@ class _ChoiceCard extends StatelessWidget {
                       subtitle,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: SeraColors.textSecondary,
-                        height: 1.4,
+                        height: 1.35,
                       ),
                     ),
                   ],
                 ),
               ),
-              Icon(
-                Icons.chevron_left,
-                color: SeraColors.blushPinkDeep.withValues(alpha: 0.7),
-              ),
+              const Icon(Icons.chevron_right_rounded),
             ],
           ),
         ),

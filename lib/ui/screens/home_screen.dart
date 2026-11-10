@@ -45,7 +45,6 @@ import 'owned_products_routine_screen.dart';
 import 'profile_screen.dart';
 import 'routine_safety_screen.dart';
 import 'scan_screen.dart';
-import 'skin_type_choice_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -490,13 +489,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 await Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (_) => const FaceScanScreen(),
-                  ),
-                );
-              },
-              onSkinType: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const SkinTypeChoiceScreen(),
                   ),
                 );
               },

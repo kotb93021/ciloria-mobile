@@ -348,7 +348,6 @@ void main() {
       for (final label in [
         en.homeQuickScanLabel,
         en.homeQuickFaceLabel,
-        en.homeQuickSkinLabel,
         en.homeQuickChatLabel,
         en.homeQuickProfileLabel,
       ]) {

@@ -463,7 +463,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         ),
         const SizedBox(height: SeraColors.spacingMd),
         OutlinedButton(
-          onPressed: () => setState(() => _selectedSkinType = 'not_sure'),
+          onPressed: () async {
+            setState(() => _selectedSkinType = 'not_sure');
+            await _openSkinTypeShortcut();
+          },
           style: OutlinedButton.styleFrom(
             minimumSize: const Size.fromHeight(48),
             foregroundColor: _selectedSkinType == 'not_sure'
@@ -478,35 +481,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           child: Text(l10n.onboardingSkinTypeNotSure),
         ),
-        const SizedBox(height: SeraColors.spacingSm),
-        TextButton(
-          onPressed: _openSkinTypeShortcut,
-          style: TextButton.styleFrom(
-            foregroundColor: SeraColors.blushPinkDeep,
-            minimumSize: const Size(48, 48),
-          ),
-          child: Text(
-            l10n.onboardingSkinTypeShortcut,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: SeraColors.blushPinkDeep,
-              decoration: TextDecoration.underline,
-              height: 1.35,
-            ),
-          ),
-        ),
       ],
     );
   }
 
   Future<void> _openSkinTypeShortcut() async {
-    // Onboarding: questionnaire only (no camera / no profile-update dialogs).
+    // Onboarding: questionnaire only when she picks "not sure".
     final result = await Navigator.of(context).push<SkinTypeResult>(
       MaterialPageRoute<SkinTypeResult>(
-        builder: (_) => const SkinTypeChoiceScreen(
-          returnResultOnly: true,
-          allowCamera: false,
-        ),
+        builder: (_) => const SkinTypeChoiceScreen(returnResultOnly: true),
       ),
     );
     if (!mounted || result == null || !result.isReliable) {

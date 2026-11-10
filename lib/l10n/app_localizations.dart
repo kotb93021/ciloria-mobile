@@ -482,32 +482,19 @@ class AppLocalizations {
   String get faceScanHomeButton =>
       isArabic ? 'فحص الوجه' : 'Face scan';
 
-  String get skinTypeDetectTitle =>
-      isArabic ? 'نوع البشرة والحساسية' : 'Skin type & sensitivity';
-
-  String get skinTypeDetectHomeButton =>
-      isArabic ? 'نوع بشرتك' : 'Skin type';
-
   String get skinTypeChoiceHeadline =>
-      isArabic ? 'عايزة تعرفي نوع بشرتك إزاي؟' : 'How do you want to learn your skin type?';
+      isArabic ? 'يلا نعرف نوع بشرتكِ' : 'Let’s learn your skin type';
 
   String get skinTypeChoiceSubtitle => isArabic
-      ? 'اختاري الاستبيان السريع أو الفحص البصري من الكاميرا.'
-      : 'Choose a quick quiz or a live camera check.';
+      ? 'استبيان سريع من ٥ أسئلة عن إحساس بشرتكِ وردود فعلها.'
+      : 'A quick five-question quiz about how your skin feels and reacts.';
 
   String get skinTypeChoiceQuiz =>
-      isArabic ? 'استبيان سريع' : 'Quick questionnaire';
+      isArabic ? 'ابدئي الاستبيان' : 'Start the questionnaire';
 
   String get skinTypeChoiceQuizHint => isArabic
-      ? '٥ أسئلة بسيطة عن إحساس بشرتك وردود فعلها.'
-      : 'Five short questions about how your skin feels and reacts.';
-
-  String get skinTypeChoiceVisual =>
-      isArabic ? 'فحص بصري فوري' : 'Instant visual check';
-
-  String get skinTypeChoiceVisualHint => isArabic
-      ? 'سيلفي حي — سيلوريا تقرأ اللمعان والمسام والاحمرار.'
-      : 'Live selfie — Ciloria reads shine, pores, and redness cues.';
+      ? '٥ أسئلة بسيطة — بدون كاميرا.'
+      : 'Five short questions — no camera.';
 
   String get skinTypeQuizTitle =>
       isArabic ? 'استبيان نوع البشرة' : 'Skin type quiz';
@@ -520,24 +507,6 @@ class AppLocalizations {
 
   String get skinTypeQuizSeeResult =>
       isArabic ? 'شوفي النتيجة' : 'See result';
-
-  String get skinTypeScanTitle =>
-      isArabic ? 'فحص بصري لنوع البشرة' : 'Visual skin-type check';
-
-  String get skinTypeScanSubtitle => isArabic
-      ? 'ثبّتي وشكِ في الإطار واضغطي «التقاط الآن». تقدري كمان تختاري من المعرض أو كاميرا التليفون. النتيجة تقديرية مش تشخيص طبي.'
-      : 'Hold your face in the frame and tap “Capture now”. You can also use your phone camera or gallery. This is an estimate, not a medical diagnosis.';
-
-  String get skinTypeScanAnalyzing =>
-      isArabic ? 'بنقرأ بشرتكِ…' : 'Reading your skin…';
-
-  String get skinTypeScanLowConfidence => isArabic
-      ? 'الصورة مش واضحة كفاية. قرّبي وشكِ للضوء وحاولي تاني.'
-      : 'Photo wasn’t clear enough. Move closer to the light and try again.';
-
-  String get skinTypeScanError => isArabic
-      ? 'تعذّر تحليل نوع البشرة. جرّبي مرة أخرى.'
-      : 'Couldn’t analyze skin type. Please try again.';
 
   String get skinTypeResultTitle =>
       isArabic ? 'نتيجة نوع بشرتك' : 'Your skin-type result';
@@ -586,10 +555,6 @@ class AppLocalizations {
       : 'Couldn’t save the result. Please try again.';
 
   String get skinTypeDone => isArabic ? 'تم' : 'Done';
-
-  String get skinTypeProfileCta => isArabic
-      ? 'اكتشفي نوع بشرتكِ والحساسية'
-      : 'Discover your skin type & sensitivity';
 
   String get faceShapeHomeButton =>
       isArabic ? 'شكل الوجه' : 'Face shape';
@@ -1166,10 +1131,6 @@ class AppLocalizations {
 
   String get onboardingStepSkinTitle =>
       isArabic ? 'ما نوع بشرتكِ؟' : 'What is your skin type?';
-
-  String get onboardingSkinTypeShortcut => isArabic
-      ? 'مش عارفة نوع بشرتك؟ اعرفيه من هنا'
-      : "Don't know your skin type? Check it here";
 
   String get onboardingSkinTypeNotSure =>
       isArabic ? 'مش متأكدة' : 'Not sure';
@@ -1912,9 +1873,6 @@ class AppLocalizations {
 
   String get homeQuickFaceLabel =>
       isArabic ? 'فحص الوجه' : 'Face scan';
-
-  String get homeQuickSkinLabel =>
-      isArabic ? 'نوع بشرتك' : 'Skin type';
 
   String get homeQuickChatLabel =>
       isArabic ? 'سيلوريا' : 'Ask Ciloria';

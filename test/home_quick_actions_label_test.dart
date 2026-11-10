@@ -1,4 +1,4 @@
-// PROMPT 33 — always-visible labels under home quick-action icons.
+// PROMPT 40 — 4 always-visible labels under home quick-action icons.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -84,7 +84,6 @@ void main() {
             child: HomeQuickActionsBar(
               onScan: () => tapped.add('scan'),
               onFaceScan: () => tapped.add('face'),
-              onSkinType: () => tapped.add('skin'),
               onChat: () => tapped.add('chat'),
               onProfile: () => tapped.add('profile'),
             ),
@@ -93,17 +92,16 @@ void main() {
         await _expectNoOverflow(tester);
 
         final l10n = AppLocalizations(locale);
+        expect(find.byType(HomeQuickAction), findsNWidgets(4));
         for (final label in [
           l10n.homeQuickScanLabel,
           l10n.homeQuickFaceLabel,
-          l10n.homeQuickSkinLabel,
           l10n.homeQuickChatLabel,
           l10n.homeQuickProfileLabel,
         ]) {
           expect(find.text(label), findsOneWidget, reason: label);
         }
 
-        // One semantics label per action (not duplicated by icon).
         final handle = tester.ensureSemantics();
         expect(
           find.bySemanticsLabel(l10n.homeQuickScanLabel),
@@ -135,7 +133,6 @@ void main() {
         child: HomeQuickActionsBar(
           onScan: () {},
           onFaceScan: () {},
-          onSkinType: () {},
           onChat: () {},
           onProfile: () {},
         ),
@@ -151,7 +148,6 @@ void main() {
     for (final label in [
       en.homeQuickScanLabel,
       en.homeQuickFaceLabel,
-      en.homeQuickSkinLabel,
       en.homeQuickChatLabel,
       en.homeQuickProfileLabel,
     ]) {
@@ -160,7 +156,6 @@ void main() {
     for (final label in [
       ar.homeQuickScanLabel,
       ar.homeQuickFaceLabel,
-      ar.homeQuickSkinLabel,
       ar.homeQuickChatLabel,
       ar.homeQuickProfileLabel,
     ]) {

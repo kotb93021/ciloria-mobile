@@ -23,7 +23,6 @@ import 'my_points_screen.dart';
 import 'rewards_screen.dart';
 import 'routine_safety_screen.dart';
 import 'scan_history_screen.dart';
-import 'skin_type_choice_screen.dart';
 import 'subscription_screen.dart';
 import 'support_screen.dart';
 
@@ -288,31 +287,6 @@ class ProfileScreen extends StatelessWidget {
               ],
 
               const SizedBox(height: SeraColors.spacingLg),
-
-              FilledButton.icon(
-                onPressed: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const SkinTypeChoiceScreen(),
-                    ),
-                  );
-                },
-                icon: const Icon(Icons.water_drop_outlined),
-                label: Text(
-                  l10n.skinTypeProfileCta,
-                  softWrap: true,
-                  maxLines: 2,
-                  textAlign: TextAlign.center,
-                ),
-                style: FilledButton.styleFrom(
-                  backgroundColor: SeraColors.sageGreenDeep,
-                  foregroundColor: SeraColors.onPrimary,
-                  // minHeight only — allow growth for 2-line Arabic labels.
-                  minimumSize: const Size(0, 48),
-                ),
-              ),
-
-              const SizedBox(height: SeraColors.spacingSm + 2),
 
               FilledButton(
                 onPressed: () => _openOnboarding(context),

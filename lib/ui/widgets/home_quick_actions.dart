@@ -89,16 +89,14 @@ class HomeQuickAction extends StatelessWidget {
   }
 }
 
-/// Home top feature entries with always-visible labels (PROMPT 33).
+/// Home top feature entries with always-visible labels (PROMPT 40: 4 items).
 ///
-/// Uses a 3+2 two-row grid on narrow widths so 5 items fit at 320px without
-/// horizontal scrolling; wider layouts keep the same grid for consistency.
+/// Single row of 4: product scan, face scan, chat, profile — fits 320px.
 class HomeQuickActionsBar extends StatelessWidget {
   const HomeQuickActionsBar({
     super.key,
     required this.onScan,
     required this.onFaceScan,
-    required this.onSkinType,
     required this.onChat,
     required this.onProfile,
     this.scanKey,
@@ -108,7 +106,6 @@ class HomeQuickActionsBar extends StatelessWidget {
 
   final VoidCallback onScan;
   final VoidCallback onFaceScan;
-  final VoidCallback onSkinType;
   final VoidCallback onChat;
   final VoidCallback onProfile;
   final Key? scanKey;
@@ -135,11 +132,6 @@ class HomeQuickActionsBar extends StatelessWidget {
         onTap: onFaceScan,
       ),
       HomeQuickAction(
-        icon: Icons.water_drop_outlined,
-        label: l10n.homeQuickSkinLabel,
-        onTap: onSkinType,
-      ),
-      HomeQuickAction(
         icon: Icons.chat_bubble_outline_rounded,
         label: l10n.homeQuickChatLabel,
         onTap: onChat,
@@ -153,7 +145,6 @@ class HomeQuickActionsBar extends StatelessWidget {
       ),
     ];
 
-    // Evenly spaced two-row grid: 3 on top, 2 centered below.
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         SeraColors.spacingSm,
@@ -161,24 +152,9 @@ class HomeQuickActionsBar extends StatelessWidget {
         SeraColors.spacingSm,
         SeraColors.spacingSm,
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+      child: Row(
         children: [
-          Row(
-            children: [
-              for (final w in items.take(3))
-                Expanded(child: w),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Row(
-            children: [
-              const Spacer(),
-              Expanded(flex: 2, child: items[3]),
-              Expanded(flex: 2, child: items[4]),
-              const Spacer(),
-            ],
-          ),
+          for (final w in items) Expanded(child: w),
         ],
       ),
     );
