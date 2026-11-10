@@ -79,7 +79,7 @@ RoutineBuilderSnapshot _fromHistory(
       excluded++;
       continue;
     }
-    final cat = item.resolvedCategory();
+    final cat = toCanonicalRoutineCategory(item.resolvedCategory());
     final row = RoutineBuilderProduct(
       scanId: item.scanId,
       label: item.displayName.isNotEmpty ? item.displayName : item.productLabel,
@@ -122,6 +122,33 @@ RoutineBuilderSnapshot _fromHistory(
   );
 }
 
+/// Parse `/api/v1/routine/candidates` JSON (PROMPT 46 contract).
+RoutineBuilderSnapshot parseRoutineCandidatesResponse(
+  Map<String, dynamic> raw, {
+  required String languageCode,
+}) =>
+    _fromServer(raw, languageCode: languageCode);
+
+RoutineBuilderProduct _productFromCandidateMap(
+  Map e, {
+  required String category,
+}) {
+  final label = (e['display_name'] ??
+          e['label'] ??
+          e['name'] ??
+          e['product_label'] ??
+          '')
+      .toString()
+      .trim();
+  return RoutineBuilderProduct(
+    scanId: (e['scan_id'] as num?)?.toInt() ??
+        (e['scanId'] as num?)?.toInt() ??
+        0,
+    label: label,
+    category: category,
+  );
+}
+
 RoutineBuilderSnapshot _fromServer(
   Map<String, dynamic> raw, {
   required String languageCode,
@@ -134,23 +161,28 @@ RoutineBuilderSnapshot _fromServer(
   final categories = raw['categories'] ?? raw['by_category'];
   if (categories is Map) {
     categories.forEach((key, value) {
-      final k = key.toString();
+      final k = toCanonicalRoutineCategory(key.toString());
       if (value is! List) return;
-      final rows = value.whereType<Map>().map((e) {
-        return RoutineBuilderProduct(
-          scanId: (e['scan_id'] as num?)?.toInt() ??
-              (e['scanId'] as num?)?.toInt() ??
-              0,
-          label: (e['label'] ?? e['name'] ?? e['product_label'] ?? '').toString(),
-          category: k,
-        );
-      }).where((e) => e.scanId > 0 && e.label.isNotEmpty);
-      if (k == 'unknown') {
-        unknown.addAll(rows);
-      } else if (byCat.containsKey(k)) {
+      final rows = value
+          .whereType<Map>()
+          .map((e) => _productFromCandidateMap(e, category: k))
+          .where((e) => e.scanId > 0 && e.label.isNotEmpty);
+      if (k == 'unknown' || !byCat.containsKey(k)) {
+        unknown.addAll(rows.map((e) => e.copyWithCategory('unknown')));
+      } else {
         byCat[k]!.addAll(rows);
       }
     });
+  }
+  // PROMPT 46 — server may place unknowns under `unknown_category`.
+  final unknownRaw = raw['unknown_category'] ?? raw['unknown'];
+  if (unknownRaw is List) {
+    unknown.addAll(
+      unknownRaw
+          .whereType<Map>()
+          .map((e) => _productFromCandidateMap(e, category: 'unknown'))
+          .where((e) => e.scanId > 0 && e.label.isNotEmpty),
+    );
   }
 
   final goalsRaw = raw['goals'] ?? raw['goal_ids'] ?? [];

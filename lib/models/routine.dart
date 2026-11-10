@@ -166,6 +166,15 @@ class Routine {
 
   /// Fixed display order for category sections (empty groups omitted by UI).
   static const List<String> categoryDisplayOrder = [
+    'cleansers_removers',
+    'toners_mists',
+    'serums_treatments',
+    'exfoliators',
+    'moisturizers_barrier',
+    'sun_care',
+    'eye_care',
+    'masks_extras',
+    // Legacy short keys (old cached routines).
     'cleanser',
     'toner',
     'treatment',
@@ -173,7 +182,6 @@ class Routine {
     'sunscreen',
     'exfoliant',
     'mask',
-    'eye_care',
     'unknown',
   ];
 

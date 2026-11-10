@@ -1,16 +1,42 @@
-/// PROMPT 42B — owned-products routine builder catalog (deterministic).
+/// PROMPT 42B/46 — owned-products routine builder catalog (deterministic).
 
-/// Display order for the 8 shelf categories (+ unknown handled separately).
+/// Official 8 product categories (server + mobile SoT).
 const List<String> kRoutineBuilderCategoryKeys = [
-  'cleanser',
-  'toner',
-  'treatment',
-  'exfoliant',
-  'moisturizer',
-  'sunscreen',
+  'cleansers_removers',
+  'toners_mists',
+  'serums_treatments',
+  'exfoliators',
+  'moisturizers_barrier',
+  'sun_care',
   'eye_care',
-  'mask',
+  'masks_extras',
 ];
+
+/// Legacy short keys → canonical (old local caches / history heuristics).
+const Map<String, String> kRoutineBuilderLegacyToCanonical = {
+  'cleanser': 'cleansers_removers',
+  'cleansers': 'cleansers_removers',
+  'toner': 'toners_mists',
+  'mist': 'toners_mists',
+  'treatment': 'serums_treatments',
+  'serum': 'serums_treatments',
+  'exfoliant': 'exfoliators',
+  'exfoliator': 'exfoliators',
+  'moisturizer': 'moisturizers_barrier',
+  'moisturiser': 'moisturizers_barrier',
+  'sunscreen': 'sun_care',
+  'spf': 'sun_care',
+  'mask': 'masks_extras',
+  'masks': 'masks_extras',
+  'eye': 'eye_care',
+};
+
+String toCanonicalRoutineCategory(String raw) {
+  final n = raw.trim().toLowerCase();
+  if (n.isEmpty) return 'unknown';
+  if (kRoutineBuilderCategoryKeys.contains(n)) return n;
+  return kRoutineBuilderLegacyToCanonical[n] ?? n;
+}
 
 const int kRoutineBuilderMaxGoals = 3;
 
@@ -60,30 +86,31 @@ String? mapConcernToGoalId(String raw) {
   return null;
 }
 
-/// One-line "what to look for" when a category is empty (TODO expert-review).
+/// One-line "what to look for" when a category is empty.
+/// Offline review: docs/expert_review.md
 String lookForHintForCategory(String key, {required bool isArabic}) {
-  switch (key) {
-    case 'cleanser':
+  switch (toCanonicalRoutineCategory(key)) {
+    case 'cleansers_removers':
       return isArabic
           ? 'غسول لطيف ينظّف من غير إحساس شدّ.'
           : 'A gentle cleanser that cleans without a tight feel.';
-    case 'toner':
+    case 'toners_mists':
       return isArabic
           ? 'تونر أو رذاذ خفيف يهدّي بعد الغسول.'
           : 'A light toner or mist that feels calm after cleansing.';
-    case 'treatment':
+    case 'serums_treatments':
       return isArabic
           ? 'سيروم يركّز على هدف واحد بوضوح.'
           : 'A serum that clearly supports one focus.';
-    case 'exfoliant':
+    case 'exfoliators':
       return isArabic
           ? 'تقشير لطيف تستخدمينه على فترات متباعدة.'
           : 'A gentle exfoliant used on spaced evenings.';
-    case 'moisturizer':
+    case 'moisturizers_barrier':
       return isArabic
           ? 'مرطب يثبّت الراحة صباحًا ومساءً.'
           : 'A moisturizer that keeps comfort morning and night.';
-    case 'sunscreen':
+    case 'sun_care':
       return isArabic
           ? 'واقي شمس يومي مريح على البشرة.'
           : 'A daily sun product that feels comfortable on skin.';
@@ -91,7 +118,7 @@ String lookForHintForCategory(String key, {required bool isArabic}) {
       return isArabic
           ? 'عناية خفيفة حول العين من غير ثقل.'
           : 'Light eye care without a heavy feel.';
-    case 'mask':
+    case 'masks_extras':
       return isArabic
           ? 'ماسك إضافي للتهدئة أو الترطيب أحيانًا.'
           : 'An occasional mask for calm or moisture.';

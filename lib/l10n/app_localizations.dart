@@ -1869,29 +1869,33 @@ class AppLocalizations {
 
   String routineCategoryLabel(String key) {
     return switch (key) {
-      'cleanser' => isArabic ? 'غسول' : 'Cleanser',
-      'toner' => isArabic ? 'تونر' : 'Toner',
-      'treatment' => isArabic ? 'علاج / سيروم' : 'Treatment / serum',
-      'moisturizer' => isArabic ? 'مرطب' : 'Moisturizer',
-      'sunscreen' => isArabic ? 'واقي شمس' : 'Sunscreen',
-      'exfoliant' => isArabic ? 'تقشير' : 'Exfoliant',
-      'mask' => isArabic ? 'ماسك' : 'Mask',
+      'cleansers_removers' || 'cleanser' => isArabic ? 'غسول' : 'Cleanser',
+      'toners_mists' || 'toner' => isArabic ? 'تونر' : 'Toner',
+      'serums_treatments' || 'treatment' || 'serum' =>
+        isArabic ? 'سيروم' : 'Serum',
+      'moisturizers_barrier' || 'moisturizer' =>
+        isArabic ? 'مرطب' : 'Moisturizer',
+      'sun_care' || 'sunscreen' => isArabic ? 'واقي شمس' : 'Sunscreen',
+      'exfoliators' || 'exfoliant' => isArabic ? 'تقشير' : 'Exfoliant',
+      'masks_extras' || 'mask' => isArabic ? 'ماسك' : 'Mask',
       'eye_care' => isArabic ? 'عناية العين' : 'Eye care',
       'unknown' => isArabic ? 'غير مصنّف' : 'Unclassified',
       _ => key,
     };
   }
 
-  /// Compact chip label for history (PROMPT 41B).
+  /// Compact chip label for history (PROMPT 41B / 46).
   String scanCategoryChipLabel(String key) {
     return switch (key) {
-      'cleanser' => isArabic ? 'غسول' : 'Cleanser',
-      'toner' => isArabic ? 'تونر' : 'Toner',
-      'treatment' => isArabic ? 'سيروم' : 'Serum',
-      'moisturizer' => isArabic ? 'مرطب' : 'Moisturizer',
-      'sunscreen' => isArabic ? 'واقي شمس' : 'Sunscreen',
-      'exfoliant' => isArabic ? 'مقشر' : 'Exfoliant',
-      'mask' => isArabic ? 'ماسك' : 'Mask',
+      'cleansers_removers' || 'cleanser' => isArabic ? 'غسول' : 'Cleanser',
+      'toners_mists' || 'toner' => isArabic ? 'تونر' : 'Toner',
+      'serums_treatments' || 'treatment' || 'serum' =>
+        isArabic ? 'سيروم' : 'Serum',
+      'moisturizers_barrier' || 'moisturizer' =>
+        isArabic ? 'مرطب' : 'Moisturizer',
+      'sun_care' || 'sunscreen' => isArabic ? 'واقي شمس' : 'Sunscreen',
+      'exfoliators' || 'exfoliant' => isArabic ? 'مقشر' : 'Exfoliant',
+      'masks_extras' || 'mask' => isArabic ? 'ماسك' : 'Mask',
       'eye_care' => isArabic ? 'كريم عين' : 'Eye care',
       _ => isArabic ? 'منتج' : 'Product',
     };
@@ -2019,20 +2023,27 @@ class AppLocalizations {
 
   String ownedProductsCategoryTitle(String key) {
     switch (key) {
+      case 'cleansers_removers':
       case 'cleanser':
         return isArabic ? 'غسولات ومزيلات' : 'Cleansers & removers';
+      case 'toners_mists':
       case 'toner':
         return isArabic ? 'تونر ورذاذ' : 'Toners & mists';
+      case 'serums_treatments':
       case 'treatment':
         return isArabic ? 'سيرومات وعناية مركّزة' : 'Serums & treatments';
+      case 'exfoliators':
       case 'exfoliant':
         return isArabic ? 'تقشير' : 'Exfoliators';
+      case 'moisturizers_barrier':
       case 'moisturizer':
         return isArabic ? 'مرطبات ودعم الحاجز' : 'Moisturizers & barrier care';
+      case 'sun_care':
       case 'sunscreen':
         return isArabic ? 'عناية الشمس' : 'Sun care';
       case 'eye_care':
         return isArabic ? 'عناية العين' : 'Eye care';
+      case 'masks_extras':
       case 'mask':
         return isArabic ? 'ماسكات وإضافات' : 'Masks & extras';
       case 'unknown':
