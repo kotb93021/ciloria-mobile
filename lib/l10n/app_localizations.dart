@@ -915,6 +915,78 @@ class AppLocalizations {
 
   String get treatmentCourseAfter => isArabic ? 'بعد' : 'After';
 
+  // ── Care course (كورس عناية) — PROMPT 43B ───────────────────────────
+  String get careCourseStartCareCta =>
+      isArabic ? 'ابدئي كورس عناية' : 'Start a care course';
+
+  String get careCourseStartImprovementCta =>
+      isArabic ? 'ابدئي كورس تحسين' : 'Start an improvement course';
+
+  String get careCourseStartMaintenanceCta =>
+      isArabic ? 'ابدئي كورس الحفاظ' : 'Start a maintenance course';
+
+  String careCoursePreviewDuration(int weeks) => isArabic
+      ? 'المدة: $weeks أسابيع'
+      : 'Duration: $weeks weeks';
+
+  String get careCourseFocusAreasTitle =>
+      isArabic ? 'مناطق التركيز' : 'Focus areas';
+
+  String get careCourseLookForLabel =>
+      isArabic ? 'راقبي' : 'Look for';
+
+  String get careCourseWeeklyOutlineTitle =>
+      isArabic ? 'الخطة الأسبوعية' : 'Weekly outline';
+
+  String get careCourseStartConfirm =>
+      isArabic ? 'ابدئي الكورس' : 'Start course';
+
+  String get careCourseScreenTitle =>
+      isArabic ? 'كورس العناية' : 'Care course';
+
+  String get careCourseNotActive => isArabic
+      ? 'ما فيش كورس عناية نشط دلوقتي.'
+      : 'No care course is active right now.';
+
+  String careCourseWeekProgress(int week, int total) => isArabic
+      ? 'الأسبوع $week من $total'
+      : 'Week $week of $total';
+
+  String get careCourseThisWeekTitle =>
+      isArabic ? 'خطة هذا الأسبوع' : "This week's outline";
+
+  String get careCoursePrefillRoutineCta => isArabic
+      ? 'ابنِي روتين بأهداف الكورس'
+      : 'Build a routine with course goals';
+
+  String get careCourseAskChat =>
+      isArabic ? 'اسألي سيلوريا عن الكورس' : 'Ask Ciloria about this course';
+
+  String get careCourseRescanReminderNote => isArabic
+      ? 'هنذكّركِ بمسح الوجه في نهاية الكورس لو تذكيرات الروتين مفعّلة.'
+      : "We'll remind you to re-scan at the end of the course if routine reminders are on.";
+
+  String get careCourseStopCta => isArabic ? 'إيقاف' : 'Stop';
+
+  String get careCourseStopTitle =>
+      isArabic ? 'إيقاف كورس العناية؟' : 'Stop care course?';
+
+  String get careCourseStopBody => isArabic
+      ? 'هيتشال من الشاشة الرئيسية، وتقدري تبدئي كورس جديد بعد مسح جديد.'
+      : 'It will leave Home. You can start a new course after another scan.';
+
+  String get careCourseStopConfirm => isArabic ? 'إيقاف الكورس' : 'Stop course';
+
+  String get careCourseGoalsPrefillLabel =>
+      isArabic ? 'أهداف الكورس' : 'Course goals';
+
+  String get notifCareCourseRescanTitle =>
+      isArabic ? 'وقت إعادة المسح 🪞' : 'Time for a re-scan 🪞';
+
+  String get notifCareCourseRescanBody => isArabic
+      ? 'كورس العناية خلص — امسحي وجهكِ وشوفي التغيّر بلطف.'
+      : 'Your care course wrapped — re-scan your face and see the gentle shift.';
+
   String get subscriptionChooseStandard =>
       isArabic ? 'اشتركي في سيلوريا العادية الآن' : 'Subscribe to Ciloria Standard';
 
@@ -2822,6 +2894,10 @@ class AppLocalizations {
         return isArabic
             ? 'بخصوص نصيحة اليوم — تحبي نتعمّق في إيه؟'
             : "About today's tip — what would you like to dig into?";
+      case 'course':
+        return isArabic
+            ? 'شايفة كورس العناية بتاعكِ. تحبي تسألي عن الأسبوع ده؟'
+            : 'I can see your care course. Want to ask about this week?';
       default:
         return isArabic
             ? 'أهلاً — موجودة لأسئلة العناية ببشرتكِ.'
@@ -2890,6 +2966,18 @@ class AppLocalizations {
                 'What does my hub status mean?',
                 'Tell me about my suspect ingredients.',
                 'Any usage tips I should follow?',
+              ];
+      case 'course':
+        return isArabic
+            ? const [
+                'خطة هذا الأسبوع إيه؟',
+                'إزاي أطبّق أهداف الكورس في روتيني؟',
+                'إمتى أعمل مسح وجه تاني؟',
+              ]
+            : const [
+                "What's this week's outline?",
+                'How do I apply course goals in my routine?',
+                'When should I re-scan my face?',
               ];
       default:
         return isArabic

@@ -10,6 +10,7 @@ enum ChatContextKind {
   ownedRoutine,
   safetyHub,
   dailyTip,
+  course,
 }
 
 /// Compact, size-capped payload sent with chat requests.
@@ -57,6 +58,8 @@ class ChatContext {
         return ChatSource.safetyHub;
       case ChatContextKind.dailyTip:
         return ChatSource.dailyTip;
+      case ChatContextKind.course:
+        return ChatSource.course;
       case ChatContextKind.none:
         return ChatSource.home;
     }
@@ -90,6 +93,8 @@ class ChatContext {
         return 'safety_hub';
       case ChatContextKind.dailyTip:
         return 'daily_tip';
+      case ChatContextKind.course:
+        return 'course';
       case ChatContextKind.none:
         return 'home';
     }

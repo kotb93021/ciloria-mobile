@@ -14,7 +14,13 @@ import '../widgets/feature_gate_widget.dart';
 import 'owned_products_routine_result_screen.dart';
 
 class OwnedProductsRoutineScreen extends StatefulWidget {
-  const OwnedProductsRoutineScreen({super.key});
+  const OwnedProductsRoutineScreen({
+    super.key,
+    this.prefillGoals = const [],
+  });
+
+  /// Course goals shown above the builder when opened from a care course.
+  final List<String> prefillGoals;
 
   @override
   State<OwnedProductsRoutineScreen> createState() =>
@@ -148,6 +154,31 @@ class _OwnedProductsRoutineScreenState
                 color: colorScheme.onSurfaceVariant,
               ),
             ),
+            if (widget.prefillGoals.isNotEmpty) ...[
+              const SizedBox(height: SeraColors.spacingMd),
+              Text(
+                l10n.careCourseGoalsPrefillLabel,
+                style: theme.textTheme.titleSmall?.copyWith(
+                  color: SeraColors.sageGreenDeep,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: widget.prefillGoals
+                    .map(
+                      (g) => Chip(
+                        key: Key('care_course_goal_$g'),
+                        label: Text(g),
+                        backgroundColor:
+                            SeraColors.sageGreenLight.withValues(alpha: 0.7),
+                      ),
+                    )
+                    .toList(),
+              ),
+            ],
             const SizedBox(height: SeraColors.spacingMd),
             TextField(
               controller: _controller,

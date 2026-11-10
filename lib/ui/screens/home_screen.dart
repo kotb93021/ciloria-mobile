@@ -39,9 +39,11 @@ import '../widgets/routine_checklist_section.dart';
 import '../widgets/routine_safety_status_chip.dart';
 import '../widgets/chat_entry_button.dart';
 import '../widgets/home_quick_actions.dart';
+import '../widgets/care_course_home_card.dart';
 import '../widgets/treatment_progress_card.dart';
 import '../../models/chat_context.dart';
 import '../../models/chat_models.dart';
+import '../../providers/care_course_provider.dart';
 import '../../providers/treatment_course_provider.dart';
 import '../../utils/chat_context_builders.dart';
 import 'chat_screen.dart';
@@ -271,6 +273,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     }
     final userId = context.read<AuthProvider>().userId;
     await context.read<TreatmentCourseProvider>().load(userId);
+    if (!mounted) return;
+    await context.read<CareCourseProvider>().load(userId);
   }
 
   Future<void> _maybeShowShowcase() async {
@@ -611,6 +615,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     const SliverToBoxAdapter(
                       child: SizedBox(height: SeraColors.spacingSm + 4),
                     ),
+                    const SliverToBoxAdapter(child: CareCourseHomeCard()),
                     const SliverToBoxAdapter(child: TreatmentProgressCard()),
                     if (routineProvider.isLoading &&
                         routineProvider.routine == null)

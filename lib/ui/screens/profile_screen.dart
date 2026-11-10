@@ -16,6 +16,7 @@ import '../../providers/routine_provider.dart';
 import '../../providers/routine_safety_provider.dart';
 import '../../providers/scan_history_provider.dart';
 import '../../providers/scan_provider.dart';
+import '../../providers/care_course_provider.dart';
 import '../../providers/treatment_course_provider.dart';
 import '../theme.dart';
 import '../widgets/delete_account_dialog.dart';
@@ -551,6 +552,7 @@ Future<void> finishAccountDeletionLocalWipe(
   final locale = lang.locale;
 
   final treatment = context.read<TreatmentCourseProvider>();
+  final care = context.read<CareCourseProvider>();
   final profile = context.read<ProfileProvider>();
   final routine = context.read<RoutineProvider>();
   final scan = context.read<ScanProvider>();
@@ -563,6 +565,9 @@ Future<void> finishAccountDeletionLocalWipe(
   await (clearLocalData ?? LocalUserData.clearEverything)();
   try {
     await treatment.reset(userId: userId);
+  } catch (_) {}
+  try {
+    await care.reset(userId: userId);
   } catch (_) {}
   await lang.setLocale(locale, forcePersist: true);
 

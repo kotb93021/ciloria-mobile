@@ -117,6 +117,12 @@ class ChatScreenState extends State<ChatScreen> {
           id: widget.contextId,
           label: '',
         );
+      } else if (widget.source == ChatSource.course) {
+        _activeContext = ChatContext(
+          kind: ChatContextKind.course,
+          id: widget.contextId,
+          label: '',
+        );
       }
     }
     final draft = (widget.initialComposerText ?? '').trim();
@@ -168,6 +174,8 @@ class ChatScreenState extends State<ChatScreen> {
         return l10n.chatContextSafetyHubLabel;
       case ChatContextKind.dailyTip:
         return l10n.chatContextDailyTipLabel;
+      case ChatContextKind.course:
+        return raw.isEmpty ? l10n.careCourseScreenTitle : raw;
       case ChatContextKind.none:
         return '';
     }

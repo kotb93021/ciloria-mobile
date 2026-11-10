@@ -18,6 +18,7 @@ import 'providers/routine_provider.dart';
 import 'providers/routine_safety_provider.dart';
 import 'providers/scan_history_provider.dart';
 import 'providers/scan_provider.dart';
+import 'providers/care_course_provider.dart';
 import 'providers/treatment_course_provider.dart';
 import 'ui/screens/reset_password_screen.dart';
 import 'ui/screens/splash_screen.dart';
@@ -47,6 +48,8 @@ Future<void> main() async {
   final scanHistoryProvider = ScanHistoryProvider();
   final treatmentCourseProvider = TreatmentCourseProvider();
   await treatmentCourseProvider.load(authProvider.userId);
+  final careCourseProvider = CareCourseProvider();
+  await careCourseProvider.load(authProvider.userId);
   final irritationProvider = IrritationProvider();
   await irritationProvider.load(authProvider.userId);
   final routineSafetyProvider = RoutineSafetyProvider();
@@ -68,6 +71,9 @@ Future<void> main() async {
         ),
         ChangeNotifierProvider<TreatmentCourseProvider>.value(
           value: treatmentCourseProvider,
+        ),
+        ChangeNotifierProvider<CareCourseProvider>.value(
+          value: careCourseProvider,
         ),
         ChangeNotifierProvider<IrritationProvider>.value(
           value: irritationProvider,

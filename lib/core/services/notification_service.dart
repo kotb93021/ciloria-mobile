@@ -46,6 +46,9 @@ class NotificationService {
   static const int treatmentCourseNotificationBaseId = 1100;
   static const int treatmentCourseEveningHour = 20;
   static const int treatmentCourseEveningMinute = 0;
+
+  /// One-shot re-scan nudge at care-course end (PROMPT 43B).
+  static const int careCourseRescanNotificationId = 1120;
   static const String _prefsBirthMonthKey = 'birthday_month';
   static const String _prefsBirthDayKey = 'birthday_day';
 
@@ -534,6 +537,56 @@ class NotificationService {
     for (var day = 0; day < 20; day++) {
       await _plugin.cancel(id: treatmentCourseNotificationBaseId + day);
     }
+  }
+
+  /// End-of-course re-scan reminder — only call when routine reminders are on.
+  Future<void> scheduleCareCourseRescanReminder({
+    required String languageCode,
+    required DateTime when,
+    String? countryCode,
+  }) async {
+    await initialize();
+    await cancelCareCourseRescanReminder();
+
+    final prefs = await SharedPreferences.getInstance();
+    final resolvedCountry =
+        (countryCode ?? prefs.getString(_prefsCountryKey) ?? 'EG')
+            .toUpperCase();
+    final location = _locationForCountry(resolvedCountry);
+    final isArabic = languageCode.toLowerCase().startsWith('ar');
+    final l10n = AppLocalizations(Locale(isArabic ? 'ar' : 'en'));
+    final details = _notificationDetails(
+      tipChannelId,
+      tipChannelName,
+      tipChannelDescription,
+    );
+    final scheduleMode = await _androidScheduleMode();
+    final now = tz.TZDateTime.now(location);
+    var scheduled = tz.TZDateTime(
+      location,
+      when.year,
+      when.month,
+      when.day,
+      treatmentCourseEveningHour,
+      treatmentCourseEveningMinute,
+    );
+    if (!scheduled.isAfter(now)) {
+      scheduled = now.add(const Duration(hours: 1));
+    }
+    await _plugin.zonedSchedule(
+      id: careCourseRescanNotificationId,
+      title: l10n.notifCareCourseRescanTitle,
+      body: l10n.notifCareCourseRescanBody,
+      scheduledDate: scheduled,
+      notificationDetails: details,
+      androidScheduleMode: scheduleMode,
+      payload: 'care_course_rescan',
+    );
+  }
+
+  Future<void> cancelCareCourseRescanReminder() async {
+    await initialize();
+    await _plugin.cancel(id: careCourseRescanNotificationId);
   }
 
   Future<void> scheduleBirthdayReminder({

@@ -43,9 +43,11 @@ class ChatEntryButton extends StatelessWidget {
                 kind: source == ChatSource.faceScan ||
                         source == ChatSource.treatment
                     ? ChatContextKind.faceScan
-                    : source == ChatSource.productScan
-                        ? ChatContextKind.productScan
-                        : ChatContextKind.none,
+                    : source == ChatSource.course
+                        ? ChatContextKind.course
+                        : source == ChatSource.productScan
+                            ? ChatContextKind.productScan
+                            : ChatContextKind.none,
                 id: contextId,
               )
             : ChatContext.none);

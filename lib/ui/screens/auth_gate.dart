@@ -11,6 +11,7 @@ import '../../providers/routine_provider.dart';
 import '../../providers/routine_safety_provider.dart';
 import '../../providers/scan_provider.dart';
 import '../../core/services/notification_service.dart';
+import '../../providers/care_course_provider.dart';
 import '../../providers/treatment_course_provider.dart';
 import '../theme.dart';
 import 'home_screen.dart';
@@ -114,6 +115,10 @@ class _AuthGateState extends State<AuthGate> {
         await context
             .read<TreatmentCourseProvider>()
             .load(authProvider.userId);
+        if (!mounted) {
+          return;
+        }
+        await context.read<CareCourseProvider>().load(authProvider.userId);
         if (!mounted) {
           return;
         }

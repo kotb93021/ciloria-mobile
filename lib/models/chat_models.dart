@@ -6,7 +6,8 @@ enum ChatSource {
   productScan,
   dailyTip,
   treatment,
-  safetyHub;
+  safetyHub,
+  course;
 
   String get apiValue {
     switch (this) {
@@ -24,6 +25,8 @@ enum ChatSource {
         return 'treatment';
       case ChatSource.safetyHub:
         return 'safety_hub';
+      case ChatSource.course:
+        return 'course';
     }
   }
 
@@ -41,6 +44,8 @@ enum ChatSource {
         return ChatSource.treatment;
       case 'safety_hub':
         return ChatSource.safetyHub;
+      case 'course':
+        return ChatSource.course;
       default:
         return ChatSource.home;
     }

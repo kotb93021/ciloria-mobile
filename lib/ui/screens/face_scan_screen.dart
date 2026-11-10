@@ -6,23 +6,29 @@ import 'package:provider/provider.dart';
 
 import '../../data/api_service.dart';
 import '../../l10n/app_localizations.dart';
+import '../../models/care_course.dart';
 import '../../models/chat_models.dart';
 import '../../models/face_scan_result.dart';
 import '../../models/subscription_tier.dart';
 import '../../models/treatment_course.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/care_course_provider.dart';
 import '../../providers/irritation_provider.dart';
 import '../../providers/language_provider.dart';
 import '../../providers/points_provider.dart';
 import '../../providers/profile_provider.dart';
 import '../../providers/treatment_course_provider.dart';
+import '../../utils/care_course_planner.dart';
 import '../../utils/chat_context_builders.dart';
 import '../../utils/feature_gate.dart';
 import '../../utils/skin_age_copy.dart';
 import '../theme.dart';
+import '../widgets/care_course_cta_row.dart';
+import '../widgets/care_course_preview_sheet.dart';
 import '../widgets/chat_entry_button.dart';
 import '../widgets/ciloria_live_face_scan.dart';
 import '../widgets/feature_gate_widget.dart';
+import 'care_course_screen.dart';
 
 class FaceScanScreen extends StatefulWidget {
   const FaceScanScreen({super.key});
@@ -67,6 +73,7 @@ class _FaceScanScreenState extends State<FaceScanScreen> {
     }
     final userId = context.read<AuthProvider>().userId;
     await context.read<TreatmentCourseProvider>().load(userId);
+    await context.read<CareCourseProvider>().load(userId);
     await _loadHistory();
   }
 
@@ -208,6 +215,40 @@ class _FaceScanScreenState extends State<FaceScanScreen> {
     });
   }
 
+  Future<void> _openCareCoursePreview(CareCourseKind kind) async {
+    final result = _result;
+    final auth = context.read<AuthProvider>();
+    final userId = auth.userId;
+    if (result == null || userId == null) return;
+
+    final languageCode = context.read<LanguageProvider>().locale.languageCode;
+    final care = context.read<CareCourseProvider>();
+    final plan = CareCoursePlanner.plan(
+      result,
+      kind,
+      languageCode: languageCode,
+    );
+
+    await CareCoursePreviewSheet.show(
+      context,
+      plan: plan,
+      onStart: () async {
+        await care.startFromPlan(
+          userId: userId,
+          plan: plan,
+          languageCode: languageCode,
+          countryCode: auth.countryCode,
+        );
+        if (!mounted) return;
+        await Navigator.of(context).push<void>(
+          MaterialPageRoute<void>(
+            builder: (_) => const CareCourseScreen(),
+          ),
+        );
+      },
+    );
+  }
+
   Future<void> _startTreatmentCourse() async {
     final result = _result;
     final image = _image;
@@ -273,11 +314,14 @@ class _FaceScanScreenState extends State<FaceScanScreen> {
     final profile = context.watch<ProfileProvider>().profile;
     final chronologicalAge =
         chronologicalAgeFromBirthDate(profile?['birth_date']);
-    final activeCourse = context.watch<TreatmentCourseProvider>().course;
-    final showStartButton = result != null &&
+    final activeTreatment = context.watch<TreatmentCourseProvider>().course;
+    final careActive =
+        context.watch<CareCourseProvider>().hasActiveCourse;
+    final showCareCta = result != null && !careActive;
+    final showVipTreatmentCta = result != null &&
         result.overallScore < 8 &&
         _suggestedCourse == null &&
-        !(activeCourse?.isActive ?? false);
+        !(activeTreatment?.isActive ?? false);
     final showLive = result == null && !_analyzing;
 
     return Scaffold(
@@ -419,31 +463,28 @@ class _FaceScanScreenState extends State<FaceScanScreen> {
                           height: 1.45,
                         ),
                       ),
-                      if (showStartButton) ...[
+                      if (showCareCta) ...[
                         const SizedBox(height: SeraColors.spacingMd),
-                        FilledButton(
+                        CareCourseCtaRow(
+                          score: result.overallScore,
+                          active: careActive,
+                          onStartCare: () =>
+                              _openCareCoursePreview(CareCourseKind.care),
+                          onStartImprovement: () => _openCareCoursePreview(
+                            CareCourseKind.improvement,
+                          ),
+                          onStartMaintenance: () => _openCareCoursePreview(
+                            CareCourseKind.maintenance,
+                          ),
+                        ),
+                      ],
+                      if (showVipTreatmentCta) ...[
+                        const SizedBox(height: SeraColors.spacingSm),
+                        TextButton(
                           onPressed:
                               _courseLoading ? null : _startTreatmentCourse,
-                          style: FilledButton.styleFrom(
-                            backgroundColor: SeraColors.sageGreenDeep,
-                            minimumSize: const Size.fromHeight(50),
-                          ),
                           child: _courseLoading
-                              ? Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    const SizedBox(
-                                      width: 18,
-                                      height: 18,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 10),
-                                    Text(l10n.treatmentCourseLoading),
-                                  ],
-                                )
+                              ? Text(l10n.treatmentCourseLoading)
                               : Text(l10n.treatmentCourseStartCta),
                         ),
                       ],

@@ -1,3 +1,4 @@
+import '../models/care_course.dart';
 import '../models/chat_context.dart';
 import '../utils/routine_safety_status.dart';
 
@@ -127,6 +128,24 @@ ChatContext buildDailyTipChatContext({
     kind: ChatContextKind.dailyTip,
     label: 'daily tip',
     clientContext: {'tip_text': tip},
+  );
+}
+
+ChatContext buildCareCourseChatContext({
+  required CareCourse course,
+}) {
+  final goals = _capNames(course.goalLabels);
+  final label = sanitizeChatLabel(course.title);
+  return ChatContext(
+    kind: ChatContextKind.course,
+    id: course.faceScanId > 0 ? course.faceScanId : null,
+    label: label.isEmpty ? 'care course' : label,
+    clientContext: {
+      'course_kind': course.kind.name,
+      'week': course.currentWeek,
+      'duration_weeks': course.durationWeeks,
+      'goals': goals,
+    },
   );
 }
 
