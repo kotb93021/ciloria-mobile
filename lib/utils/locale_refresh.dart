@@ -6,6 +6,7 @@ import '../data/api_service.dart';
 import '../data/routine_storage.dart';
 import '../data/weather_service.dart';
 import '../providers/auth_provider.dart';
+import '../providers/points_provider.dart';
 import '../providers/profile_provider.dart';
 import '../providers/routine_provider.dart';
 
@@ -94,5 +95,14 @@ Future<void> refreshContentForLocale(
   } catch (_) {
     // Local notification scheduling is best-effort and must never block
     // in-app content (routine, daily tip) from refreshing in the new language.
+  }
+
+  try {
+    final points = context.read<PointsProvider>();
+    points.setLanguageCode(languageCode);
+    await points.loadRewards();
+    await points.refresh();
+  } catch (_) {
+    // Points/rewards refresh is best-effort after a locale switch.
   }
 }

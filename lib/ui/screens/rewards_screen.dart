@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/points_models.dart';
 import '../../providers/points_provider.dart';
+import '../../utils/points_labels.dart';
 import '../theme.dart';
 
 /// Rewards catalog (coming soon placeholders).
@@ -138,7 +139,7 @@ class _RewardCard extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            reward.title,
+                            rewardTitleLabel(reward, l10n),
                             style: theme.textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.w700,
                             ),
@@ -165,7 +166,7 @@ class _RewardCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      reward.description,
+                      rewardDescriptionLabel(reward, l10n),
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: SeraColors.textSecondary,
                       ),

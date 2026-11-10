@@ -148,7 +148,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     if (token == null || uid == null) return;
     final points = context.read<PointsProvider>();
     if (!points.isAvailable && points.balance == null) {
-      await points.bootstrap(token: token, userId: uid);
+      final languageCode =
+          context.read<LanguageProvider>().locale.languageCode;
+      await points.bootstrap(
+        token: token,
+        userId: uid,
+        languageCode: languageCode,
+      );
     }
   }
 
@@ -1206,8 +1212,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           ...steps.map(
             (step) => Padding(
               padding: const EdgeInsets.only(bottom: 4),
-
-              child: Text('â€¢ $step', style: theme.textTheme.bodyMedium),
+              child: Text(
+                '• ${l10n.homeMissingStepLabel(step)}',
+                style: theme.textTheme.bodyMedium,
+              ),
             ),
           ),
 

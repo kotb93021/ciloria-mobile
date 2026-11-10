@@ -342,6 +342,7 @@ class RewardItem {
     required this.description,
     this.costPoints,
     required this.type,
+    this.code = '',
     this.partnerName,
     this.imageUrl,
     this.stock,
@@ -355,6 +356,8 @@ class RewardItem {
   final String description;
   final int? costPoints;
   final String type;
+  /// Stable catalog code from the server (preferred over display text).
+  final String code;
   final String? partnerName;
   final String? imageUrl;
   final int? stock;
@@ -370,6 +373,7 @@ class RewardItem {
       description: (map['description'] ?? '').toString(),
       costPoints: map['cost_points'] == null ? null : _asInt(map['cost_points']),
       type: (map['type'] ?? 'coupon').toString(),
+      code: (map['code'] ?? map['reward_code'] ?? '').toString(),
       partnerName: map['partner_name']?.toString(),
       imageUrl: map['image_url']?.toString(),
       stock: map['stock'] == null ? null : _asInt(map['stock']),

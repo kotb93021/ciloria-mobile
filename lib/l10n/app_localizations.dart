@@ -1688,6 +1688,40 @@ class AppLocalizations {
       ? 'خطوات أساسية ناقصة'
       : 'Missing essentials';
 
+  /// Localize / sanitize a missing-essential step for the active UI language.
+  ///
+  /// Server/cache may still hold Arabic free-text after a language switch.
+  /// In English mode never render Arabic-script steps; map known categories
+  /// or fall back to a generic English line.
+  String homeMissingStepLabel(String raw) {
+    final step = raw.trim();
+    if (step.isEmpty) return step;
+    final lower = step.toLowerCase();
+    final looksArabic = RegExp(r'[\u0600-\u06FF]').hasMatch(step);
+    if (!isArabic && looksArabic) {
+      if (lower.contains('شمس') || lower.contains('واقي')) {
+        return 'Morning sunscreen';
+      }
+      if (lower.contains('مرطب')) {
+        return 'Moisturizer';
+      }
+      if (lower.contains('غسول') || lower.contains('تنظيف')) {
+        return 'Cleanser';
+      }
+      return 'An essential routine step';
+    }
+    if (lower == 'sunscreen' || lower.contains('sunscreen')) {
+      return isArabic ? 'واقي شمس' : 'Sunscreen';
+    }
+    if (lower == 'moisturizer' || lower.contains('moistur')) {
+      return isArabic ? 'مرطب' : 'Moisturizer';
+    }
+    if (lower == 'cleanser' || lower.contains('cleanse')) {
+      return isArabic ? 'غسول' : 'Cleanser';
+    }
+    return step;
+  }
+
 
 
 
@@ -2911,6 +2945,51 @@ class AppLocalizations {
   String get pointsNoCashValue => isArabic
       ? 'النقاط للاستخدام جوه التطبيق وملهاش قيمة نقدية.'
       : 'Points are for in-app use only and have no cash value.';
+
+  /// Map legacy Arabic catalog titles to stable codes (PROMPT 45).
+  static String? rewardCodeForArabicTitle(String title) {
+    switch (title.trim()) {
+      case 'كوبون خصم':
+        return 'discount_coupon';
+      case 'هدية للعناية بالبشرة':
+        return 'skincare_gift';
+      case 'كود خصم حصري':
+        return 'exclusive_promo_code';
+      case 'مفاجأة':
+        return 'surprise';
+      default:
+        return null;
+    }
+  }
+
+  /// Stable reward codes → UI copy (never render raw server display text in EN).
+  String rewardTitleForCode(String code, {String? fallbackType}) {
+    switch (code) {
+      case 'discount_coupon':
+        return isArabic ? 'كوبون خصم' : 'Discount coupon';
+      case 'skincare_gift':
+        return isArabic ? 'هدية للعناية بالبشرة' : 'Skincare gift';
+      case 'exclusive_promo_code':
+        return isArabic ? 'كود خصم حصري' : 'Exclusive promo code';
+      case 'surprise':
+        return isArabic ? 'مفاجأة' : 'Surprise';
+      default:
+        switch ((fallbackType ?? '').toLowerCase()) {
+          case 'product':
+            return isArabic ? 'هدية للعناية بالبشرة' : 'Skincare gift';
+          case 'code':
+            return isArabic ? 'كود خصم حصري' : 'Exclusive promo code';
+          case 'coupon':
+          default:
+            return isArabic ? 'كوبون خصم' : 'Discount coupon';
+        }
+    }
+  }
+
+  String rewardDescriptionForCode(String code) {
+    // Coming-soon catalog: one shared body; codes keep titles distinct.
+    return rewardsComingSoonBody;
+  }
   String pointsChipSemantics(int spendable, int streak) => isArabic
       ? 'رصيدك $spendable نقطة، وسلسلتك $streak يوم'
       : 'Your balance is $spendable pts, streak $streak days';

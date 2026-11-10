@@ -1711,7 +1711,7 @@ class ApiService {
 
   Future<List<RewardItem>> getRewards({
     required String token,
-    String languageCode = 'ar',
+    String languageCode = 'en',
   }) async {
     final l10n = _l10n(languageCode);
     try {
