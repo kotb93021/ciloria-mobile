@@ -79,6 +79,31 @@ class ScanHistoryProvider extends ChangeNotifier {
     }
   }
 
+  Future<ScanHistoryItem?> renameItem({
+    required String token,
+    required int scanId,
+    required String displayName,
+    String languageCode = 'ar',
+  }) async {
+    try {
+      final json = await _apiService.renameScanHistory(
+        token: token,
+        scanId: scanId,
+        displayName: displayName,
+        languageCode: languageCode,
+      );
+      final updated = ScanHistoryItem.fromJson(json);
+      final idx = _items.indexWhere((e) => e.scanId == scanId);
+      if (idx >= 0) {
+        _items = List<ScanHistoryItem>.from(_items)..[idx] = updated;
+        notifyListeners();
+      }
+      return updated;
+    } catch (_) {
+      return null;
+    }
+  }
+
   void reset() {
     _items = [];
     _isLoading = false;

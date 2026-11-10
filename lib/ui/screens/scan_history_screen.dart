@@ -132,12 +132,58 @@ class _ScanHistoryScreenState extends State<ScanHistoryScreen> {
                         ),
                       );
                     },
+                    onRename: () => _renameItem(item),
                     sera: ciloria,
                   );
                 },
               ),
       ),
     );
+  }
+
+  Future<void> _renameItem(ScanHistoryItem item) async {
+    final l10n = context.l10n;
+    final controller = TextEditingController(text: item.titleFor(l10n));
+    final name = await showDialog<String>(
+      context: context,
+      builder: (ctx) {
+        return AlertDialog(
+          title: Text(l10n.scanRenameTitle),
+          content: TextField(
+            controller: controller,
+            autofocus: true,
+            decoration: InputDecoration(hintText: l10n.scanRenameHint),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(l10n.cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, controller.text.trim()),
+              child: Text(l10n.scanRenameSave),
+            ),
+          ],
+        );
+      },
+    );
+    controller.dispose();
+    if (name == null || name.isEmpty || !mounted) return;
+    final token = context.read<AuthProvider>().token;
+    if (token == null) return;
+    final languageCode = context.read<LanguageProvider>().locale.languageCode;
+    final updated = await context.read<ScanHistoryProvider>().renameItem(
+          token: token,
+          scanId: item.scanId,
+          displayName: name,
+          languageCode: languageCode,
+        );
+    if (!mounted) return;
+    if (updated == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.scanRenameFailed)),
+      );
+    }
   }
 
   String _formatDate(DateTime date) {
@@ -156,12 +202,14 @@ class _ScanHistoryCard extends StatelessWidget {
     required this.item,
     required this.dateLabel,
     required this.onTap,
+    required this.onRename,
     required this.sera,
   });
 
   final ScanHistoryItem item;
   final String dateLabel;
   final VoidCallback onTap;
+  final VoidCallback onRename;
   final SeraThemeExtension sera;
 
   @override
@@ -200,13 +248,32 @@ class _ScanHistoryCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      item.productLabel,
+                      item.titleFor(l10n),
                       style: theme.textTheme.titleMedium?.copyWith(
                         color: colorScheme.primary,
                       ),
                       softWrap: true,
                       maxLines: 3,
                       overflow: TextOverflow.visible,
+                    ),
+                    const SizedBox(height: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: SeraColors.sageGreenLight.withValues(alpha: 0.55),
+                        borderRadius:
+                            BorderRadius.circular(SeraColors.radiusSm),
+                      ),
+                      child: Text(
+                        l10n.scanCategoryChipLabel(item.resolvedCategory()),
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: SeraColors.sageGreenDeep,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ),
                     const SizedBox(height: 4),
                     Text(
@@ -223,7 +290,13 @@ class _ScanHistoryCard extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
+              IconButton(
+                key: Key('scan_history_rename_${item.scanId}'),
+                tooltip: l10n.scanRenameTitle,
+                onPressed: onRename,
+                icon: const Icon(Icons.edit_outlined, size: 20),
+              ),
+              const SizedBox(width: 4),
               Container(
                 width: 12,
                 height: 12,

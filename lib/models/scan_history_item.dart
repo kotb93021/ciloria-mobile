@@ -1,3 +1,5 @@
+import '../l10n/app_localizations.dart';
+import '../utils/scan_product_title.dart';
 import 'ingredient_conflict.dart';
 import 'scan_analysis_result.dart';
 
@@ -17,6 +19,10 @@ class ScanHistoryItem {
     this.naturalTip = '',
     this.guidance,
     this.ingredientConflicts = const [],
+    this.brand = '',
+    this.productName = '',
+    this.displayName = '',
+    this.category = 'unknown',
   });
 
   final int scanId;
@@ -33,11 +39,43 @@ class ScanHistoryItem {
   final ScanGuidance? guidance;
   final List<IngredientConflict> ingredientConflicts;
   final DateTime scanDate;
+  final String brand;
+  final String productName;
+  final String displayName;
+  final String category;
 
   bool get isSafe =>
       safetyScore >= 7 &&
       skinTypeCompatibility &&
       harmfulIngredients.isEmpty;
+
+  /// Title for list/detail — never an ingredient (PROMPT 41B).
+  String titleFor(AppLocalizations l10n) {
+    final fromServer = displayName.trim().isNotEmpty
+        ? displayName.trim()
+        : productLabel.trim();
+    if (fromServer.isNotEmpty &&
+        !_looksLikeIngredientList(fromServer) &&
+        !fromServer.toLowerCase().startsWith('unnamed ')) {
+      // Prefer server display_name / product_label when already sanitized.
+      if (displayName.trim().isNotEmpty) return displayName.trim();
+    }
+    return ScanProductTitle.displayName(
+      l10n: l10n,
+      brand: brand,
+      productName: productName,
+      customDisplayName: displayName,
+      category: category,
+      ingredientsText: ingredientsText,
+    );
+  }
+
+  String resolvedCategory() => ScanProductTitle.resolveCategory(
+        category: category,
+        brand: brand,
+        productName: productName,
+        ingredientsText: ingredientsText,
+      );
 
   factory ScanHistoryItem.fromJson(Map<String, dynamic> json) {
     final harmful = json['harmful_ingredients'];
@@ -50,9 +88,25 @@ class ScanHistoryItem {
         guidance = null;
       }
     }
+    final brand = (json['brand'] ?? '').toString().trim();
+    final productName = (json['product_name'] ?? '').toString().trim();
+    final displayName = (json['display_name'] ?? '').toString().trim();
+    final category = ScanProductTitle.resolveCategory(
+      category: (json['category'] ?? json['product_category'] ?? '').toString(),
+      brand: brand,
+      productName: productName,
+      ingredientsText: (json['ingredients_text'] ?? '').toString(),
+    );
+    final label = _productLabelFromJson(
+      json,
+      brand: brand,
+      productName: productName,
+      displayName: displayName,
+      category: category,
+    );
     return ScanHistoryItem(
       scanId: json['scan_id'] as int,
-      productLabel: _productLabelFromJson(json),
+      productLabel: label,
       ingredientsText: (json['ingredients_text'] ?? '') as String,
       skinType: (json['skin_type'] ?? '') as String,
       compatibilityScore: (json['compatibility_score'] as num).toDouble(),
@@ -65,7 +119,6 @@ class ScanHistoryItem {
               .toList()
           : const [],
       medicalVerdict: (json['medical_verdict'] ?? '') as String,
-      // PROMPT 26: hide legacy alternatives even on old saved rows.
       recommendedAlternatives: const [],
       naturalTip: (json['natural_tip'] ?? '').toString().trim(),
       guidance: guidance,
@@ -76,6 +129,10 @@ class ScanHistoryItem {
               .toList()
           : const [],
       scanDate: _parseScanDate(json['scan_date']),
+      brand: brand,
+      productName: productName,
+      displayName: displayName.isNotEmpty ? displayName : label,
+      category: category,
     );
   }
 
@@ -86,17 +143,64 @@ class ScanHistoryItem {
     return DateTime.now();
   }
 
-  static String _productLabelFromJson(Map<String, dynamic> json) {
+  static bool _looksLikeIngredientList(String text) {
+    final t = text.trim();
+    if (t.contains(',')) return true;
+    return false;
+  }
+
+  static String _productLabelFromJson(
+    Map<String, dynamic> json, {
+    required String brand,
+    required String productName,
+    required String displayName,
+    required String category,
+  }) {
+    if (displayName.isNotEmpty && !_looksLikeIngredientList(displayName)) {
+      return displayName;
+    }
     final label = json['product_label'];
-    if (label is String && label.trim().isNotEmpty) {
+    if (label is String &&
+        label.trim().isNotEmpty &&
+        !_looksLikeIngredientList(label)) {
       return label.trim();
     }
-    final ingredients = (json['ingredients_text'] ?? '') as String;
-    final first = ingredients.split('\n').first.split(',').first.trim();
-    if (first.length > 52) {
-      return '${first.substring(0, 49)}...';
+    if (brand.isNotEmpty && productName.isNotEmpty) {
+      return '$brand $productName';
     }
-    return first.isEmpty ? 'Product' : first;
+    if (productName.isNotEmpty) return productName;
+    if (brand.isNotEmpty) return brand;
+    // Never use first ingredient — leave empty; UI will localize Unnamed.
+    return '';
+  }
+
+  ScanHistoryItem copyWith({
+    String? productLabel,
+    String? displayName,
+    String? brand,
+    String? productName,
+    String? category,
+  }) {
+    return ScanHistoryItem(
+      scanId: scanId,
+      productLabel: productLabel ?? this.productLabel,
+      ingredientsText: ingredientsText,
+      skinType: skinType,
+      compatibilityScore: compatibilityScore,
+      safetyScore: safetyScore,
+      skinTypeCompatibility: skinTypeCompatibility,
+      harmfulIngredients: harmfulIngredients,
+      medicalVerdict: medicalVerdict,
+      recommendedAlternatives: recommendedAlternatives,
+      scanDate: scanDate,
+      naturalTip: naturalTip,
+      guidance: guidance,
+      ingredientConflicts: ingredientConflicts,
+      brand: brand ?? this.brand,
+      productName: productName ?? this.productName,
+      displayName: displayName ?? this.displayName,
+      category: category ?? this.category,
+    );
   }
 
   ScanAnalysisResult toAnalysisResult() {
@@ -112,6 +216,8 @@ class ScanHistoryItem {
       guidance: guidance,
       fromCache: true,
       ingredientConflicts: ingredientConflicts,
+      detectedBrand: brand,
+      detectedProductName: productName,
     );
   }
 }

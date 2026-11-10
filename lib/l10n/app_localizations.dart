@@ -1806,6 +1806,41 @@ class AppLocalizations {
     };
   }
 
+  /// Compact chip label for history (PROMPT 41B).
+  String scanCategoryChipLabel(String key) {
+    return switch (key) {
+      'cleanser' => isArabic ? 'غسول' : 'Cleanser',
+      'toner' => isArabic ? 'تونر' : 'Toner',
+      'treatment' => isArabic ? 'سيروم' : 'Serum',
+      'moisturizer' => isArabic ? 'مرطب' : 'Moisturizer',
+      'sunscreen' => isArabic ? 'واقي شمس' : 'Sunscreen',
+      'exfoliant' => isArabic ? 'مقشر' : 'Exfoliant',
+      'mask' => isArabic ? 'ماسك' : 'Mask',
+      'eye_care' => isArabic ? 'كريم عين' : 'Eye care',
+      _ => isArabic ? 'منتج' : 'Product',
+    };
+  }
+
+  String unnamedProductCategory(String key) {
+    final label = scanCategoryChipLabel(key).toLowerCase();
+    if (isArabic) {
+      return '${scanCategoryChipLabel(key)} بدون اسم';
+    }
+    return 'Unnamed $label';
+  }
+
+  String get scanRenameTitle =>
+      isArabic ? 'إعادة تسمية المنتج' : 'Rename product';
+
+  String get scanRenameHint =>
+      isArabic ? 'اسم المنتج' : 'Product name';
+
+  String get scanRenameSave => isArabic ? 'حفظ' : 'Save';
+
+  String get scanRenameFailed => isArabic
+      ? 'تعذّر حفظ الاسم. حاولي مرة أخرى.'
+      : 'Couldn’t save the name. Please try again.';
+
   String get dialogOk => isArabic ? 'حسناً' : 'OK';
 
   String get scanHistoryTitle =>

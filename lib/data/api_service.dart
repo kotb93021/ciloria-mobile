@@ -874,6 +874,36 @@ class ApiService {
 
 
 
+  Future<Map<String, dynamic>> renameScanHistory({
+    required String token,
+    required int scanId,
+    required String displayName,
+    String languageCode = 'ar',
+  }) async {
+    final l10n = _l10n(languageCode);
+    try {
+      final response = await _dio.patch<Map<String, dynamic>>(
+        '/scan/history/$scanId',
+        data: {'display_name': displayName.trim()},
+        options: _authOptions(token),
+      );
+      final data = response.data;
+      if (data == null) {
+        throw ApiException(l10n.errorInvalidServerResponse);
+      }
+      return data;
+    } on DioException catch (error) {
+      throw ApiException(
+        _extractErrorMessage(
+          error,
+          l10n: l10n,
+          fallback: l10n.scanRenameFailed,
+        ),
+        statusCode: error.response?.statusCode,
+      );
+    }
+  }
+
   Future<Map<String, dynamic>> uploadAndAnalyzeProduct({
 
     required String token,
