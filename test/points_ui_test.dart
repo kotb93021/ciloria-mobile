@@ -62,8 +62,8 @@ void main() {
         'earned_today': 15,
         'daily_cap_remaining': 45,
         'missions': [
-          {'event_type': 'app_open', 'done': true, 'points': 5},
-          {'event_type': 'routine_morning', 'done': false, 'points': 10},
+          {'event_type': 'app_open', 'done': true, 'points': 3},
+          {'event_type': 'routine_morning', 'done': false, 'points': 5},
         ],
       },
       'week': {'week_key': '2026-10-24', 'routine_days': 2, 'goal': 5},
