@@ -79,8 +79,6 @@ class ChatScreenState extends State<ChatScreen> {
   Timer? _slowHintTimer;
   Timer? _minVisibleTimer;
   Completer<void>? _minVisibleCompleter;
-  /// Optimistic user bubble text — restored to composer on failure.
-  String? _pendingUserText;
 
   late ChatContext _activeContext;
   String? _greetingText;
@@ -401,7 +399,6 @@ class ChatScreenState extends State<ChatScreen> {
     setState(() {
       _sending = true;
       _bannerError = null;
-      _pendingUserText = text;
       _composer.clear();
       _showTyping = true;
       _showSlowHint = false;
@@ -444,7 +441,6 @@ class ChatScreenState extends State<ChatScreen> {
         _showTyping = false;
         _showSlowHint = false;
         _sending = false;
-        _pendingUserText = null;
         final idx = _messages.indexWhere((m) => m.localId == localId);
         if (idx >= 0) {
           _messages[idx] = _messages[idx].copyWith(
@@ -488,7 +484,6 @@ class ChatScreenState extends State<ChatScreen> {
       _sending = false;
       _showTyping = false;
       _showSlowHint = false;
-      _pendingUserText = null;
       final idx = _messages.indexWhere((m) => m.localId == localId);
       if (idx >= 0) {
         _messages[idx] = _messages[idx].copyWith(
@@ -626,11 +621,12 @@ class ChatScreenState extends State<ChatScreen> {
         cta: l10n.chatFreeLockedCta,
         onCta: _openSubscription,
       );
-      // Error-path lock: keep composer so typed text stays visible.
+      // Error-path lock: keep prior bubbles + composer (PROMPT 46B).
       if (_errorForceLocked) {
         return Column(
           children: [
-            Expanded(child: pane),
+            Expanded(child: _messageList(l10n)),
+            Flexible(child: SingleChildScrollView(child: pane)),
             _ComposerBar(
               controller: _composer,
               sending: false,
@@ -666,7 +662,8 @@ class ChatScreenState extends State<ChatScreen> {
       if (_errorForceExhausted) {
         return Column(
           children: [
-            Expanded(child: pane),
+            Expanded(child: _messageList(l10n)),
+            Flexible(child: SingleChildScrollView(child: pane)),
             _ComposerBar(
               controller: _composer,
               sending: false,
@@ -680,12 +677,6 @@ class ChatScreenState extends State<ChatScreen> {
       return pane;
     }
 
-    final showGreeting =
-        (_greetingText ?? '').trim().isNotEmpty && _messages.isEmpty;
-    // greeting (+optional) + messages + typing
-    final greetingSlots = showGreeting ? 1 : 0;
-    final itemCount =
-        greetingSlots + _messages.length + (_showTyping ? 1 : 0);
     return Column(
       children: [
         if (_activeContext.isGrounded)
@@ -698,32 +689,7 @@ class ChatScreenState extends State<ChatScreen> {
                 : _openContextSource,
             onClear: _clearContext,
           ),
-        Expanded(
-          child: ListView.builder(
-            controller: _scroll,
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-            itemCount: itemCount,
-            itemBuilder: (context, index) {
-              if (showGreeting && index == 0) {
-                return _GreetingBubble(
-                  label: l10n.chatAiAssistantLabel,
-                  text: _greetingText!,
-                );
-              }
-              final msgIndex = index - greetingSlots;
-              if (_showTyping && msgIndex == _messages.length) {
-                return CiloriaTypingIndicator(showSlowHint: _showSlowHint);
-              }
-              final msg = _messages[msgIndex];
-              return _Bubble(
-                message: msg,
-                onRetry: msg.isFailedSend && msg.localId != null
-                    ? () => unawaited(_retryFailedSend(msg.localId!))
-                    : null,
-              );
-            },
-          ),
-        ),
+        Expanded(child: _messageList(l10n)),
         if (!_sending)
           _SuggestedChips(
             questions: _suggestionTexts.isNotEmpty
@@ -739,6 +705,38 @@ class ChatScreenState extends State<ChatScreen> {
           onSend: _send,
         ),
       ],
+    );
+  }
+
+  Widget _messageList(AppLocalizations l10n) {
+    final showGreeting =
+        (_greetingText ?? '').trim().isNotEmpty && _messages.isEmpty;
+    final greetingSlots = showGreeting ? 1 : 0;
+    final itemCount =
+        greetingSlots + _messages.length + (_showTyping ? 1 : 0);
+    return ListView.builder(
+      controller: _scroll,
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      itemCount: itemCount,
+      itemBuilder: (context, index) {
+        if (showGreeting && index == 0) {
+          return _GreetingBubble(
+            label: l10n.chatAiAssistantLabel,
+            text: _greetingText!,
+          );
+        }
+        final msgIndex = index - greetingSlots;
+        if (_showTyping && msgIndex == _messages.length) {
+          return CiloriaTypingIndicator(showSlowHint: _showSlowHint);
+        }
+        final msg = _messages[msgIndex];
+        return _Bubble(
+          message: msg,
+          onRetry: msg.isFailedSend && msg.localId != null
+              ? () => unawaited(_retryFailedSend(msg.localId!))
+              : null,
+        );
+      },
     );
   }
 }
@@ -981,8 +979,11 @@ class _Bubble extends StatelessWidget {
               ),
               if (message.isFailedSend) ...[
                 const SizedBox(height: 6),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
+                // Wrap — Row overflowed on narrow RTL bubbles (PROMPT 46B).
+                Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 4,
                   children: [
                     Text(
                       l10n.chatNotSentLabel,
@@ -991,8 +992,7 @@ class _Bubble extends StatelessWidget {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    if (onRetry != null) ...[
-                      const SizedBox(width: 8),
+                    if (onRetry != null)
                       TextButton(
                         onPressed: onRetry,
                         style: TextButton.styleFrom(
@@ -1004,7 +1004,6 @@ class _Bubble extends StatelessWidget {
                         ),
                         child: Text(l10n.chatRetrySend),
                       ),
-                    ],
                   ],
                 ),
               ],

@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -11,7 +10,7 @@ import '../l10n/app_localizations.dart';
 import '../models/scan_analysis_result.dart';
 import '../models/scan_failure.dart';
 
-/// Overall client-side bound for a product scan (PROMPT 39).
+/// Overall client-side bound for a product scan (PROMPT 39 / 46B).
 const Duration kScanOverallTimeout = Duration(seconds: 60);
 
 class ScanProvider extends ChangeNotifier {
@@ -27,6 +26,7 @@ class ScanProvider extends ChangeNotifier {
   ScanAnalysisResult? _analysisResult;
   String? _errorMessage;
   ScanFailureKind? _failureKind;
+  ScanGuidance? _failureGuidance;
 
   File? get pickedImage => _pickedImage;
   bool get isAnalyzing => _isAnalyzing;
@@ -34,9 +34,13 @@ class ScanProvider extends ChangeNotifier {
   String? get errorMessage => _errorMessage;
   ScanFailureKind? get failureKind => _failureKind;
 
+  /// Guidance shown on the scan-failure result screen (PROMPT 46B).
+  ScanGuidance? get failureGuidance => _failureGuidance;
+
   Future<void> pickFromCamera() async {
     _errorMessage = null;
     _failureKind = null;
+    _failureGuidance = null;
     final photo = await _imagePicker.pickImage(
       source: ImageSource.camera,
     );
@@ -51,6 +55,7 @@ class ScanProvider extends ChangeNotifier {
   Future<void> pickFromGallery() async {
     _errorMessage = null;
     _failureKind = null;
+    _failureGuidance = null;
     final photo = await _imagePicker.pickImage(
       source: ImageSource.gallery,
     );
@@ -71,6 +76,7 @@ class ScanProvider extends ChangeNotifier {
     _isAnalyzing = true;
     _errorMessage = null;
     _failureKind = null;
+    _failureGuidance = null;
     _analysisResult = null;
     notifyListeners();
 
@@ -97,6 +103,7 @@ class ScanProvider extends ChangeNotifier {
     } on TimeoutException {
       _failureKind = ScanFailureKind.timeout;
       _errorMessage = _failureKind!.message(l10n);
+      _failureGuidance = ScanGuidance.generic(l10n);
       return false;
     } on ApiException catch (error) {
       _failureKind = _classifyApiException(error);
@@ -114,19 +121,33 @@ class ScanProvider extends ChangeNotifier {
           _errorMessage = _failureKind!.message(l10n);
         }
       }
+      _failureGuidance = _guidanceFromError(error, l10n);
       return false;
     } on DioException catch (error) {
       _failureKind = _classifyDio(error);
       _errorMessage = _failureKind!.message(l10n);
+      _failureGuidance = ScanGuidance.generic(l10n);
       return false;
     } catch (_) {
       _failureKind = ScanFailureKind.generic;
       _errorMessage = l10n.scanAnalyzeError;
+      _failureGuidance = ScanGuidance.generic(l10n);
       return false;
     } finally {
       _isAnalyzing = false;
       notifyListeners();
     }
+  }
+
+  ScanGuidance _guidanceFromError(ApiException error, AppLocalizations l10n) {
+    final raw = error.guidance;
+    if (raw != null) {
+      final parsed = ScanGuidance.fromJson(raw);
+      if (parsed.hasContent) {
+        return parsed;
+      }
+    }
+    return ScanGuidance.generic(l10n);
   }
 
   ScanFailureKind _classifyApiException(ApiException error) {
@@ -173,6 +194,7 @@ class ScanProvider extends ChangeNotifier {
   void clearError() {
     _errorMessage = null;
     _failureKind = null;
+    _failureGuidance = null;
     notifyListeners();
   }
 
@@ -183,6 +205,7 @@ class ScanProvider extends ChangeNotifier {
     _analysisResult = null;
     _errorMessage = null;
     _failureKind = null;
+    _failureGuidance = null;
     notifyListeners();
   }
 
@@ -191,6 +214,7 @@ class ScanProvider extends ChangeNotifier {
     _analysisResult = null;
     _errorMessage = null;
     _failureKind = null;
+    _failureGuidance = null;
     notifyListeners();
   }
 
@@ -200,6 +224,7 @@ class ScanProvider extends ChangeNotifier {
     _analysisResult = null;
     _errorMessage = null;
     _failureKind = null;
+    _failureGuidance = null;
     notifyListeners();
   }
 }

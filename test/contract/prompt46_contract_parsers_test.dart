@@ -66,6 +66,28 @@ void main() {
         expect(g.why, isNotEmpty);
         expect(g.scanNext, isNotEmpty);
       });
+
+      test('scan_timeout_$lang includes guidance', () {
+        final json = _map('product_scan_result_scan_timeout_$lang.json');
+        expect(json['code'], 'scan_timeout');
+        expect(json['detail'], isNotEmpty);
+        final g = ScanGuidance.fromJson(
+          Map<String, dynamic>.from(json['guidance'] as Map),
+        );
+        expect(g.lookFor, isNotEmpty);
+        expect(g.scanNext, isNotEmpty);
+      });
+
+      test('server_error_$lang includes guidance', () {
+        final json = _map('product_scan_result_server_error_$lang.json');
+        expect(json['code'], 'server_error_retry');
+        expect(json['detail'], isNotEmpty);
+        final g = ScanGuidance.fromJson(
+          Map<String, dynamic>.from(json['guidance'] as Map),
+        );
+        expect(g.lookFor, isNotEmpty);
+        expect(g.scanNext, isNotEmpty);
+      });
     }
   });
 

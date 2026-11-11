@@ -9,6 +9,8 @@ import 'package:nadara_mobile/models/points_models.dart';
 import 'package:nadara_mobile/models/routine.dart';
 import 'package:nadara_mobile/models/scan_history_item.dart';
 import 'package:nadara_mobile/providers/auth_provider.dart';
+import 'package:nadara_mobile/providers/avatar_provider.dart';
+import 'package:nadara_mobile/providers/care_course_provider.dart';
 import 'package:nadara_mobile/providers/irritation_provider.dart';
 import 'package:nadara_mobile/providers/language_provider.dart';
 import 'package:nadara_mobile/providers/points_provider.dart';
@@ -248,6 +250,16 @@ class _QuietTreatment extends TreatmentCourseProvider {
   Future<void> load(String? userId) async {}
 }
 
+class _QuietCare extends CareCourseProvider {
+  @override
+  Future<void> load(
+    String? userId, {
+    String? token,
+    String languageCode = 'en',
+    String? countryCode,
+  }) async {}
+}
+
 Widget _app({
   required Widget home,
   required List<ChangeNotifierProvider> extras,
@@ -336,6 +348,12 @@ void main() {
             ),
             ChangeNotifierProvider<TreatmentCourseProvider>(
               create: (_) => _QuietTreatment(),
+            ),
+            ChangeNotifierProvider<CareCourseProvider>(
+              create: (_) => _QuietCare(),
+            ),
+            ChangeNotifierProvider<AvatarProvider>(
+              create: (_) => AvatarProvider(),
             ),
           ],
         ),
@@ -510,6 +528,12 @@ void main() {
           ),
           ChangeNotifierProvider<TreatmentCourseProvider>(
             create: (_) => TreatmentCourseProvider(),
+          ),
+          ChangeNotifierProvider<CareCourseProvider>(
+            create: (_) => _QuietCare(),
+          ),
+          ChangeNotifierProvider<AvatarProvider>(
+            create: (_) => AvatarProvider(),
           ),
         ],
       ),

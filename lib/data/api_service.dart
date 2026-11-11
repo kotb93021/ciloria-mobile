@@ -1690,12 +1690,18 @@ class ApiService {
       }
     }
 
+    Map<String, dynamic>? guidance;
+    if (fields.guidance != null) {
+      guidance = fields.guidance;
+    }
+
     return ApiException(
       _extractErrorMessage(error, l10n: l10n, fallback: fallback),
       statusCode: error.response?.statusCode,
       featureCode: featureCode,
       requiredTier: requiredTier,
       feature: feature,
+      guidance: guidance,
     );
   }
 
@@ -1884,6 +1890,7 @@ class ApiException implements Exception {
     this.featureCode,
     this.requiredTier,
     this.feature,
+    this.guidance,
   });
 
   final String message;
@@ -1891,6 +1898,9 @@ class ApiException implements Exception {
   final String? featureCode;
   final String? requiredTier;
   final String? feature;
+
+  /// Additive scan-failure guidance payload (PROMPT 46B), when present.
+  final Map<String, dynamic>? guidance;
 
   String get _codeUpper => (featureCode ?? message).toUpperCase();
 

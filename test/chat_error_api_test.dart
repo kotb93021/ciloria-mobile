@@ -108,11 +108,15 @@ Future<void> _pumpChat(
 }
 
 Future<void> _typeAndSend(WidgetTester tester, String text) async {
+  final ar = AppLocalizations(const Locale('ar'));
   await tester.enterText(find.byType(TextField), text);
   await tester.pump();
-  await tester.tap(find.byTooltip('إرسال'));
+  await tester.tap(find.byTooltip(ar.chatSendTooltip));
+  // Prompt 44 made send async (optimistic bubble + typing hold); flush frames
+  // so the failed delivery state is painted before assertions.
   await tester.pump();
-  await tester.pump(const Duration(milliseconds: 50));
+  await tester.pump(const Duration(milliseconds: 100));
+  await tester.pumpAndSettle(const Duration(milliseconds: 100));
 }
 
 void main() {

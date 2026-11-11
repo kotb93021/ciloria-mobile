@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../providers/language_provider.dart';
-import '../theme.dart';
 import 'language_list.dart';
 
 /// Single Profile language entry: globe + current language → available-only sheet.

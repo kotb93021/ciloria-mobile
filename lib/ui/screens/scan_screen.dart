@@ -70,11 +70,11 @@ class _ScanScreenState extends State<ScanScreen> {
             return _ResultView(result: scanProvider.analysisResult!);
           }
           if (scanProvider.failureKind != null ||
-              (scanProvider.errorMessage != null &&
-                  scanProvider.pickedImage != null)) {
+              scanProvider.errorMessage != null) {
             return _ScanErrorView(
-              imageFile: scanProvider.pickedImage,
               message: scanProvider.errorMessage ?? l10n.scanAnalyzeError,
+              guidance: scanProvider.failureGuidance ??
+                  ScanGuidance.generic(l10n),
             );
           }
           if (scanProvider.pickedImage != null) {
@@ -349,11 +349,11 @@ class _AnalyzingView extends StatelessWidget {
 class _ScanErrorView extends StatelessWidget {
   const _ScanErrorView({
     required this.message,
-    this.imageFile,
+    required this.guidance,
   });
 
   final String message;
-  final File? imageFile;
+  final ScanGuidance guidance;
 
   Future<void> _retry(BuildContext context) async {
     final scan = context.read<ScanProvider>();
@@ -392,30 +392,21 @@ class _ScanErrorView extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final scan = context.read<ScanProvider>();
+    final lookFor = guidance.lookFor
+        .map((e) => e.ingredientType.trim())
+        .where((e) => e.isNotEmpty)
+        .take(3)
+        .toList();
+    final scanNext = guidance.scanNext.trim().isNotEmpty
+        ? guidance.scanNext.trim()
+        : l10n.scanGuidanceScanNext;
 
     return Padding(
       padding: const EdgeInsets.all(SeraColors.spacingMd),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (imageFile != null) ...[
-            Expanded(
-              flex: 2,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(SeraColors.radiusLg),
-                child: Opacity(
-                  opacity: 0.55,
-                  child: Image.file(
-                    imageFile!,
-                    fit: BoxFit.cover,
-                    width: double.infinity,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: SeraColors.spacingMd),
-          ] else
-            const Spacer(),
+          const SizedBox(height: SeraColors.spacingLg),
           const Icon(
             Icons.error_outline_rounded,
             size: 40,
@@ -424,14 +415,57 @@ class _ScanErrorView extends StatelessWidget {
           const SizedBox(height: SeraColors.spacingSm),
           Text(
             message,
+            key: const Key('scan_failure_message'),
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyLarge?.copyWith(
               color: SeraColors.textBody,
               height: 1.4,
             ),
           ),
-          const Spacer(),
+          const SizedBox(height: SeraColors.spacingMd),
+          Expanded(
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (lookFor.isNotEmpty) ...[
+                    Text(
+                      l10n.scanGuidanceLookForLabel,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: SeraColors.spacingSm),
+                    ...lookFor.asMap().entries.map(
+                      (entry) => Padding(
+                        padding: const EdgeInsets.only(bottom: 6),
+                        child: Text(
+                          '• ${entry.value}',
+                          key: entry.key == 0
+                              ? const Key('scan_failure_look_for')
+                              : Key('scan_failure_look_for_${entry.key}'),
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            height: 1.35,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: SeraColors.spacingSm),
+                  Text(
+                    scanNext,
+                    key: const Key('scan_failure_scan_next'),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: SeraColors.textSecondary,
+                      height: 1.4,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
           FilledButton(
+            key: const Key('scan_failure_retry'),
             onPressed: () => unawaited(_retry(context)),
             child: Text(l10n.scanTryAgain),
           ),

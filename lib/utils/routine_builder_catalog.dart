@@ -1,4 +1,5 @@
 /// PROMPT 42B/46 — owned-products routine builder catalog (deterministic).
+library;
 
 /// Official 8 product categories (server + mobile SoT).
 const List<String> kRoutineBuilderCategoryKeys = [

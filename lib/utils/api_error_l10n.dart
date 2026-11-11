@@ -121,17 +121,20 @@ String? mapLegacyServerDetail(String message, AppLocalizations l10n) {
   return null;
 }
 
-/// Pull machine `code` + string `detail` from a Dio/JSON error body.
+/// Pull machine `code` + string `detail` (+ optional `guidance`) from a Dio/JSON error body.
 ///
 /// Supports Prompt 30 sibling shape `{detail: str, code: str}` and the older
 /// feature-lock shape `{detail: {code, message, ...}}`.
-({String? code, String? detail}) extractApiErrorFields(Object? responseData) {
+/// PROMPT 46B: scan failures may also carry additive `guidance`.
+({String? code, String? detail, Map<String, dynamic>? guidance})
+    extractApiErrorFields(Object? responseData) {
   if (responseData is! Map) {
-    return (code: null, detail: null);
+    return (code: null, detail: null, guidance: null);
   }
   final map = Map<String, dynamic>.from(responseData);
   String? code;
   String? detail;
+  Map<String, dynamic>? guidance;
 
   final topCode = map['code']?.toString().trim();
   if (topCode != null && topCode.isNotEmpty) {
@@ -158,5 +161,9 @@ String? mapLegacyServerDetail(String message, AppLocalizations l10n) {
   }
 
   detail ??= map['message'] is String ? map['message'] as String : null;
-  return (code: code, detail: detail);
+  final rawGuidance = map['guidance'];
+  if (rawGuidance is Map) {
+    guidance = Map<String, dynamic>.from(rawGuidance);
+  }
+  return (code: code, detail: detail, guidance: guidance);
 }
