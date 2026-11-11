@@ -7,9 +7,12 @@ const _badTokens = <String>[
   'أرفع',
   'الباهتة',
   'السرفكتانت',
+  'المرتّبة',
+  'بيليّن',
 ];
 
 final _lamLatin = RegExp(r'لـ\s*[A-Za-z]');
+final _benzoylIncomplete = RegExp(r'بنزويل(?!\s*بيروكسيد)');
 
 bool _skipPath(String path) {
   final norm = path.replaceAll('\\', '/');
@@ -41,6 +44,9 @@ void main() {
           if (text.contains(tok)) {
             hits.add('$path :: $tok');
           }
+        }
+        if (_benzoylIncomplete.hasMatch(text)) {
+          hits.add('$path :: بنزويل without بيروكسيد');
         }
         // Fixtures / guidance copy only — skip l10n VIP "الـ Undertone" style UI.
         if (path.replaceAll('\\', '/').contains('/fixtures/') &&
