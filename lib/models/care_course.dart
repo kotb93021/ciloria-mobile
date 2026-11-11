@@ -11,20 +11,38 @@ class CareCourseFocusArea {
     required this.reason,
     required this.lookFor,
     this.durationDays = 0,
+    this.categoryLabel = '',
+    this.concernLabel = '',
   });
 
+  /// Machine category code (never show in UI — use [categoryLabel]).
   final String category;
+
+  /// Machine concern code (never show in UI — use [concernLabel]).
   final String concern;
   final String reason;
   final List<String> lookFor;
   final int durationDays;
 
+  /// Server display string (PROMPT 46C) — ar/en already localized.
+  final String categoryLabel;
+
+  /// Server display string (PROMPT 46C) — ar/en already localized.
+  final String concernLabel;
+
   /// Legacy alias used by older UI.
   String get why => reason;
 
+  /// Prefer server labels; never invent Arabic or show raw codes in UI.
+  String get displayCategory => categoryLabel.trim();
+
+  String get displayConcern => concernLabel.trim();
+
   Map<String, dynamic> toJson() => {
         'category': category,
+        'category_label': categoryLabel,
         'concern': concern,
+        'concern_label': concernLabel,
         'reason': reason,
         'look_for': lookFor,
         'duration_days': durationDays,
@@ -50,7 +68,11 @@ class CareCourseFocusArea {
     }
     return CareCourseFocusArea(
       category: (json['category'] ?? '').toString(),
+      categoryLabel: (json['category_label'] ?? json['categoryLabel'] ?? '')
+          .toString(),
       concern: (json['concern'] ?? '').toString(),
+      concernLabel:
+          (json['concern_label'] ?? json['concernLabel'] ?? '').toString(),
       reason: (json['reason'] ?? json['why'] ?? '').toString(),
       lookFor: bullets,
       durationDays: (json['duration_days'] as num?)?.toInt() ??

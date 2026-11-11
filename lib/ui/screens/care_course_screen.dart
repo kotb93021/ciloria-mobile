@@ -115,16 +115,16 @@ class CareCourseScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        area.category,
+                        area.displayCategory,
                         style: theme.textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.w700,
                           color: SeraColors.sageGreenDeep,
                         ),
                       ),
-                      if (area.concern.isNotEmpty) ...[
+                      if (area.displayConcern.isNotEmpty) ...[
                         const SizedBox(height: 2),
                         Text(
-                          area.concern,
+                          area.displayConcern,
                           style: theme.textTheme.labelMedium?.copyWith(
                             color: SeraColors.sageGreenDeep,
                           ),

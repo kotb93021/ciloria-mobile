@@ -253,9 +253,16 @@ void main() {
         for (final f in course.focusAreas) {
           expect(f.category, isNotEmpty);
           expect(f.concern, isNotEmpty);
+          expect(f.categoryLabel, isNotEmpty);
+          expect(f.concernLabel, isNotEmpty);
+          expect(f.displayCategory, isNotEmpty);
+          expect(f.displayConcern, isNotEmpty);
           expect(f.lookFor.length, greaterThanOrEqualTo(2));
           expect(f.reason, isNotEmpty);
         }
+        // PROMPT 46C F3 — single top-level copy (no nested plan / focus_areas).
+        expect(json.containsKey('plan'), isFalse);
+        expect(json.containsKey('focus_areas'), isFalse);
         expect(course.weeklyOutline, isNotEmpty);
       });
     }

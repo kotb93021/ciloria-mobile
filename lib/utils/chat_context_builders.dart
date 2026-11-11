@@ -135,7 +135,10 @@ ChatContext buildCareCourseChatContext({
   required CareCourse course,
 }) {
   final goals = _capNames(
-    course.focusAreas.map((e) => e.concern).where((e) => e.isNotEmpty).toList(),
+    course.focusAreas
+        .map((e) => e.displayConcern)
+        .where((e) => e.isNotEmpty)
+        .toList(),
   );
   final label = sanitizeChatLabel(course.title);
   return ChatContext(
@@ -149,8 +152,11 @@ ChatContext buildCareCourseChatContext({
       'duration_weeks': course.durationWeeks,
       'duration_days': course.durationDays,
       'goals': goals,
-      'focus_categories':
-          course.focusAreas.map((e) => e.category).where((e) => e.isNotEmpty).toList(),
+      // Display labels only — never raw category codes in chat context text.
+      'focus_categories': course.focusAreas
+          .map((e) => e.displayCategory)
+          .where((e) => e.isNotEmpty)
+          .toList(),
     },
   );
 }
