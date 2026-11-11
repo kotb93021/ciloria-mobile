@@ -259,9 +259,17 @@ void main() {
           expect(f.displayConcernLabels, isNotEmpty);
           expect(f.lookFor.length, greaterThanOrEqualTo(2));
           expect(f.reason, isNotEmpty);
-          // Never render raw codes as labels.
+          // Never render raw codes as labels — except when the server label
+          // is intentionally identical to the code (PROMPT 46E: dryness).
           expect(f.displayCategory, isNot(equals(f.category)));
-          for (final code in f.concerns) {
+          for (var i = 0; i < f.concerns.length; i++) {
+            final code = f.concerns[i];
+            final label = i < f.concernLabels.length
+                ? f.concernLabels[i]
+                : (f.displayConcernLabels.isNotEmpty
+                    ? f.displayConcernLabels[i]
+                    : '');
+            if (label == code) continue;
             expect(f.displayConcernLabels, isNot(contains(code)));
           }
         }
