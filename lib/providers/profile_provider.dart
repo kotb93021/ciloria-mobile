@@ -87,6 +87,15 @@ class ProfileProvider extends ChangeNotifier {
   /// Prefer [canAccessProductScan] / [canAccessStandardFeatures] for new gates.
   bool get canAccessPremiumFeatures => canAccessProductScan;
 
+  /// PROMPT 46D — from GET /profile `care_course_enabled` (default true).
+  bool get careCourseEnabled {
+    final raw = _profile?['care_course_enabled'];
+    if (raw is bool) return raw;
+    if (raw == null) return true;
+    final s = raw.toString().trim().toLowerCase();
+    return s != 'false' && s != '0' && s != 'no' && s != 'off';
+  }
+
   SubscriptionTier get _effectiveTier {
     if (_subscriptionTier == SubscriptionTier.free) {
       return SubscriptionTier.free;

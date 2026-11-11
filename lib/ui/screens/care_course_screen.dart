@@ -114,20 +114,41 @@ class CareCourseScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      // PROMPT 46D — server labels only (never category/concern codes).
                       Text(
                         area.displayCategory,
+                        key: Key('care_course_focus_category_${area.category}'),
                         style: theme.textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.w700,
                           color: SeraColors.sageGreenDeep,
                         ),
                       ),
-                      if (area.displayConcern.isNotEmpty) ...[
-                        const SizedBox(height: 2),
-                        Text(
-                          area.displayConcern,
-                          style: theme.textTheme.labelMedium?.copyWith(
-                            color: SeraColors.sageGreenDeep,
-                          ),
+                      if (area.displayConcernLabels.isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 4,
+                          children: [
+                            for (final label in area.displayConcernLabels)
+                              Container(
+                                key: Key('care_course_focus_concern_$label'),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: SeraColors.sageGreenDeep
+                                      .withValues(alpha: 0.12),
+                                  borderRadius: BorderRadius.circular(99),
+                                ),
+                                child: Text(
+                                  label,
+                                  style: theme.textTheme.labelMedium?.copyWith(
+                                    color: SeraColors.sageGreenDeep,
+                                  ),
+                                ),
+                              ),
+                          ],
                         ),
                       ],
                       const SizedBox(height: 4),

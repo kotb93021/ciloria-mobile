@@ -134,12 +134,9 @@ ChatContext buildDailyTipChatContext({
 ChatContext buildCareCourseChatContext({
   required CareCourse course,
 }) {
-  final goals = _capNames(
-    course.focusAreas
-        .map((e) => e.displayConcern)
-        .where((e) => e.isNotEmpty)
-        .toList(),
-  );
+  final goals = _capNames([
+    for (final area in course.focusAreas) ...area.displayConcernLabels,
+  ]);
   final label = sanitizeChatLabel(course.title);
   return ChatContext(
     kind: ChatContextKind.course,

@@ -1,4 +1,4 @@
-/// Server-driven face-scan care course — PROMPT 46.
+/// Server-driven face-scan care course — PROMPT 46 / 46D.
 enum CareCourseKind {
   care,
   maintenance,
@@ -7,27 +7,35 @@ enum CareCourseKind {
 class CareCourseFocusArea {
   const CareCourseFocusArea({
     required this.category,
-    required this.concern,
+    required this.concerns,
+    required this.concernLabels,
     required this.reason,
     required this.lookFor,
     this.durationDays = 0,
     this.categoryLabel = '',
+    /// Soft compat — first concern code when server still sends singular.
+    this.concern = '',
     this.concernLabel = '',
   });
 
   /// Machine category code (never show in UI — use [categoryLabel]).
   final String category;
 
-  /// Machine concern code (never show in UI — use [concernLabel]).
-  final String concern;
+  /// Machine concern codes ordered by importance (PROMPT 46D).
+  final List<String> concerns;
+
+  /// Server display strings for [concerns] — never invent in Dart.
+  final List<String> concernLabels;
+
   final String reason;
   final List<String> lookFor;
   final int durationDays;
 
-  /// Server display string (PROMPT 46C) — ar/en already localized.
+  /// Server display string — ar/en already localized.
   final String categoryLabel;
 
-  /// Server display string (PROMPT 46C) — ar/en already localized.
+  /// Soft compat singular fields (first concern).
+  final String concern;
   final String concernLabel;
 
   /// Legacy alias used by older UI.
@@ -36,13 +44,36 @@ class CareCourseFocusArea {
   /// Prefer server labels; never invent Arabic or show raw codes in UI.
   String get displayCategory => categoryLabel.trim();
 
-  String get displayConcern => concernLabel.trim();
+  /// Joined concern labels from the server list (PROMPT 46D).
+  /// Prefer rendering [displayConcernLabels] separately in UI.
+  /// No Arabic literals in Dart — join with ASCII comma; chips avoid this path.
+  String get displayConcern {
+    final labels = displayConcernLabels;
+    if (labels.isEmpty) return '';
+    return labels.join(', ');
+  }
+
+  List<String> get displayConcernLabels {
+    final labels = concernLabels
+        .map((e) => e.trim())
+        .where((e) => e.isNotEmpty)
+        .toList();
+    if (labels.isNotEmpty) return labels;
+    final one = concernLabel.trim();
+    return one.isEmpty ? const [] : [one];
+  }
 
   Map<String, dynamic> toJson() => {
         'category': category,
         'category_label': categoryLabel,
-        'concern': concern,
-        'concern_label': concernLabel,
+        'concerns': concerns,
+        'concern_labels': concernLabels,
+        'concern': concern.isNotEmpty
+            ? concern
+            : (concerns.isNotEmpty ? concerns.first : ''),
+        'concern_label': concernLabel.isNotEmpty
+            ? concernLabel
+            : (concernLabels.isNotEmpty ? concernLabels.first : ''),
         'reason': reason,
         'look_for': lookFor,
         'duration_days': durationDays,
@@ -66,13 +97,41 @@ class CareCourseFocusArea {
     } else {
       bullets = const [];
     }
+
+    final concernsRaw = json['concerns'] ?? json['concernCodes'];
+    List<String> concerns;
+    if (concernsRaw is List) {
+      concerns = concernsRaw.map((e) => e.toString()).where((e) => e.isNotEmpty).toList();
+    } else {
+      final singular = (json['concern'] ?? '').toString();
+      concerns = singular.isEmpty ? const [] : [singular];
+    }
+
+    final labelsRaw = json['concern_labels'] ?? json['concernLabels'];
+    List<String> concernLabels;
+    if (labelsRaw is List) {
+      concernLabels =
+          labelsRaw.map((e) => e.toString()).where((e) => e.trim().isNotEmpty).toList();
+    } else {
+      final singular =
+          (json['concern_label'] ?? json['concernLabel'] ?? '').toString();
+      concernLabels = singular.trim().isEmpty ? const [] : [singular.trim()];
+    }
+
+    final primaryConcern =
+        concerns.isNotEmpty ? concerns.first : (json['concern'] ?? '').toString();
+    final primaryLabel = concernLabels.isNotEmpty
+        ? concernLabels.first
+        : (json['concern_label'] ?? json['concernLabel'] ?? '').toString();
+
     return CareCourseFocusArea(
       category: (json['category'] ?? '').toString(),
       categoryLabel: (json['category_label'] ?? json['categoryLabel'] ?? '')
           .toString(),
-      concern: (json['concern'] ?? '').toString(),
-      concernLabel:
-          (json['concern_label'] ?? json['concernLabel'] ?? '').toString(),
+      concerns: concerns,
+      concernLabels: concernLabels,
+      concern: primaryConcern,
+      concernLabel: primaryLabel,
       reason: (json['reason'] ?? json['why'] ?? '').toString(),
       lookFor: bullets,
       durationDays: (json['duration_days'] as num?)?.toInt() ??
@@ -128,9 +187,8 @@ class CareCourse {
     required this.focusAreas,
     required this.weeklyOutline,
     required this.disclaimer,
+    required this.goalLabels,
     required this.faceScanId,
-    this.goalLabels = const [],
-    this.baselineOverall = 0,
     this.stopped = false,
     this.status = 'active',
   });
@@ -148,37 +206,29 @@ class CareCourse {
   final String disclaimer;
   final List<String> goalLabels;
   final int faceScanId;
-  final int baselineOverall;
   final bool stopped;
   final String status;
 
-  bool get isActive {
-    if (stopped) return false;
-    if (status != 'active') return false;
-    return !DateTime.now().isAfter(endsAt);
-  }
-
-  int get currentWeek {
-    final elapsed = DateTime.now().difference(startedAt).inDays;
-    final week = (elapsed ~/ 7) + 1;
-    if (week < 1) return 1;
-    if (week > durationWeeks) return durationWeeks;
-    return week;
-  }
+  bool get isActive => !stopped && status == 'active';
 
   int get currentDay {
     final elapsed = DateTime.now().difference(startedAt).inDays + 1;
-    if (elapsed < 1) return 1;
-    if (durationDays > 0 && elapsed > durationDays) return durationDays;
-    return elapsed;
+    if (durationDays <= 0) return elapsed.clamp(1, 9999);
+    return elapsed.clamp(1, durationDays);
+  }
+
+  int get currentWeek {
+    final week = ((currentDay - 1) ~/ 7) + 1;
+    return week.clamp(1, durationWeeks <= 0 ? week : durationWeeks);
   }
 
   CareCourseWeekOutline? get thisWeekOutline {
+    if (weeklyOutline.isEmpty) return null;
     final week = currentWeek;
-    for (final item in weeklyOutline) {
-      if (item.weekNumber == week) return item;
+    for (final w in weeklyOutline) {
+      if (w.weekNumber == week) return w;
     }
-    return weeklyOutline.isEmpty ? null : weeklyOutline.last;
+    return weeklyOutline.last;
   }
 
   CareCourse copyWith({bool? stopped, String? status}) {
@@ -196,7 +246,6 @@ class CareCourse {
       disclaimer: disclaimer,
       goalLabels: goalLabels,
       faceScanId: faceScanId,
-      baselineOverall: baselineOverall,
       stopped: stopped ?? this.stopped,
       status: status ?? this.status,
     );
@@ -206,25 +255,17 @@ class CareCourse {
         'id': id,
         'userId': userId,
         'type': kind.name,
-        'kind': kind.name,
         'title': title,
-        'startedAt': startedAt.toIso8601String(),
         'start_at': startedAt.toIso8601String(),
-        'endsAt': endsAt.toIso8601String(),
-        'durationWeeks': durationWeeks,
         'duration_weeks': durationWeeks,
         'duration_days': durationDays,
         'focus': focusAreas.map((e) => e.toJson()).toList(),
-        'focusAreas': focusAreas.map((e) => e.toJson()).toList(),
         'weekly_outline': weeklyOutline.map((e) => e.toJson()).toList(),
-        'weeklyOutline': weeklyOutline.map((e) => e.toJson()).toList(),
         'disclaimer': disclaimer,
-        'goalLabels': goalLabels,
+        'goal_labels': goalLabels,
         'linked_face_scan_id': faceScanId,
-        'faceScanId': faceScanId,
-        'baselineOverall': baselineOverall,
-        'stopped': stopped,
         'status': status,
+        'stopped': stopped,
       };
 
   /// Parse server `/care-course/current` or `/start` body.
@@ -255,6 +296,19 @@ class CareCourse {
         (planMap?['duration_days'] as num?)?.toInt() ??
         weeks * 7;
     final status = (json['status'] ?? 'active').toString();
+    final focusAreas = focusRaw is List
+        ? focusRaw
+            .whereType<Map>()
+            .map((e) => CareCourseFocusArea.fromJson(
+                  Map<String, dynamic>.from(e),
+                ))
+            .toList()
+        : const <CareCourseFocusArea>[];
+    // Goals for routine prefill — display labels only (never raw codes).
+    final goals = <String>[];
+    for (final f in focusAreas) {
+      goals.addAll(f.displayConcernLabels);
+    }
     return CareCourse(
       id: (json['id'] as num?)?.toInt() ?? 0,
       userId: userId,
@@ -264,14 +318,7 @@ class CareCourse {
       endsAt: start.add(Duration(days: days)),
       durationWeeks: weeks,
       durationDays: days,
-      focusAreas: focusRaw is List
-          ? focusRaw
-              .whereType<Map>()
-              .map((e) => CareCourseFocusArea.fromJson(
-                    Map<String, dynamic>.from(e),
-                  ))
-              .toList()
-          : const [],
+      focusAreas: focusAreas,
       weeklyOutline: outlineRaw is List
           ? outlineRaw
               .whereType<Map>()
@@ -281,7 +328,7 @@ class CareCourse {
               .toList()
           : const [],
       disclaimer: (json['disclaimer'] ?? planMap?['disclaimer'] ?? '').toString(),
-      goalLabels: const [],
+      goalLabels: goals,
       faceScanId: (json['linked_face_scan_id'] as num?)?.toInt() ??
           (json['faceScanId'] as num?)?.toInt() ??
           0,
@@ -322,7 +369,7 @@ class CareCourse {
           4,
       durationDays: (json['durationDays'] as num?)?.toInt() ??
           (json['duration_days'] as num?)?.toInt() ??
-          0,
+          28,
       focusAreas: focus is List
           ? focus
               .whereType<Map>()
@@ -345,20 +392,12 @@ class CareCourse {
           : const [],
       faceScanId: (json['faceScanId'] as num?)?.toInt() ??
           (json['face_scan_id'] as num?)?.toInt() ??
-          (json['linked_face_scan_id'] as num?)?.toInt() ??
           0,
-      baselineOverall: (json['baselineOverall'] as num?)?.toInt() ??
-          (json['baseline_overall'] as num?)?.toInt() ??
-          0,
-      stopped: json['stopped'] == true ||
-          (json['status']?.toString() != null &&
-              json['status'].toString() != 'active'),
-      status: (json['status'] ?? (json['stopped'] == true ? 'stopped' : 'active'))
-          .toString(),
+      stopped: json['stopped'] == true,
+      status: (json['status'] ?? 'active').toString(),
     );
   }
 
-  /// Score &lt; 9 → care CTA; otherwise maintenance (PROMPT 46).
   static CareCourseKind kindForScore(num? score) {
     final s = score ?? 0;
     return s < 9 ? CareCourseKind.care : CareCourseKind.maintenance;

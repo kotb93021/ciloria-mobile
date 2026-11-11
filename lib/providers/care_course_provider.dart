@@ -77,6 +77,13 @@ class CareCourseProvider extends ChangeNotifier {
   String? get error => _error;
   ApiService get apiService => _api;
 
+  /// Test-only seam to inject a parsed course without hitting the network.
+  @visibleForTesting
+  void debugSetCourseForTest(CareCourse? course) {
+    _course = course;
+    notifyListeners();
+  }
+
   Future<void> load(
     String? userId, {
     String? token,

@@ -252,13 +252,18 @@ void main() {
         expect(course.focusAreas, isNotEmpty);
         for (final f in course.focusAreas) {
           expect(f.category, isNotEmpty);
-          expect(f.concern, isNotEmpty);
+          expect(f.concerns, isNotEmpty);
+          expect(f.concernLabels, isNotEmpty);
           expect(f.categoryLabel, isNotEmpty);
-          expect(f.concernLabel, isNotEmpty);
           expect(f.displayCategory, isNotEmpty);
-          expect(f.displayConcern, isNotEmpty);
+          expect(f.displayConcernLabels, isNotEmpty);
           expect(f.lookFor.length, greaterThanOrEqualTo(2));
           expect(f.reason, isNotEmpty);
+          // Never render raw codes as labels.
+          expect(f.displayCategory, isNot(equals(f.category)));
+          for (final code in f.concerns) {
+            expect(f.displayConcernLabels, isNot(contains(code)));
+          }
         }
         // PROMPT 46C F3 — single top-level copy (no nested plan / focus_areas).
         expect(json.containsKey('plan'), isFalse);

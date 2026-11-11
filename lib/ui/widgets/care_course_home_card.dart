@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../providers/care_course_provider.dart';
+import '../../providers/profile_provider.dart';
 import '../screens/care_course_screen.dart';
 import '../theme.dart';
 
@@ -12,6 +13,9 @@ class CareCourseHomeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (!context.watch<ProfileProvider>().careCourseEnabled) {
+      return const SizedBox.shrink();
+    }
     final care = context.watch<CareCourseProvider>();
     final course = care.course;
     if (course == null || !course.isActive) {
