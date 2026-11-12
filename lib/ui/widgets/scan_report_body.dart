@@ -87,17 +87,20 @@ class ScanReportBody extends StatelessWidget {
           ],
           if (result.isIdentityOnly ||
               result.ingredientsPartial ||
+              result.isUnverified ||
               result.ingredientsFromLookup) ...[
             Text(
               result.lookupNotice.trim().isNotEmpty
                   ? result.lookupNotice.trim()
                   : (result.isIdentityOnly
                       ? l10n.scanIdentityOnlyNotice
-                      : result.ingredientsPartial
-                          ? l10n.scanPartialListNotice
-                          : l10n.scanIngredientsSourceNote(
-                              result.ingredientsSourceLabel,
-                            )),
+                      : result.isUnverified
+                          ? l10n.scanUnverifiedNotice
+                          : result.ingredientsPartial
+                              ? l10n.scanPartialListNotice
+                              : l10n.scanIngredientsSourceNote(
+                                  result.ingredientsSourceLabel,
+                                )),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: colorScheme.onSurfaceVariant,
                 height: 1.4,
@@ -161,7 +164,9 @@ class ScanReportBody extends StatelessWidget {
           if (result.foundIngredients.isNotEmpty) ...[
             const SizedBox(height: SeraColors.spacingMd),
             ScanReportSectionCard(
-              title: l10n.scanFoundIngredientsTitle,
+              title: result.isUnverified
+                  ? l10n.scanUnverifiedIngredientsTitle
+                  : l10n.scanFoundIngredientsTitle,
               icon: Icons.list_alt_outlined,
               child: Text(
                 result.foundIngredients.join(', '),

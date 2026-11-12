@@ -192,6 +192,8 @@ class ScanAnalysisResult {
     this.lookupNotice = '',
     this.ingredientsPartial = false,
     this.foundIngredients = const [],
+    this.verification = 'verified',
+    this.groundingHost = '',
   });
 
   final int scanId;
@@ -221,6 +223,10 @@ class ScanAnalysisResult {
   /// PROMPT 50B — list too short for a verdict.
   final bool ingredientsPartial;
   final List<String> foundIngredients;
+  /// PROMPT 50C — verified | unverified.
+  final String verification;
+  /// Host only when web_search grounding was used.
+  final String groundingHost;
 
   bool get ingredientsFromLookup =>
       analysisSource == 'name_lookup' ||
@@ -230,9 +236,11 @@ class ScanAnalysisResult {
 
   bool get isIdentityOnly => analysisSource == 'identity_only';
 
-  /// No pass-style score/verdict (identity_only or incomplete list).
-  bool get hidesScore => isIdentityOnly || ingredientsPartial;
+  bool get isUnverified => verification == 'unverified' && !isIdentityOnly;
 
+  /// No pass-style score/verdict (identity_only, partial, or unverified).
+  bool get hidesScore =>
+      isIdentityOnly || ingredientsPartial || isUnverified;
   bool get isSafe =>
       !hidesScore &&
       safetyScore >= 7 &&
@@ -261,6 +269,8 @@ class ScanAnalysisResult {
       lookupNotice: lookupNotice,
       ingredientsPartial: ingredientsPartial,
       foundIngredients: foundIngredients,
+      verification: verification,
+      groundingHost: groundingHost,
     );
   }
 
@@ -321,6 +331,8 @@ class ScanAnalysisResult {
             .where((e) => e.isNotEmpty)
             .toList();
       }(),
+      verification: (json['verification'] ?? 'verified').toString(),
+      groundingHost: (json['grounding_host'] ?? '').toString().trim(),
     );
   }
 }

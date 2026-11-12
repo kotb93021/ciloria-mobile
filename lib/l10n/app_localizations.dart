@@ -2617,6 +2617,14 @@ class AppLocalizations {
       ? 'مفيش تقييم نهائي دلوقتي'
       : 'No final score yet';
 
+  String get scanUnverifiedIngredientsTitle => isArabic
+      ? 'مكونات محتملة (غير مؤكدة)'
+      : 'Possible ingredients (unverified)';
+
+  String get scanUnverifiedNotice => isArabic
+      ? 'دي مكونات محتملة وغير مؤكدة. مفيش تقييم نهائي. صوّري ظهر العبوة (قائمة المكونات) للفحص الكامل.'
+      : 'These are possible ingredients (unverified). There is no final score. Photograph the back of the pack for a full check.';
+
   String get scanImageTooLarge => isArabic
       ? 'حجم الصورة كبير جداً. برجاء رفع صورة أصغر من 8 ميجابايت.'
       : 'The photo is too large. Please use an image smaller than 8 MB.';
