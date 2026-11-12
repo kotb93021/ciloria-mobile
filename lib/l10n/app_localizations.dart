@@ -2609,6 +2609,10 @@ class AppLocalizations {
       ? 'صوّري قائمة المكونات لنتيجة أدق'
       : 'Scan the ingredient list for an exact result';
 
+  String get scanIngredientListTip => isArabic
+      ? 'صوّري قائمة المكونات (INCI) اللي على ظهر العبوة.'
+      : 'Photograph the ingredient list (INCI) on the back of the pack.';
+
   String get scanIdentityOnlyNotice => isArabic
       ? 'تعرّفنا على المنتج، لكن مقدرناش نجيب قائمة المكونات. صوّري قائمة المكونات (INCI) على العبوة لنتيجة كاملة.'
       : 'We identified the product, but could not find its ingredient list. Photograph the on-pack ingredient list (INCI) for a full result.';

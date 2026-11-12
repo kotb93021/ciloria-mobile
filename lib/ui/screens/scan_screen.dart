@@ -243,6 +243,16 @@ class _PreviewView extends StatelessWidget {
   }
 }
 
+/// Back to the camera/gallery chooser with a tip to photograph the INCI list.
+void startIngredientListScan(BuildContext context) {
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  messenger?.hideCurrentSnackBar();
+  messenger?.showSnackBar(
+    SnackBar(content: Text(context.l10n.scanIngredientListTip)),
+  );
+  context.read<ScanProvider>().clearImage();
+}
+
 class _ResultView extends StatefulWidget {
   const _ResultView({required this.result});
 
@@ -296,6 +306,7 @@ class _ResultViewState extends State<_ResultView> {
       result: widget.result,
       skinType: skinType,
       personalSuspectHits: _suspectHits,
+      onScanIngredientList: () => startIngredientListScan(context),
       footer: OutlinedButton.icon(
         onPressed: () => context.read<ScanProvider>().clearImage(),
         icon: const Icon(Icons.refresh_rounded),

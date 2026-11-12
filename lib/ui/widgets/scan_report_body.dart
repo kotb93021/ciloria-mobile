@@ -20,6 +20,7 @@ class ScanReportBody extends StatelessWidget {
     this.productLabel,
     this.skinType = '',
     this.personalSuspectHits = const [],
+    this.onScanIngredientList,
   });
 
   final ScanAnalysisResult result;
@@ -29,6 +30,8 @@ class ScanReportBody extends StatelessWidget {
   final String skinType;
   /// Personal watch-list ingredients found in this product's INCI.
   final List<String> personalSuspectHits;
+  /// Primary CTA on identity_only / partial / unverified results.
+  final VoidCallback? onScanIngredientList;
 
   @override
   Widget build(BuildContext context) {
@@ -107,13 +110,30 @@ class ScanReportBody extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
-            Text(
-              l10n.scanNameLookupExactCta,
-              style: theme.textTheme.labelLarge?.copyWith(
-                color: colorScheme.primary,
-                fontWeight: FontWeight.w600,
+            if (result.hidesScore && onScanIngredientList != null) ...[
+              FilledButton.icon(
+                key: const Key('scan_ingredient_list_cta'),
+                onPressed: onScanIngredientList,
+                icon: const Icon(Icons.document_scanner_outlined),
+                label: Text(l10n.scanNameLookupExactCta),
               ),
-            ),
+              const SizedBox(height: 6),
+              Text(
+                l10n.scanIngredientListTip,
+                key: const Key('scan_ingredient_list_tip'),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                  height: 1.4,
+                ),
+              ),
+            ] else
+              Text(
+                l10n.scanNameLookupExactCta,
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: colorScheme.primary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             const SizedBox(height: SeraColors.spacingSm),
           ],
           if (result.hidesScore) ...[
