@@ -6,6 +6,7 @@ enum ScanFailureKind {
   noInternet,
   serverBusy,
   rateLimited,
+  rateLimitedLong,
   timeout,
   generic,
 }
@@ -21,6 +22,8 @@ extension ScanFailureKindX on ScanFailureKind {
         return l10n.scanErrorServerBusy;
       case ScanFailureKind.rateLimited:
         return l10n.scanErrorRateLimited;
+      case ScanFailureKind.rateLimitedLong:
+        return l10n.errorRateLimitedLong;
       case ScanFailureKind.timeout:
         return l10n.scanErrorTimeout;
       case ScanFailureKind.generic:

@@ -2388,6 +2388,10 @@ class AppLocalizations {
       ? 'حاولتي كتير في دقيقة واحدة. استني دقيقة وجرّبي تاني.'
       : 'Too many tries in one minute. Wait a minute and try again.';
 
+  String get errorRateLimitedLong => isArabic
+      ? 'حاولتي كتير. جرّبي تاني بعد شوية.'
+      : 'Too many tries. Please try again a bit later.';
+
   String get scanErrorTimeout => isArabic
       ? 'التحليل أخد وقت أطول من المتوقع. جرّبي تاني أو صوّري أوضح.'
       : 'Analysis took too long. Please try again or take a clearer photo.';

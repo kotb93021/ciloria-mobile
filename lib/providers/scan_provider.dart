@@ -154,6 +154,9 @@ class ScanProvider extends ChangeNotifier {
     final code = (error.featureCode ?? error.message).toLowerCase();
     final msg = error.message.toLowerCase();
     // Rate limit must never look like a bad photo.
+    if (code.contains('rate_limited_long')) {
+      return ScanFailureKind.rateLimitedLong;
+    }
     if (error.statusCode == 429 ||
         code.contains('rate_limited') ||
         error.isRateLimited) {

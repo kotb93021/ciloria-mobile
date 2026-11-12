@@ -21,6 +21,7 @@ final Map<String, String Function(AppLocalizations l10n)> apiErrorCodeCatalog =
   'server_error_retry': (l) => l.scanErrorServerBusy,
   'server_busy': (l) => l.scanErrorServerBusy,
   'rate_limited': (l) => l.scanErrorRateLimited,
+  'rate_limited_long': (l) => l.errorRateLimitedLong,
   // routine
   'routine_needs_product': (l) => l.ownedProductsEmptyError,
   'routine_slot_invalid': (l) => l.errorUnexpected,
