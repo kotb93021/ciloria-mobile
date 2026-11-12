@@ -1936,7 +1936,7 @@ class AppLocalizations {
   String get scanHistoryOpen =>
       isArabic ? 'أرشيف الفحوصات' : 'Scan archive';
 
-  String get scanBadgeSafe => isArabic ? 'آمن' : 'Safe';
+  String get scanBadgeSafe => isArabic ? 'عدّت الفحص' : 'Passed the check';
 
   String get scanBadgeCaution => isArabic ? 'حذر' : 'Caution';
 
@@ -2294,9 +2294,9 @@ class AppLocalizations {
 
   String get scanVerdictSafe => isArabic
 
-      ? '🟢 آمن تماماً للشراء'
+      ? '🟢 عدّت الفحص'
 
-      : '🟢 Safe to buy';
+      : '🟢 Passed the check';
 
   String get scanVerdictUnsafe => isArabic
 
@@ -2306,9 +2306,9 @@ class AppLocalizations {
 
   String scanSafetyScore(int score) => isArabic
 
-      ? 'درجة الأمان: $score / 10'
+      ? 'درجة الفحص: $score / 10'
 
-      : 'Safety score: $score / 10';
+      : 'Check score: $score / 10';
 
   String get scanPharmacistTitle =>
 
@@ -2425,12 +2425,12 @@ class AppLocalizations {
       : "Ciloria's natural touch 🌿";
 
   String scanTemplateVerdictSafe(int score, String skinLabel) => isArabic
-      ? 'درجة الأمان $score/10 — للبشرة ال$skinLabel دي التركيبة مناسبة بشكل عام. تقدري تكملي فيه مع روتينكِ، ولو حصل تهيج خففي الاستخدام.'
-      : 'Safety score $score/10 — for $skinLabel skin, this formula looks suitable overall. You can keep it in your routine, and ease off if irritation appears.';
+      ? 'درجة الفحص $score/10 — للبشرة ال$skinLabel دي التركيبة مناسبة بشكل عام. تقدري تكملي فيه مع روتينكِ، ولو حصل تهيج خففي الاستخدام.'
+      : 'Check score $score/10 — for $skinLabel skin, this formula looks suitable overall. You can keep it in your routine, and ease off if irritation appears.';
 
   String scanTemplateVerdictMismatch(int score, String skinLabel) => isArabic
-      ? 'درجة الأمان $score/10 — التركيبة مش مثالية للبشرة ال$skinLabel. شوفي إرشادات «إيه تدوري عليه» تحت قبل ما تختاري منتج تاني.'
-      : 'Safety score $score/10 — this formula isn’t ideal for $skinLabel skin. See the “what to look for” guidance below before choosing another product.';
+      ? 'درجة الفحص $score/10 — التركيبة مش مثالية للبشرة ال$skinLabel. شوفي إرشادات «إيه تدوري عليه» تحت قبل ما تختاري منتج تاني.'
+      : 'Check score $score/10 — this formula isn’t ideal for $skinLabel skin. See the “what to look for” guidance below before choosing another product.';
 
   String scanTemplateVerdictFlags(
     int score,
@@ -2442,8 +2442,8 @@ class AppLocalizations {
         ? ''
         : (isArabic ? ' (أولها: $topFlag)' : ' (starting with $topFlag)');
     return isArabic
-        ? 'درجة الأمان $score/10 — رصدنا $count مكون(ات) مقلقة للبشرة ال$skinLabel$flagBit. راجعى القائمة تحت قبل الشراء.'
-        : 'Safety score $score/10 — we found $count concerning ingredient(s) for $skinLabel skin$flagBit. Review the list below before buying.';
+        ? 'درجة الفحص $score/10 — رصدنا $count مكون(ات) مقلقة للبشرة ال$skinLabel$flagBit. راجعى القائمة تحت قبل الشراء.'
+        : 'Check score $score/10 — we found $count concerning ingredient(s) for $skinLabel skin$flagBit. Review the list below before buying.';
   }
 
   String scanTemplateVerdictMismatchAndFlags(
@@ -2456,8 +2456,8 @@ class AppLocalizations {
         ? ''
         : (isArabic ? ' وأبرزها $topFlag' : ', notably $topFlag');
     return isArabic
-        ? 'درجة الأمان $score/10 — التركيبة مش متوافقة كويس مع البشرة ال$skinLabel، وفيه $count مكون(ات) مقلقة$flagBit. خدي بالك قبل الاستخدام.'
-        : 'Safety score $score/10 — not a great fit for $skinLabel skin, with $count concerning ingredient(s)$flagBit. Proceed carefully.';
+        ? 'درجة الفحص $score/10 — التركيبة مش متوافقة كويس مع البشرة ال$skinLabel، وفيه $count مكون(ات) مقلقة$flagBit. خدي بالك قبل الاستخدام.'
+        : 'Check score $score/10 — not a great fit for $skinLabel skin, with $count concerning ingredient(s)$flagBit. Proceed carefully.';
   }
 
   String scanTemplateNaturalTipSafe(String skinLabel) => isArabic
@@ -2806,8 +2806,8 @@ class AppLocalizations {
   String get tourShelfTitle =>
       isArabic ? 'روتين من منتجاتكِ 🧴' : 'Routine from your products 🧴';
   String get tourShelfBody => isArabic
-      ? 'أدخلي اللي عندكِ في الدولاب وسيلوريا ترتّب جدول آمن — متاح لمشتركات Standard وVIP.'
-      : 'Add what you already own and Ciloria builds a safe schedule — available on Standard and VIP.';
+      ? 'أدخلي اللي عندكِ في الدولاب وسيلوريا ترتّب جدول — متاح لمشتركات Standard وVIP.'
+      : 'Add what you already own and Ciloria builds a schedule — available on Standard and VIP.';
 
   String get tourFaceTitle =>
       isArabic ? 'فحص الوجه وتطور البشرة 🪞' : 'Face scan & skin progress 🪞';
@@ -2912,8 +2912,8 @@ class AppLocalizations {
   String get showcaseShelfTitle =>
       isArabic ? 'روتين من منتجاتكِ 🧴' : 'Routine from your products 🧴';
   String get showcaseShelfBody => isArabic
-      ? 'أدخلي اللي عندكِ في الدولاب وسيلوريا ترتّب جدول آمن من منتجاتكِ الحالية. متاح لمشتركات Standard وVIP.'
-      : 'Add what you already own and Ciloria builds a safe schedule from your shelf. Available on Standard and VIP.';
+      ? 'أدخلي اللي عندكِ في الدولاب وسيلوريا ترتّب جدول من منتجاتكِ الحالية. متاح لمشتركات Standard وVIP.'
+      : 'Add what you already own and Ciloria builds a schedule from your shelf. Available on Standard and VIP.';
 
   String get showcaseConflictTitle =>
       isArabic ? 'كاشف تعارض المواد ⚠️' : 'Ingredient conflict checker ⚠️';

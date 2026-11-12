@@ -149,7 +149,7 @@ def natural_tip(skin: str, score: int, fits: bool, flags: list[tuple[str, str]])
 def verdict_safe(score: int, skin: str) -> str:
     s = skin_label(skin)
     return (
-        f"درجة الأمان {score}/10 — للبشرة ال{s} دي التركيبة مناسبة بشكل عام. "
+        f"درجة الفحص {score}/10 — للبشرة ال{s} دي التركيبة مناسبة بشكل عام. "
         f"تقدري تكملي فيه مع روتينكِ، ولو حصل تهيج خففي الاستخدام."
     )
 
@@ -157,7 +157,7 @@ def verdict_safe(score: int, skin: str) -> str:
 def verdict_mismatch(score: int, skin: str) -> str:
     s = skin_label(skin)
     return (
-        f"درجة الأمان {score}/10 — التركيبة مش مثالية للبشرة ال{s}. "
+        f"درجة الفحص {score}/10 — التركيبة مش مثالية للبشرة ال{s}. "
         f"الأفضل تختاري بديل ألطف من اقتراحات سيلوريا تحت."
     )
 
@@ -167,7 +167,7 @@ def verdict_flags(score: int, skin: str, count: int, top: str) -> str:
     top = top.rstrip(".")
     flag = f" (أولها: {top})" if top.strip() else ""
     return (
-        f"درجة الأمان {score}/10 — رصدنا {count} مكون(ات) مقلقة للبشرة ال{s}{flag}. "
+        f"درجة الفحص {score}/10 — رصدنا {count} مكون(ات) مقلقة للبشرة ال{s}{flag}. "
         f"راجعى القائمة تحت قبل الشراء."
     )
 
@@ -177,7 +177,7 @@ def verdict_mismatch_and_flags(score: int, skin: str, count: int, top: str) -> s
     top = top.rstrip(".")
     flag = f" وأبرزها {top}" if top.strip() else ""
     return (
-        f"درجة الأمان {score}/10 — التركيبة مش متوافقة كويس مع البشرة ال{s}، "
+        f"درجة الفحص {score}/10 — التركيبة مش متوافقة كويس مع البشرة ال{s}، "
         f"وفيه {count} مكون(ات) مقلقة{flag}. خدي بالك قبل الاستخدام."
     )
 
