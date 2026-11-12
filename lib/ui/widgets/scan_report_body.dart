@@ -85,13 +85,19 @@ class ScanReportBody extends StatelessWidget {
             ),
             const SizedBox(height: SeraColors.spacingSm),
           ],
-          if (result.ingredientsFromLookup) ...[
+          if (result.isIdentityOnly ||
+              result.ingredientsPartial ||
+              result.ingredientsFromLookup) ...[
             Text(
               result.lookupNotice.trim().isNotEmpty
                   ? result.lookupNotice.trim()
-                  : l10n.scanIngredientsSourceNote(
-                      result.ingredientsSourceLabel,
-                    ),
+                  : (result.isIdentityOnly
+                      ? l10n.scanIdentityOnlyNotice
+                      : result.ingredientsPartial
+                          ? l10n.scanPartialListNotice
+                          : l10n.scanIngredientsSourceNote(
+                              result.ingredientsSourceLabel,
+                            )),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: colorScheme.onSurfaceVariant,
                 height: 1.4,
@@ -107,37 +113,69 @@ class ScanReportBody extends StatelessWidget {
             ),
             const SizedBox(height: SeraColors.spacingSm),
           ],
-          Container(
-            padding: const EdgeInsets.all(SeraColors.spacingMd),
-            decoration: BoxDecoration(
-              color: isSafe ? sera.safeGreenBg : sera.warningRedBg,
-              borderRadius: BorderRadius.circular(SeraColors.radiusMd),
-              border: Border.all(
-                color: isSafe ? sera.safeGreenBorder : sera.warningRedBorder,
+          if (result.hidesScore) ...[
+            Container(
+              padding: const EdgeInsets.all(SeraColors.spacingMd),
+              decoration: BoxDecoration(
+                color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.55),
+                borderRadius: BorderRadius.circular(SeraColors.radiusMd),
+                border: Border.all(color: colorScheme.outlineVariant),
+              ),
+              child: Text(
+                l10n.scanNoScoreYetTitle,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: colorScheme.onSurface,
+                ),
               ),
             ),
-            child: Column(
-              children: [
-                Text(
-                  isSafe ? l10n.scanVerdictSafe : l10n.scanVerdictUnsafe,
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    color: isSafe ? sera.safeGreen : sera.warningRedText,
-                  ),
+          ] else ...[
+            Container(
+              padding: const EdgeInsets.all(SeraColors.spacingMd),
+              decoration: BoxDecoration(
+                color: isSafe ? sera.safeGreenBg : sera.warningRedBg,
+                borderRadius: BorderRadius.circular(SeraColors.radiusMd),
+                border: Border.all(
+                  color: isSafe ? sera.safeGreenBorder : sera.warningRedBorder,
                 ),
-                const SizedBox(height: SeraColors.spacingSm),
-                Text(
-                  l10n.scanSafetyScore(safetyScore),
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: isSafe ? sera.safeGreen : sera.warningRedText,
+              ),
+              child: Column(
+                children: [
+                  Text(
+                    isSafe ? l10n.scanVerdictSafe : l10n.scanVerdictUnsafe,
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      color: isSafe ? sera.safeGreen : sera.warningRedText,
+                    ),
                   ),
-                ),
-              ],
+                  const SizedBox(height: SeraColors.spacingSm),
+                  Text(
+                    l10n.scanSafetyScore(safetyScore),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: isSafe ? sera.safeGreen : sera.warningRedText,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
+          ],
+          if (result.foundIngredients.isNotEmpty) ...[
+            const SizedBox(height: SeraColors.spacingMd),
+            ScanReportSectionCard(
+              title: l10n.scanFoundIngredientsTitle,
+              icon: Icons.list_alt_outlined,
+              child: Text(
+                result.foundIngredients.join(', '),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                  height: 1.4,
+                ),
+              ),
+            ),
+          ],
           if (hasConflicts) ...[
             const SizedBox(height: SeraColors.spacingMd),
             IngredientConflictBannerList(conflicts: result.ingredientConflicts),
-          ] else if (!isVip) ...[
+          ] else if (!isVip && !result.hidesScore) ...[
             const SizedBox(height: SeraColors.spacingMd),
             const Align(
               alignment: AlignmentDirectional.centerStart,
@@ -180,18 +218,20 @@ class ScanReportBody extends StatelessWidget {
               ),
             ),
           ],
-          const SizedBox(height: SeraColors.spacingMd),
-          ScanReportSectionCard(
-            title: l10n.scanPharmacistTitle,
-            icon: Icons.medical_information_outlined,
-            child: Text(
-              verdict,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: colorScheme.onSurfaceVariant,
+          if (!result.hidesScore) ...[
+            const SizedBox(height: SeraColors.spacingMd),
+            ScanReportSectionCard(
+              title: l10n.scanPharmacistTitle,
+              icon: Icons.medical_information_outlined,
+              child: Text(
+                verdict,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
               ),
             ),
-          ),
-          if (harmful.isNotEmpty) ...[
+          ],
+          if (!result.hidesScore && harmful.isNotEmpty) ...[
             const SizedBox(height: SeraColors.spacingSm + 2),
             ScanReportSectionCard(
               title: l10n.scanAvoidTitle,
@@ -223,7 +263,7 @@ class ScanReportBody extends StatelessWidget {
                 }).toList(),
               ),
             ),
-          ] else ...[
+          ] else if (!result.hidesScore) ...[
             const SizedBox(height: SeraColors.spacingSm + 2),
             ScanReportSectionCard(
               title: l10n.scanHarmfulTitle,
@@ -242,8 +282,10 @@ class ScanReportBody extends StatelessWidget {
                 ? result.guidance!
                 : ScanGuidance.generic(l10n),
           ),
-          const SizedBox(height: SeraColors.spacingMd),
-          _NaturalTipCard(tip: naturalTip),
+          if (!result.hidesScore && naturalTip.trim().isNotEmpty) ...[
+            const SizedBox(height: SeraColors.spacingMd),
+            _NaturalTipCard(tip: naturalTip),
+          ],
           const SizedBox(height: SeraColors.spacingSm),
           Align(
             alignment: AlignmentDirectional.centerStart,

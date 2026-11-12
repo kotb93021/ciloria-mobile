@@ -1,9 +1,27 @@
 {
   "alternatives": [],
+  "analysis_source": "ingredients_from_photo",
   "compatibility_score": 0.8,
+  "confidence": "exact",
   "detected_brand": "",
   "detected_product_name": "",
   "display_name": "مرطب بدون اسم",
+  "eval_debug": null,
+  "found_ingredients": [
+    "Aqua",
+    "Glycerin",
+    "Ceramide NP",
+    "Dimethicone",
+    "Sodium Hyaluronate",
+    "Phenoxyethanol",
+    "Carbomer",
+    "Tocopherol",
+    "Panthenol",
+    "Niacinamide",
+    "Cetyl Alcohol",
+    "Stearic Acid",
+    "Xanthan Gum"
+  ],
   "from_cache": false,
   "guidance": {
     "category": "moisturizers_barrier",
@@ -40,8 +58,10 @@
   "harmful_ingredients": [],
   "ingredient_conflicts": [],
   "ingredient_conflicts_basic": [],
+  "ingredients_partial": false,
   "ingredients_source": "label",
   "ingredients_source_label": "",
+  "lookup_notice": "",
   "medical_verdict": "Looks suitable for oily skin.",
   "natural_tip": "Patch test new actives.",
   "product_category": "moisturizers_barrier",
@@ -49,8 +69,5 @@
   "safety_score": 8,
   "saved": true,
   "scan_id": 1,
-  "skin_type_compatibility": true,
-  "analysis_source": "ingredients_from_photo",
-  "confidence": "exact",
-  "lookup_notice": ""
+  "skin_type_compatibility": true
 }

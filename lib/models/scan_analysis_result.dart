@@ -190,6 +190,8 @@ class ScanAnalysisResult {
     this.analysisSource = 'ingredients_from_photo',
     this.confidence = 'exact',
     this.lookupNotice = '',
+    this.ingredientsPartial = false,
+    this.foundIngredients = const [],
   });
 
   final int scanId;
@@ -210,18 +212,29 @@ class ScanAnalysisResult {
   final String ingredientsSourceLabel;
   final String detectedProductName;
   final String detectedBrand;
-  /// PROMPT 50 — ingredients_from_photo | name_lookup (additive).
+  /// PROMPT 50/50B — ingredients_from_photo | name_lookup | identity_only.
   final String analysisSource;
-  /// exact | lower
+  /// exact | lower | none
   final String confidence;
-  /// Localized honesty notice when name_lookup; empty otherwise.
+  /// Localized honesty notice when name_lookup / identity / partial.
   final String lookupNotice;
+  /// PROMPT 50B — list too short for a verdict.
+  final bool ingredientsPartial;
+  final List<String> foundIngredients;
 
   bool get ingredientsFromLookup =>
       analysisSource == 'name_lookup' ||
-      (ingredientsSource.isNotEmpty && ingredientsSource != 'label');
+      (ingredientsSource.isNotEmpty &&
+          ingredientsSource != 'label' &&
+          ingredientsSource != 'none');
+
+  bool get isIdentityOnly => analysisSource == 'identity_only';
+
+  /// No pass-style score/verdict (identity_only or incomplete list).
+  bool get hidesScore => isIdentityOnly || ingredientsPartial;
 
   bool get isSafe =>
+      !hidesScore &&
       safetyScore >= 7 &&
       skinTypeCompatibility &&
       harmfulIngredients.isEmpty;
@@ -246,6 +259,8 @@ class ScanAnalysisResult {
       analysisSource: analysisSource,
       confidence: confidence,
       lookupNotice: lookupNotice,
+      ingredientsPartial: ingredientsPartial,
+      foundIngredients: foundIngredients,
     );
   }
 
@@ -295,6 +310,17 @@ class ScanAnalysisResult {
           .toString(),
       confidence: (json['confidence'] ?? 'exact').toString(),
       lookupNotice: (json['lookup_notice'] ?? '').toString().trim(),
+      ingredientsPartial: json['ingredients_partial'] == true,
+      foundIngredients: () {
+        final raw = json['found_ingredients'];
+        if (raw is! List) {
+          return const <String>[];
+        }
+        return raw
+            .map((e) => e?.toString().trim() ?? '')
+            .where((e) => e.isNotEmpty)
+            .toList();
+      }(),
     );
   }
 }

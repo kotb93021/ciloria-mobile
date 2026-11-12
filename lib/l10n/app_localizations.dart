@@ -2601,6 +2601,22 @@ class AppLocalizations {
       ? 'صوّري قائمة المكونات لنتيجة أدق'
       : 'Scan the ingredient list for an exact result';
 
+  String get scanIdentityOnlyNotice => isArabic
+      ? 'تعرّفنا على المنتج، لكن مقدرناش نجيب قائمة المكونات. صوّري قائمة المكونات (INCI) على العبوة لنتيجة كاملة.'
+      : 'We identified the product, but could not find its ingredient list. Photograph the on-pack ingredient list (INCI) for a full result.';
+
+  String get scanPartialListNotice => isArabic
+      ? 'قائمة المكونات تبدو غير كاملة، فمفيش تقييم نهائي. صوّري قائمة المكونات كاملة لنتيجة أدق.'
+      : 'The ingredient list looks incomplete, so there is no final score. Scan the full ingredient list for an exact result.';
+
+  String get scanFoundIngredientsTitle => isArabic
+      ? 'المكونات اللي اتلاقت'
+      : 'Ingredients found';
+
+  String get scanNoScoreYetTitle => isArabic
+      ? 'مفيش تقييم نهائي دلوقتي'
+      : 'No final score yet';
+
   String get scanImageTooLarge => isArabic
       ? 'حجم الصورة كبير جداً. برجاء رفع صورة أصغر من 8 ميجابايت.'
       : 'The photo is too large. Please use an image smaller than 8 MB.';
