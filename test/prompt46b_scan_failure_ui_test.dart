@@ -200,6 +200,25 @@ void main() {
     expect(find.byType(Image), findsNothing);
   });
 
+  testWidgets('429 rate_limited: wait-a-minute, never bad-photo', (tester) async {
+    final scan = await _failAnalyze(() async {
+      throw ApiException(
+        'Too many tries in one minute. Wait a minute and try again.',
+        statusCode: 429,
+        featureCode: 'rate_limited',
+        guidance: _sampleGuidance(en),
+      );
+    }, tempImage);
+    expect(scan.failureKind, ScanFailureKind.rateLimited);
+    expect(scan.errorMessage, en.scanErrorRateLimited);
+    expect(scan.errorMessage, isNot(en.scanErrorUnclearPhoto));
+    await _pumpFailureUi(tester, scan);
+
+    expect(find.text(en.scanErrorRateLimited), findsOneWidget);
+    expect(find.text(en.scanErrorUnclearPhoto), findsNothing);
+    expect(find.byKey(const Key('scan_failure_retry')), findsOneWidget);
+  });
+
   test('client overall timeout constant is set (ends loading)', () {
     expect(kScanOverallTimeout.inSeconds, greaterThanOrEqualTo(30));
   });

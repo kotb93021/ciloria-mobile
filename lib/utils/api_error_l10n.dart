@@ -20,6 +20,7 @@ final Map<String, String Function(AppLocalizations l10n)> apiErrorCodeCatalog =
   'image_too_large': (l) => l.scanImageTooLarge,
   'server_error_retry': (l) => l.scanErrorServerBusy,
   'server_busy': (l) => l.scanErrorServerBusy,
+  'rate_limited': (l) => l.scanErrorRateLimited,
   // routine
   'routine_needs_product': (l) => l.ownedProductsEmptyError,
   'routine_slot_invalid': (l) => l.errorUnexpected,

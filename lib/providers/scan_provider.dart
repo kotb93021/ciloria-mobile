@@ -153,6 +153,12 @@ class ScanProvider extends ChangeNotifier {
   ScanFailureKind _classifyApiException(ApiException error) {
     final code = (error.featureCode ?? error.message).toLowerCase();
     final msg = error.message.toLowerCase();
+    // Rate limit must never look like a bad photo.
+    if (error.statusCode == 429 ||
+        code.contains('rate_limited') ||
+        error.isRateLimited) {
+      return ScanFailureKind.rateLimited;
+    }
     if (code.contains('needs_better_photo') ||
         code.contains('empty_image') ||
         (msg.contains('ingredient') && msg.contains('photo')) ||
@@ -184,6 +190,9 @@ class ScanProvider extends ChangeNotifier {
         return ScanFailureKind.noInternet;
       default:
         final status = error.response?.statusCode ?? 0;
+        if (status == 429) {
+          return ScanFailureKind.rateLimited;
+        }
         if (status == 502 || status == 503 || status == 504) {
           return ScanFailureKind.serverBusy;
         }
