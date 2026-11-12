@@ -2587,14 +2587,19 @@ class AppLocalizations {
       : 'Could not identify this product or its ingredients from the photo. Try a clearer shot of the product name or INCI list.';
 
   String scanIngredientsSourceNote(String sourceLabel) {
+    // Prefer the server-localized lookup_notice when present; this is fallback.
     if (isArabic) {
-      final label = sourceLabel.trim().isEmpty ? 'مصدر موثوق' : sourceLabel;
-      return 'تم جلب المكونات من البحث ($label) — مش من تخمين.';
+      return 'المكونات اتجهت من اسم المنتج، مش من قراءة قائمة المكونات في الصورة. '
+          'القائمة ممكن تختلف حسب النسخة أو السوق. صوّري قائمة المكونات (INCI) لنتيجة أدق.';
     }
-    final label =
-        sourceLabel.trim().isEmpty ? 'a trusted source' : sourceLabel;
-    return 'Ingredients were looked up from $label — not guessed.';
+    return 'Ingredients were looked up from the product name, not read from this '
+        'photo. Lists can differ by version or market. Scan the ingredient list '
+        'for an exact result.';
   }
+
+  String get scanNameLookupExactCta => isArabic
+      ? 'صوّري قائمة المكونات لنتيجة أدق'
+      : 'Scan the ingredient list for an exact result';
 
   String get scanImageTooLarge => isArabic
       ? 'حجم الصورة كبير جداً. برجاء رفع صورة أصغر من 8 ميجابايت.'

@@ -49,5 +49,8 @@
   "safety_score": 8,
   "saved": true,
   "scan_id": 1,
-  "skin_type_compatibility": true
+  "skin_type_compatibility": true,
+  "analysis_source": "ingredients_from_photo",
+  "confidence": "exact",
+  "lookup_notice": ""
 }

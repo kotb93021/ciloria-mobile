@@ -187,6 +187,9 @@ class ScanAnalysisResult {
     this.ingredientsSourceLabel = '',
     this.detectedProductName = '',
     this.detectedBrand = '',
+    this.analysisSource = 'ingredients_from_photo',
+    this.confidence = 'exact',
+    this.lookupNotice = '',
   });
 
   final int scanId;
@@ -207,9 +210,16 @@ class ScanAnalysisResult {
   final String ingredientsSourceLabel;
   final String detectedProductName;
   final String detectedBrand;
+  /// PROMPT 50 — ingredients_from_photo | name_lookup (additive).
+  final String analysisSource;
+  /// exact | lower
+  final String confidence;
+  /// Localized honesty notice when name_lookup; empty otherwise.
+  final String lookupNotice;
 
   bool get ingredientsFromLookup =>
-      ingredientsSource.isNotEmpty && ingredientsSource != 'label';
+      analysisSource == 'name_lookup' ||
+      (ingredientsSource.isNotEmpty && ingredientsSource != 'label');
 
   bool get isSafe =>
       safetyScore >= 7 &&
@@ -233,6 +243,9 @@ class ScanAnalysisResult {
       ingredientsSourceLabel: ingredientsSourceLabel,
       detectedProductName: detectedProductName,
       detectedBrand: detectedBrand,
+      analysisSource: analysisSource,
+      confidence: confidence,
+      lookupNotice: lookupNotice,
     );
   }
 
@@ -278,6 +291,10 @@ class ScanAnalysisResult {
       detectedProductName:
           (json['detected_product_name'] ?? '').toString(),
       detectedBrand: (json['detected_brand'] ?? '').toString(),
+      analysisSource: (json['analysis_source'] ?? 'ingredients_from_photo')
+          .toString(),
+      confidence: (json['confidence'] ?? 'exact').toString(),
+      lookupNotice: (json['lookup_notice'] ?? '').toString().trim(),
     );
   }
 }

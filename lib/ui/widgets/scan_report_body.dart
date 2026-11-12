@@ -87,9 +87,22 @@ class ScanReportBody extends StatelessWidget {
           ],
           if (result.ingredientsFromLookup) ...[
             Text(
-              l10n.scanIngredientsSourceNote(result.ingredientsSourceLabel),
+              result.lookupNotice.trim().isNotEmpty
+                  ? result.lookupNotice.trim()
+                  : l10n.scanIngredientsSourceNote(
+                      result.ingredientsSourceLabel,
+                    ),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: colorScheme.onSurfaceVariant,
+                height: 1.4,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              l10n.scanNameLookupExactCta,
+              style: theme.textTheme.labelLarge?.copyWith(
+                color: colorScheme.primary,
+                fontWeight: FontWeight.w600,
               ),
             ),
             const SizedBox(height: SeraColors.spacingSm),
