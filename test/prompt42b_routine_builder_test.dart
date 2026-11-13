@@ -307,10 +307,10 @@ void main() {
     expect(find.text(ar.ownedProductsIntro), findsOneWidget);
   });
 
-  test('home screen source has no owned-products builder button', () {
+  test('home screen source opens the owned-products builder (PROMPT 54)', () {
     final src = File('lib/ui/screens/home_screen.dart').readAsStringSync();
-    expect(src.contains('OwnedProductsRoutineScreen'), isFalse);
-    expect(src.contains('homeOwnedProductsButton'), isFalse);
+    expect(src.contains('OwnedProductsRoutineScreen'), isTrue);
+    expect(src.contains('homeOwnedProductsButton'), isTrue);
   });
 }
 

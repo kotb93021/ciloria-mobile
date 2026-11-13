@@ -23,10 +23,8 @@ import '../widgets/data_sources_sheet.dart';
 import '../widgets/delete_account_dialog.dart';
 import '../widgets/profile_language_row.dart';
 import '../widgets/routine_notifications_toggle.dart';
-import '../widgets/routine_safety_status_chip.dart';
 import 'my_points_screen.dart';
 import 'rewards_screen.dart';
-import 'routine_safety_screen.dart';
 import 'scan_history_screen.dart';
 import 'subscription_screen.dart';
 import 'support_screen.dart';
@@ -124,43 +122,6 @@ class ProfileScreen extends StatelessWidget {
                   Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => const SubscriptionScreen(),
-                    ),
-                  );
-                },
-              ),
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: Icon(
-                  Icons.health_and_safety_outlined,
-                  color: colorScheme.primary,
-                ),
-                title: Text(l10n.routineSafetyProfileEntry),
-                subtitle: Text(l10n.routineSafetyProfileSubtitle),
-                trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const RoutineSafetyScreen(),
-                    ),
-                  );
-                },
-              ),
-              Consumer2<RoutineSafetyProvider, IrritationProvider>(
-                builder: (context, safety, irritation, _) {
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: SeraColors.spacingSm),
-                    child: RoutineSafetyStatusChip(
-                      state: safety.chipState(
-                        hasIrritationFinding: irritation.topFinding != null,
-                      ),
-                      tipCount: safety.result.actionableTipCount,
-                      onTap: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => const RoutineSafetyScreen(),
-                          ),
-                        );
-                      },
                     ),
                   );
                 },

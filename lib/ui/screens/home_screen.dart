@@ -36,11 +36,9 @@ import '../widgets/daily_tip_card.dart';
 import '../widgets/home_showcase_overlay.dart';
 import '../widgets/irritation_notice_card.dart';
 import '../widgets/routine_checklist_section.dart';
-import '../widgets/routine_safety_status_chip.dart';
 import '../widgets/chat_entry_button.dart';
 import '../widgets/home_quick_actions.dart';
 import '../widgets/care_course_home_card.dart';
-import '../widgets/treatment_progress_card.dart';
 import '../../models/chat_context.dart';
 import '../../models/chat_models.dart';
 import '../../providers/care_course_provider.dart';
@@ -49,7 +47,7 @@ import '../../utils/chat_context_builders.dart';
 import 'chat_screen.dart';
 import 'face_scan_screen.dart';
 import 'profile_screen.dart';
-import 'routine_safety_screen.dart';
+import 'owned_products_routine_screen.dart';
 import 'scan_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -73,6 +71,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   final _eveningChecklistKey = GlobalKey();
   bool _cycleBannerVisible = true;
   String? _cycleBannerPhaseKey;
+  bool _productsTabRequested = false;
 
   void _jumpToChecklist(GlobalKey key) {
     final ctx = key.currentContext;
@@ -525,12 +524,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               scanKey: _scanKey,
               faceKey: _faceKey,
               profileKey: _profileKey,
-              onScan: () {
-                Navigator.of(context).push(
+              onScan: () async {
+                await Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (_) => const ScanScreen(),
                   ),
                 );
+                if (!context.mounted) return;
+                await reloadScanHistoryAfterScan(context);
               },
               onFaceScan: () async {
                 final allowed = await ensureStandardAccess(context);
@@ -621,7 +622,22 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       child: SizedBox(height: SeraColors.spacingSm + 4),
                     ),
                     const SliverToBoxAdapter(child: CareCourseHomeCard()),
-                    const SliverToBoxAdapter(child: TreatmentProgressCard()),
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          SeraColors.spacingMd,
+                          SeraColors.spacingSm,
+                          SeraColors.spacingMd,
+                          0,
+                        ),
+                        child: OutlinedButton.icon(
+                          key: const Key('home_owned_products_cta'),
+                          onPressed: _openOwnedProductsBuilder,
+                          icon: const Icon(Icons.inventory_2_outlined),
+                          label: Text(l10n.homeOwnedProductsButton),
+                        ),
+                      ),
+                    ),
                     if (routineProvider.isLoading &&
                         routineProvider.routine == null)
                       SliverFillRemaining(
@@ -658,8 +674,22 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                               profileProvider.profile,
                               routineProvider.routine!,
                             ),
-                            // PROMPT 42B: routine builder does not appear on Home.
+                            if (_showsRoutineUpdatesNote(
+                              routineProvider.routine!,
+                            )) ...[
+                              const SizedBox(height: SeraColors.spacingSm),
+                              Text(
+                                l10n.routineUpdatesNote,
+                                key: const Key('home_routine_updates_note'),
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: SeraColors.textSecondary,
+                                ),
+                              ),
+                            ],
                             const SizedBox(height: SeraColors.spacingLg),
+                            if (_productsTabIsEmpty(routineProvider))
+                              _buildProductsRoutineEmptyCard(theme, l10n)
+                            else ...[
                             RoutineChecklistSection(
                               key: _morningChecklistKey,
                               slot: RoutineChecklistSlot.morning,
@@ -683,30 +713,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                               onJumpToOther: () =>
                                   _jumpToChecklist(_morningChecklistKey),
                             ),
-                            const SizedBox(height: SeraColors.spacingMd),
-                            Builder(
-                              builder: (ctx) {
-                                final safety =
-                                    ctx.watch<RoutineSafetyProvider>();
-                                final tipCount =
-                                    safety.result.actionableTipCount;
-                                return RoutineSafetyStatusChip(
-                                  state: safety.chipState(
-                                    hasIrritationFinding:
-                                        irritation.topFinding != null,
-                                  ),
-                                  tipCount: tipCount,
-                                  onTap: () {
-                                    Navigator.of(context).push(
-                                      MaterialPageRoute<void>(
-                                        builder: (_) =>
-                                            const RoutineSafetyScreen(),
-                                      ),
-                                    );
-                                  },
-                                );
-                              },
-                            ),
+                            ],
                             if (irritation.topFinding != null) ...[
                               const SizedBox(height: SeraColors.spacingMd),
                               IrritationNoticeCard(
@@ -1106,6 +1113,65 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
+  bool _productsTabSelected(RoutineProvider routineProvider) {
+    if (routineProvider.hasProductsRoutine) {
+      return routineProvider.activeSource == RoutineSource.products;
+    }
+    return _productsTabRequested;
+  }
+
+  bool _productsTabIsEmpty(RoutineProvider routineProvider) {
+    if (!_productsTabSelected(routineProvider)) {
+      return false;
+    }
+    final routine = routineProvider.routine;
+    if (!routineProvider.hasProductsRoutine || routine == null) {
+      return true;
+    }
+    return routine.morningSteps.isEmpty && routine.nightSteps.isEmpty;
+  }
+
+  bool _showsRoutineUpdatesNote(Routine routine) {
+    final phase = routine.cyclePhase.trim();
+    return phase.isNotEmpty && phase != 'normal';
+  }
+
+  Future<void> _openOwnedProductsBuilder() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const OwnedProductsRoutineScreen(),
+      ),
+    );
+  }
+
+  Widget _buildProductsRoutineEmptyCard(
+    ThemeData theme,
+    AppLocalizations l10n,
+  ) {
+    return Card(
+      key: const Key('home_products_routine_empty'),
+      child: Padding(
+        padding: const EdgeInsets.all(SeraColors.spacingMd),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l10n.homeProductsRoutineEmptyBody,
+              style: theme.textTheme.bodyMedium?.copyWith(height: 1.45),
+            ),
+            const SizedBox(height: SeraColors.spacingMd),
+            FilledButton.icon(
+              key: const Key('home_products_empty_cta'),
+              onPressed: _openOwnedProductsBuilder,
+              icon: const Icon(Icons.inventory_2_outlined),
+              label: Text(l10n.homeOwnedProductsButton),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildRoutineSourceSwitcher(
     BuildContext context,
 
@@ -1113,8 +1179,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
     RoutineProvider routineProvider,
   ) {
-    if (routineProvider.canSwitchRoutineSource) {
+    if (routineProvider.hasProfileRoutine) {
       return SegmentedButton<RoutineSource>(
+        key: const Key('home_routine_source_switcher'),
         segments: [
           ButtonSegment(
             value: RoutineSource.profile,
@@ -1133,11 +1200,18 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           ),
         ],
 
-        selected: {routineProvider.activeSource},
+        selected: {
+          _productsTabSelected(routineProvider)
+              ? RoutineSource.products
+              : RoutineSource.profile,
+        },
 
         onSelectionChanged: (selection) {
           final source = selection.first;
 
+          setState(() {
+            _productsTabRequested = source == RoutineSource.products;
+          });
           if (source == RoutineSource.profile) {
             routineProvider.switchToProfileRoutine();
           } else {
