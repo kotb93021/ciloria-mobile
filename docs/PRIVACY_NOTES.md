@@ -29,6 +29,10 @@ Profile / Home avatar is **device-local only** (`LocalAvatarStore` → app docum
 
 My Points loads balance, missions, rewards, and the **points ledger** from authenticated points APIs (`/api/v1/points/...`). Ledger events are account-scoped server data shown in-app; the client does not invent ledger rows offline.
 
+## Data sources (PROMPT 53)
+
+Scan reports no longer show the lookup notice or the Open Beauty Facts line. The attribution lives in **Profile → Data sources** (`DataSourcesRow`, next to the version footer): "Product data: Open Beauty Facts (ODbL)" plus the permanent line "This is not a medical diagnosis and not a substitute for seeing a dermatologist." (reuses `irritationGuidanceNotDiagnosis`). The server still sends `lookup_notice` / `ingredients_source_label`; the app parses but does not render them. Name-lookup reports show only the neutral line «النتيجة دي حسب بيانات المنتج المتاحة.» (`kScanShowNameLookupDataLine`).
+
 ## Care course
 
 Care / maintenance courses are **server-driven** (PROMPT 46). The app caches the active course locally for offline display only; create / stop / refresh go through the care-course APIs. Locally planned courses are migrated away and no longer authored on-device.

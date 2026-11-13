@@ -44,14 +44,12 @@ void main() {
     expect(partial.foundIngredients, hasLength(3));
   });
 
-  test('l10n identity/partial notices avoid safe/آمن', () {
+  test('l10n identity/partial message avoids safe/آمن', () {
     final en = AppLocalizations(const Locale('en'));
     final ar = AppLocalizations(const Locale('ar'));
-    expect(en.scanIdentityOnlyNotice.toLowerCase(), isNot(contains('safe')));
-    expect(en.scanPartialListNotice.toLowerCase(), isNot(contains('safe')));
-    expect(en.scanNoScoreYetTitle.toLowerCase(), contains('score'));
-    expect(ar.scanIdentityOnlyNotice, isNot(contains('آمن')));
-    expect(ar.scanPartialListNotice, isNot(contains('آمن')));
-    expect(ar.scanFoundIngredientsTitle, contains('المكونات'));
+    expect(en.scanUnknownProductMessage.toLowerCase(), isNot(contains('safe')));
+    expect(en.scanUnknownProductMessage, contains('ingredient list'));
+    expect(ar.scanUnknownProductMessage, isNot(contains('آمن')));
+    expect(ar.scanUnknownProductMessage, contains('المكونات'));
   });
 }

@@ -133,7 +133,6 @@ class ScanGuidance {
       ],
       watchOut: const [],
       textureTip: '',
-      disclaimer: l10n.scanGuidanceIntro,
       category: 'general',
       why: l10n.scanGuidanceGenericWhy,
       scanNext: l10n.scanGuidanceScanNext,

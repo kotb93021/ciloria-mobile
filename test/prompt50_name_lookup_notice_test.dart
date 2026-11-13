@@ -46,14 +46,12 @@ void main() {
     expect(r.ingredientsFromLookup, isTrue);
   });
 
-  test('l10n name-lookup copy avoids safe/آمن and points to INCI rescan', () {
+  test('l10n name-lookup data line avoids safe/آمن and names no source', () {
     final en = AppLocalizations(const Locale('en'));
     final ar = AppLocalizations(const Locale('ar'));
-    expect(en.scanIngredientsSourceNote(''), contains('product name'));
-    expect(en.scanIngredientsSourceNote('').toLowerCase(), isNot(contains('safe')));
-    expect(en.scanNameLookupExactCta.toLowerCase(), contains('ingredient list'));
-    expect(ar.scanIngredientsSourceNote(''), contains('اسم المنتج'));
-    expect(ar.scanIngredientsSourceNote(''), isNot(contains('آمن')));
-    expect(ar.scanNameLookupExactCta, contains('المكونات'));
+    expect(en.scanNameLookupDataLine.toLowerCase(), isNot(contains('safe')));
+    expect(en.scanNameLookupDataLine, isNot(contains('product name')));
+    expect(ar.scanNameLookupDataLine, isNot(contains('آمن')));
+    expect(ar.scanNameLookupDataLine, isNot(contains('اسم المنتج')));
   });
 }

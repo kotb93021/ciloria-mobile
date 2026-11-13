@@ -19,6 +19,7 @@ import '../../providers/scan_provider.dart';
 import '../../providers/care_course_provider.dart';
 import '../../providers/treatment_course_provider.dart';
 import '../theme.dart';
+import '../widgets/data_sources_sheet.dart';
 import '../widgets/delete_account_dialog.dart';
 import '../widgets/profile_language_row.dart';
 import '../widgets/routine_notifications_toggle.dart';
@@ -343,6 +344,7 @@ class ProfileScreen extends StatelessWidget {
               ),
 
               const SizedBox(height: SeraColors.spacingLg),
+              const DataSourcesRow(),
               const _ProfileAppVersionFooter(),
             ],
           ),

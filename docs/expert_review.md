@@ -10,3 +10,4 @@ Track review needs here instead.
 | care_course.ui | careCourse* l10n | CTA / screen / stop copy |
 | irritated_now | irritated_now_sheet | Comfort guidance |
 | routine.missing | owned-products missing reasons | reason_code copy |
+| legal.obf_odbl_placement | Profile → Data sources (`data_sources_sheet.dart`) | **Open legal item (PROMPT 53):** ODbL attribution moved off the scan report into Profile → Data sources. Confirm this placement satisfies the ODbL attribution / share-alike obligations before launch. |

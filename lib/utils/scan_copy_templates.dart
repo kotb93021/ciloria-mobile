@@ -12,9 +12,9 @@ enum FlagTipCategory {
 /// Client-side templates for scan report prose.
 ///
 /// Gemini returns compact facts only (score / flags / alt ids). Friendly
-/// pharmacist wording is assembled here to cut expensive output tokens.
+/// verdict wording is assembled here to cut expensive output tokens.
 abstract final class ScanCopyTemplates {
-  static String pharmacistVerdict(
+  static String verdictText(
     AppLocalizations l10n,
     ScanAnalysisResult result, {
     String skinType = '',

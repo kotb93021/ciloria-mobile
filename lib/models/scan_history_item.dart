@@ -203,8 +203,21 @@ class ScanHistoryItem {
     );
   }
 
+  /// History rows omit `analysis_source`; the server saves identity_only /
+  /// partial / unverified scans with score 0, no flags and skin_ok=false.
+  bool get _isNoVerdictTier =>
+      safetyScore == 0 && harmfulIngredients.isEmpty && !skinTypeCompatibility;
+
+  bool get _isIdentityBlob =>
+      ingredientsText.trimRight().endsWith('INGREDIENTS:');
+
   ScanAnalysisResult toAnalysisResult() {
+    final noVerdict = _isNoVerdictTier;
     return ScanAnalysisResult(
+      analysisSource: !noVerdict
+          ? 'ingredients_from_photo'
+          : (_isIdentityBlob ? 'identity_only' : 'name_lookup'),
+      verification: noVerdict ? 'unverified' : 'verified',
       scanId: scanId,
       compatibilityScore: compatibilityScore,
       safetyScore: safetyScore,

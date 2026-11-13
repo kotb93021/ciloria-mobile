@@ -213,7 +213,7 @@ void main() {
     print('');
     print('--- قرار الصيدلانية ---');
     print(
-      ScanCopyTemplates.pharmacistVerdict(
+      ScanCopyTemplates.verdictText(
         l10n,
         c.result,
         skinType: c.skin,

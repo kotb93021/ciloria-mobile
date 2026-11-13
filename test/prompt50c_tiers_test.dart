@@ -82,9 +82,10 @@ void main() {
   test('l10n unverified copy avoids safe/آمن', () {
     final en = AppLocalizations(const Locale('en'));
     final ar = AppLocalizations(const Locale('ar'));
-    expect(en.scanUnverifiedIngredientsTitle.toLowerCase(), contains('unverified'));
-    expect(en.scanUnverifiedNotice.toLowerCase(), isNot(contains('safe')));
-    expect(ar.scanUnverifiedNotice, isNot(contains('آمن')));
-    expect(ar.scanUnverifiedIngredientsTitle, contains('غير مؤكدة'));
+    expect(en.scanUnknownProductMessage.toLowerCase(), isNot(contains('safe')));
+    expect(en.scanSensitivityFullResultCta.toLowerCase(),
+        isNot(contains('safe')));
+    expect(ar.scanUnknownProductMessage, isNot(contains('آمن')));
+    expect(ar.scanSensitivityFullResultCta, isNot(contains('آمن')));
   });
 }

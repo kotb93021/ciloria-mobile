@@ -113,12 +113,10 @@ void main() {
         expect(
           find.descendant(
             of: cta,
-            matching: find.text(l10n.scanNameLookupExactCta),
+            matching: find.text(l10n.scanPhotographIngredientsCta),
           ),
           findsOneWidget,
         );
-        expect(find.byKey(_tipKey), findsOneWidget);
-        expect(find.text(l10n.scanIngredientListTip), findsOneWidget);
 
         await tester.ensureVisible(cta);
         await tester.tap(cta);

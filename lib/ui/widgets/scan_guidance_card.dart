@@ -60,15 +60,6 @@ class ScanGuidanceCard extends StatelessWidget {
               maxLines: 3,
             ),
           ),
-          const SizedBox(height: SeraColors.spacingSm),
-          Text(
-            l10n.scanGuidanceIntro,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: colorScheme.onSurfaceVariant,
-              height: 1.4,
-            ),
-            softWrap: true,
-          ),
           if (guidance.why.trim().isNotEmpty) ...[
             const SizedBox(height: SeraColors.spacingSm),
             Text(
@@ -143,17 +134,6 @@ class ScanGuidanceCard extends StatelessWidget {
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: SeraColors.textBody,
                         height: 1.4,
-                      ),
-                      softWrap: true,
-                    ),
-                  ],
-                  if (guidance.disclaimer.trim().isNotEmpty) ...[
-                    const SizedBox(height: SeraColors.spacingSm),
-                    Text(
-                      guidance.disclaimer,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: SeraColors.textSecondary,
-                        height: 1.35,
                       ),
                       softWrap: true,
                     ),

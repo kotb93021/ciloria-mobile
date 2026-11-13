@@ -2310,9 +2310,31 @@ class AppLocalizations {
 
       : 'Check score: $score / 10';
 
-  String get scanPharmacistTitle =>
+  String get scanCiloriaVerdictTitle =>
 
-      isArabic ? 'قرار الصيدلانية' : 'Pharmacist verdict';
+      isArabic ? 'قرار سيلوريا' : 'Ciloria verdict';
+
+  String get scanNameLookupDataLine => isArabic
+      ? 'النتيجة دي حسب بيانات المنتج المتاحة.'
+      : 'This result is based on the product data available.';
+
+  String get scanUnknownProductMessage => isArabic
+      ? 'المنتج ده جديد أو غير رائج ومفيش عنه معلومات متاحة. صوّري المكونات اللي على ضهر العبوة عشان نديكي نتيجة دقيقة.'
+      : "This product is new or not widely known, and we couldn't find information about it. Photograph the ingredient list on the back of the pack so we can give you an accurate result.";
+
+  String get scanPhotographIngredientsCta =>
+      isArabic ? 'صوّري المكونات' : 'Photograph the ingredients';
+
+  String get scanSensitivityFullResultCta => isArabic
+      ? 'صوّري المكونات لنتيجة كاملة'
+      : 'Photograph the ingredients for a full result';
+
+  String get profileDataSources =>
+      isArabic ? 'مصادر البيانات' : 'Data sources';
+
+  String get dataSourcesProductData => isArabic
+      ? 'بيانات المنتجات: Open Beauty Facts (ODbL)'
+      : 'Product data: Open Beauty Facts (ODbL)';
 
   String get scanAvoidTitle =>
 
@@ -2335,10 +2357,6 @@ class AppLocalizations {
   String get scanGuidanceTitle => isArabic
       ? 'إيه تدوري عليه في منتج يناسبكِ'
       : 'What to look for in a product that suits you';
-
-  String get scanGuidanceIntro => isArabic
-      ? 'توجيه تعليمي عام — مش ترشيح لمنتج أو براند. افحصي المكوّنات قبل الشراء.'
-      : 'General educational guidance — not a product or brand pick. Scan ingredients before you buy.';
 
   String get scanGuidanceLookForLabel =>
       isArabic ? 'دورِي على' : 'Look for';
@@ -2411,7 +2429,6 @@ class AppLocalizations {
 
   // Legacy keys kept so older call sites compile during the transition.
   String get scanAlternativesTitle => scanGuidanceTitle;
-  String get scanAlternativesHonestLine => scanGuidanceIntro;
   String get scanAltProductTypeLabel =>
       isArabic ? 'نوع المنتج' : 'Product type';
   String get scanAltLookForLabel => scanGuidanceLookForLabel;
@@ -2440,10 +2457,29 @@ class AppLocalizations {
   ) {
     final flagBit = topFlag.trim().isEmpty
         ? ''
-        : (isArabic ? ' (أولها: $topFlag)' : ' (starting with $topFlag)');
+        : count == 1
+            ? ' ($topFlag)'
+            : (isArabic ? ' (أولها: $topFlag)' : ' (starting with $topFlag)');
+    final found = isArabic
+        ? (count <= 0 ? 'مرصدناش مكونات مقلقة' : 'رصدنا ${_arConcernCount(count)}')
+        : 'we found ${_enConcernCount(count)}';
     return isArabic
-        ? 'درجة الفحص $score/10 — رصدنا $count مكون(ات) مقلقة للبشرة ال$skinLabel$flagBit. راجعى القائمة تحت قبل الشراء.'
-        : 'Check score $score/10 — we found $count concerning ingredient(s) for $skinLabel skin$flagBit. Review the list below before buying.';
+        ? 'درجة الفحص $score/10 — $found للبشرة ال$skinLabel$flagBit. راجعي القائمة تحت قبل الشراء.'
+        : 'Check score $score/10 — $found for $skinLabel skin$flagBit. Review the list below before buying.';
+  }
+
+  /// «مكون واحد مقلق» / «مكونين مقلقين» / «3 مكونات مقلقة» / «11 مكون مقلق».
+  String _arConcernCount(int count) {
+    if (count == 1) return 'مكون واحد مقلق';
+    if (count == 2) return 'مكونين مقلقين';
+    if (count >= 3 && count <= 10) return '$count مكونات مقلقة';
+    return '$count مكون مقلق';
+  }
+
+  String _enConcernCount(int count) {
+    if (count <= 0) return 'no concerning ingredients';
+    if (count == 1) return '1 concerning ingredient';
+    return '$count concerning ingredients';
   }
 
   String scanTemplateVerdictMismatchAndFlags(
@@ -2454,10 +2490,15 @@ class AppLocalizations {
   ) {
     final flagBit = topFlag.trim().isEmpty
         ? ''
-        : (isArabic ? ' وأبرزها $topFlag' : ', notably $topFlag');
+        : count == 1
+            ? ' ($topFlag)'
+            : (isArabic ? ' وأبرزها $topFlag' : ', notably $topFlag');
+    final withFlags = isArabic
+        ? (count <= 0 ? 'ومفيش مكونات مقلقة' : 'وفيه ${_arConcernCount(count)}')
+        : 'with ${_enConcernCount(count)}';
     return isArabic
-        ? 'درجة الفحص $score/10 — التركيبة مش متوافقة كويس مع البشرة ال$skinLabel، وفيه $count مكون(ات) مقلقة$flagBit. خدي بالك قبل الاستخدام.'
-        : 'Check score $score/10 — not a great fit for $skinLabel skin, with $count concerning ingredient(s)$flagBit. Proceed carefully.';
+        ? 'درجة الفحص $score/10 — التركيبة مش متوافقة كويس مع البشرة ال$skinLabel، $withFlags$flagBit. خدي بالك قبل الاستخدام.'
+        : 'Check score $score/10 — not a great fit for $skinLabel skin, $withFlags$flagBit. Proceed carefully.';
   }
 
   String scanTemplateNaturalTipSafe(String skinLabel) => isArabic
@@ -2594,48 +2635,9 @@ class AppLocalizations {
       ? 'تعذر التعرف على المنتج أو مكوناته من الصورة. جرّبي تصوير أوضح لاسم المنتج أو قائمة المكونات (INCI).'
       : 'Could not identify this product or its ingredients from the photo. Try a clearer shot of the product name or INCI list.';
 
-  String scanIngredientsSourceNote(String sourceLabel) {
-    // Prefer the server-localized lookup_notice when present; this is fallback.
-    if (isArabic) {
-      return 'المكونات اتجهت من اسم المنتج، مش من قراءة قائمة المكونات في الصورة. '
-          'القائمة ممكن تختلف حسب النسخة أو السوق. صوّري قائمة المكونات (INCI) لنتيجة أدق.';
-    }
-    return 'Ingredients were looked up from the product name, not read from this '
-        'photo. Lists can differ by version or market. Scan the ingredient list '
-        'for an exact result.';
-  }
-
-  String get scanNameLookupExactCta => isArabic
-      ? 'صوّري قائمة المكونات لنتيجة أدق'
-      : 'Scan the ingredient list for an exact result';
-
   String get scanIngredientListTip => isArabic
       ? 'صوّري قائمة المكونات (INCI) اللي على ظهر العبوة.'
       : 'Photograph the ingredient list (INCI) on the back of the pack.';
-
-  String get scanIdentityOnlyNotice => isArabic
-      ? 'تعرّفنا على المنتج، لكن مقدرناش نجيب قائمة المكونات. صوّري قائمة المكونات (INCI) على العبوة لنتيجة كاملة.'
-      : 'We identified the product, but could not find its ingredient list. Photograph the on-pack ingredient list (INCI) for a full result.';
-
-  String get scanPartialListNotice => isArabic
-      ? 'قائمة المكونات تبدو غير كاملة، فمفيش تقييم نهائي. صوّري قائمة المكونات كاملة لنتيجة أدق.'
-      : 'The ingredient list looks incomplete, so there is no final score. Scan the full ingredient list for an exact result.';
-
-  String get scanFoundIngredientsTitle => isArabic
-      ? 'المكونات اللي اتلاقت'
-      : 'Ingredients found';
-
-  String get scanNoScoreYetTitle => isArabic
-      ? 'مفيش تقييم نهائي دلوقتي'
-      : 'No final score yet';
-
-  String get scanUnverifiedIngredientsTitle => isArabic
-      ? 'مكونات محتملة (غير مؤكدة)'
-      : 'Possible ingredients (unverified)';
-
-  String get scanUnverifiedNotice => isArabic
-      ? 'دي مكونات محتملة وغير مؤكدة. مفيش تقييم نهائي. صوّري ظهر العبوة (قائمة المكونات) للفحص الكامل.'
-      : 'These are possible ingredients (unverified). There is no final score. Photograph the back of the pack for a full check.';
 
   String get scanImageTooLarge => isArabic
       ? 'حجم الصورة كبير جداً. برجاء رفع صورة أصغر من 8 ميجابايت.'

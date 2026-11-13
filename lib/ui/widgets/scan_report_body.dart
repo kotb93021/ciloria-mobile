@@ -12,6 +12,9 @@ import 'chat_entry_button.dart';
 import 'ingredient_conflict_banner.dart';
 import 'scan_guidance_card.dart';
 
+/// Grey `scanNameLookupDataLine` under the verdict on name-lookup reports.
+const bool kScanShowNameLookupDataLine = true;
+
 class ScanReportBody extends StatelessWidget {
   const ScanReportBody({
     super.key,
@@ -30,31 +33,21 @@ class ScanReportBody extends StatelessWidget {
   final String skinType;
   /// Personal watch-list ingredients found in this product's INCI.
   final List<String> personalSuspectHits;
-  /// Primary CTA on identity_only / partial / unverified results.
+  /// Primary `scanPhotographIngredientsCta` on identity_only / partial / unverified.
   final VoidCallback? onScanIngredientList;
+
+  String get _title {
+    final label = productLabel?.trim() ?? '';
+    if (label.isNotEmpty) return label;
+    return [
+      if (result.detectedBrand.trim().isNotEmpty) result.detectedBrand.trim(),
+      if (result.detectedProductName.trim().isNotEmpty)
+        result.detectedProductName.trim(),
+    ].join(' · ');
+  }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final sera = context.sera;
-    final l10n = context.l10n;
-    final isVip = context.watch<ProfileProvider>().isVip;
-    final isSafe = result.isSafe;
-    final harmful = result.harmfulIngredients;
-    final hasConflicts = result.ingredientConflicts.isNotEmpty;
-    final verdict = ScanCopyTemplates.pharmacistVerdict(
-      l10n,
-      result,
-      skinType: skinType,
-    );
-    final naturalTip = ScanCopyTemplates.naturalTip(
-      l10n,
-      result,
-      skinType: skinType,
-    );
-    final safetyScore = result.safetyScore;
-
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(
         SeraColors.spacingMd,
@@ -64,277 +57,316 @@ class ScanReportBody extends StatelessWidget {
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (productLabel != null && productLabel!.isNotEmpty) ...[
-            Text(
-              productLabel!,
-              style: theme.textTheme.titleLarge?.copyWith(
-                color: colorScheme.primary,
+        children: result.hidesScore
+            ? _unknownProductChildren(context)
+            : _reportChildren(context),
+      ),
+    );
+  }
+
+  Widget _titleText(BuildContext context) {
+    final theme = Theme.of(context);
+    return Text(
+      _title,
+      key: const Key('scan_report_title'),
+      style: theme.textTheme.titleLarge?.copyWith(
+        color: theme.colorScheme.primary,
+      ),
+    );
+  }
+
+  /// identity_only / partial / unverified — a message, not a report.
+  List<Widget> _unknownProductChildren(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final sera = context.sera;
+    final l10n = context.l10n;
+    final showSensitivityWarning =
+        !result.isIdentityOnly && personalSuspectHits.isNotEmpty;
+
+    return [
+      if (_title.isNotEmpty) ...[
+        _titleText(context),
+        const SizedBox(height: SeraColors.spacingMd),
+      ],
+      Text(
+        l10n.scanUnknownProductMessage,
+        key: const Key('scan_unknown_product_message'),
+        style: theme.textTheme.bodyLarge?.copyWith(
+          color: colorScheme.onSurface,
+          height: 1.5,
+        ),
+      ),
+      if (showSensitivityWarning) ...[
+        const SizedBox(height: SeraColors.spacingMd),
+        Container(
+          key: const Key('scan_unknown_sensitivity_warning'),
+          padding: const EdgeInsets.all(SeraColors.spacingSm + 4),
+          decoration: BoxDecoration(
+            color: sera.warningRedBg,
+            borderRadius: BorderRadius.circular(SeraColors.radiusMd),
+            border: Border.all(color: sera.warningRedBorder),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                Icons.warning_amber_rounded,
+                size: 20,
+                color: sera.warningRedText,
               ),
-            ),
-            const SizedBox(height: SeraColors.spacingSm),
-          ],
-          if (result.detectedProductName.trim().isNotEmpty &&
-              (productLabel == null || productLabel!.isEmpty)) ...[
-            Text(
-              [
-                if (result.detectedBrand.trim().isNotEmpty)
-                  result.detectedBrand.trim(),
-                result.detectedProductName.trim(),
-              ].join(' · '),
-              style: theme.textTheme.titleLarge?.copyWith(
-                color: colorScheme.primary,
-              ),
-            ),
-            const SizedBox(height: SeraColors.spacingSm),
-          ],
-          if (result.isIdentityOnly ||
-              result.ingredientsPartial ||
-              result.isUnverified ||
-              result.ingredientsFromLookup) ...[
-            Text(
-              result.lookupNotice.trim().isNotEmpty
-                  ? result.lookupNotice.trim()
-                  : (result.isIdentityOnly
-                      ? l10n.scanIdentityOnlyNotice
-                      : result.isUnverified
-                          ? l10n.scanUnverifiedNotice
-                          : result.ingredientsPartial
-                              ? l10n.scanPartialListNotice
-                              : l10n.scanIngredientsSourceNote(
-                                  result.ingredientsSourceLabel,
-                                )),
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-                height: 1.4,
-              ),
-            ),
-            const SizedBox(height: 8),
-            if (result.hidesScore && onScanIngredientList != null) ...[
-              FilledButton.icon(
-                key: const Key('scan_ingredient_list_cta'),
-                onPressed: onScanIngredientList,
-                icon: const Icon(Icons.document_scanner_outlined),
-                label: Text(l10n.scanNameLookupExactCta),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                l10n.scanIngredientListTip,
-                key: const Key('scan_ingredient_list_tip'),
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                  height: 1.4,
-                ),
-              ),
-            ] else
-              Text(
-                l10n.scanNameLookupExactCta,
-                style: theme.textTheme.labelLarge?.copyWith(
-                  color: colorScheme.primary,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            const SizedBox(height: SeraColors.spacingSm),
-          ],
-          if (result.hidesScore) ...[
-            Container(
-              padding: const EdgeInsets.all(SeraColors.spacingMd),
-              decoration: BoxDecoration(
-                color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.55),
-                borderRadius: BorderRadius.circular(SeraColors.radiusMd),
-                border: Border.all(color: colorScheme.outlineVariant),
-              ),
-              child: Text(
-                l10n.scanNoScoreYetTitle,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  color: colorScheme.onSurface,
-                ),
-              ),
-            ),
-          ] else ...[
-            Container(
-              padding: const EdgeInsets.all(SeraColors.spacingMd),
-              decoration: BoxDecoration(
-                color: isSafe ? sera.safeGreenBg : sera.warningRedBg,
-                borderRadius: BorderRadius.circular(SeraColors.radiusMd),
-                border: Border.all(
-                  color: isSafe ? sera.safeGreenBorder : sera.warningRedBorder,
-                ),
-              ),
-              child: Column(
-                children: [
-                  Text(
-                    isSafe ? l10n.scanVerdictSafe : l10n.scanVerdictUnsafe,
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      color: isSafe ? sera.safeGreen : sera.warningRedText,
-                    ),
-                  ),
-                  const SizedBox(height: SeraColors.spacingSm),
-                  Text(
-                    l10n.scanSafetyScore(safetyScore),
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: isSafe ? sera.safeGreen : sera.warningRedText,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-          if (result.foundIngredients.isNotEmpty) ...[
-            const SizedBox(height: SeraColors.spacingMd),
-            ScanReportSectionCard(
-              title: result.isUnverified
-                  ? l10n.scanUnverifiedIngredientsTitle
-                  : l10n.scanFoundIngredientsTitle,
-              icon: Icons.list_alt_outlined,
-              child: Text(
-                result.foundIngredients.join(', '),
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                  height: 1.4,
-                ),
-              ),
-            ),
-          ],
-          if (hasConflicts) ...[
-            const SizedBox(height: SeraColors.spacingMd),
-            IngredientConflictBannerList(conflicts: result.ingredientConflicts),
-          ] else if (!isVip && !result.hidesScore) ...[
-            const SizedBox(height: SeraColors.spacingMd),
-            const Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: IngredientConflictVipBadge(),
-            ),
-          ],
-          if (personalSuspectHits.isNotEmpty) ...[
-            const SizedBox(height: SeraColors.spacingMd),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(SeraColors.spacingMd),
-              decoration: BoxDecoration(
-                color: SeraColors.blushPinkLight.withValues(alpha: 0.55),
-                borderRadius: BorderRadius.circular(SeraColors.radiusMd),
-                border: Border.all(
-                  color: SeraColors.primaryPink.withValues(alpha: 0.45),
-                ),
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(
-                    Icons.visibility_outlined,
-                    size: 20,
-                    color: SeraColors.blushPinkDeep,
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      l10n.personalSuspectScanHit(
-                        personalSuspectHits.join(' · '),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      personalSuspectHits.join(' · '),
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        color: sera.warningRedText,
                       ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      l10n.scanSensitivityFullResultCta,
                       style: theme.textTheme.bodyMedium?.copyWith(
-                        color: SeraColors.textBody,
+                        color: sera.warningRedText,
                         height: 1.4,
                       ),
                     ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-          if (!result.hidesScore) ...[
-            const SizedBox(height: SeraColors.spacingMd),
-            ScanReportSectionCard(
-              title: l10n.scanPharmacistTitle,
-              icon: Icons.medical_information_outlined,
-              child: Text(
-                verdict,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
+                  ],
                 ),
               ),
-            ),
-          ],
-          if (!result.hidesScore && harmful.isNotEmpty) ...[
-            const SizedBox(height: SeraColors.spacingSm + 2),
-            ScanReportSectionCard(
-              title: l10n.scanAvoidTitle,
-              icon: Icons.warning_amber_rounded,
-              child: Column(
-                children: harmful.map((item) {
-                  return Container(
-                    width: double.infinity,
-                    margin: const EdgeInsets.only(bottom: SeraColors.spacingSm),
-                    padding: const EdgeInsets.all(SeraColors.spacingSm + 2),
-                    decoration: BoxDecoration(
-                      color: sera.warningRedBg,
-                      borderRadius: BorderRadius.circular(SeraColors.radiusSm),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          item.name,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            color: sera.warningRedText,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(item.reason, style: theme.textTheme.bodySmall),
-                      ],
-                    ),
-                  );
-                }).toList(),
+            ],
+          ),
+        ),
+      ],
+      if (onScanIngredientList != null) ...[
+        const SizedBox(height: SeraColors.spacingLg),
+        FilledButton.icon(
+          key: const Key('scan_ingredient_list_cta'),
+          onPressed: onScanIngredientList,
+          icon: const Icon(Icons.document_scanner_outlined),
+          label: Text(l10n.scanPhotographIngredientsCta),
+        ),
+      ],
+      if (footer != null) ...[
+        const SizedBox(height: SeraColors.spacingSm),
+        footer!,
+      ],
+    ];
+  }
+
+  List<Widget> _reportChildren(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final sera = context.sera;
+    final l10n = context.l10n;
+    final isVip = context.watch<ProfileProvider>().isVip;
+    final isSafe = result.isSafe;
+    final harmful = result.harmfulIngredients;
+    final hasConflicts = result.ingredientConflicts.isNotEmpty;
+    final verdict = ScanCopyTemplates.verdictText(
+      l10n,
+      result,
+      skinType: skinType,
+    );
+    final naturalTip = ScanCopyTemplates.naturalTip(
+      l10n,
+      result,
+      skinType: skinType,
+    );
+
+    return [
+      if (_title.isNotEmpty) ...[
+        _titleText(context),
+        const SizedBox(height: SeraColors.spacingSm),
+      ],
+      Container(
+        key: const Key('scan_verdict_card'),
+        padding: const EdgeInsets.all(SeraColors.spacingMd),
+        decoration: BoxDecoration(
+          color: isSafe ? sera.safeGreenBg : sera.warningRedBg,
+          borderRadius: BorderRadius.circular(SeraColors.radiusMd),
+          border: Border.all(
+            color: isSafe ? sera.safeGreenBorder : sera.warningRedBorder,
+          ),
+        ),
+        child: Column(
+          children: [
+            Text(
+              isSafe ? l10n.scanVerdictSafe : l10n.scanVerdictUnsafe,
+              style: theme.textTheme.titleLarge?.copyWith(
+                color: isSafe ? sera.safeGreen : sera.warningRedText,
               ),
             ),
-          ] else if (!result.hidesScore) ...[
-            const SizedBox(height: SeraColors.spacingSm + 2),
-            ScanReportSectionCard(
-              title: l10n.scanHarmfulTitle,
-              icon: Icons.verified_outlined,
-              child: Text(
-                l10n.scanNoHarmful,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
+            const SizedBox(height: SeraColors.spacingSm),
+            Text(
+              l10n.scanSafetyScore(result.safetyScore),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: isSafe ? sera.safeGreen : sera.warningRedText,
+              ),
+            ),
+          ],
+        ),
+      ),
+      const SizedBox(height: SeraColors.spacingMd),
+      ScanReportSectionCard(
+        key: const Key('scan_ciloria_verdict_card'),
+        title: l10n.scanCiloriaVerdictTitle,
+        icon: Icons.fact_check_outlined,
+        child: Text(
+          verdict,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ),
+      if (kScanShowNameLookupDataLine && result.ingredientsFromLookup) ...[
+        const SizedBox(height: 6),
+        Text(
+          l10n.scanNameLookupDataLine,
+          key: const Key('scan_name_lookup_data_line'),
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: SeraColors.textSecondary,
+          ),
+        ),
+      ],
+      const SizedBox(height: SeraColors.spacingSm + 2),
+      if (harmful.isNotEmpty)
+        ScanReportSectionCard(
+          key: const Key('scan_avoid_card'),
+          title: l10n.scanAvoidTitle,
+          icon: Icons.warning_amber_rounded,
+          child: Column(
+            children: harmful.map((item) {
+              return Container(
+                width: double.infinity,
+                margin: const EdgeInsets.only(bottom: SeraColors.spacingSm),
+                padding: const EdgeInsets.all(SeraColors.spacingSm + 2),
+                decoration: BoxDecoration(
+                  color: sera.warningRedBg,
+                  borderRadius: BorderRadius.circular(SeraColors.radiusSm),
                 ),
-              ),
-            ),
-          ],
-          // PROMPT 39: always show what-to-look-for (generic if missing).
-          ScanGuidanceCard(
-            guidance: (result.guidance != null && result.guidance!.hasContent)
-                ? result.guidance!
-                : ScanGuidance.generic(l10n),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item.name,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: sera.warningRedText,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(item.reason, style: theme.textTheme.bodySmall),
+                  ],
+                ),
+              );
+            }).toList(),
           ),
-          if (!result.hidesScore && naturalTip.trim().isNotEmpty) ...[
-            const SizedBox(height: SeraColors.spacingMd),
-            _NaturalTipCard(tip: naturalTip),
-          ],
-          const SizedBox(height: SeraColors.spacingSm),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: ChatEntryButton(
-              source: ChatSource.productScan,
-              contextId: result.scanId > 0 ? result.scanId : null,
-              chatContext: buildProductScanChatContext(
-                scanId: result.scanId,
-                productName: (productLabel ?? result.detectedProductName)
-                    .trim(),
-              ),
-              onOpenContextSource: () async {
-                if (!context.mounted) return false;
-                Navigator.of(context).pop();
-                return true;
-              },
-              label: l10n.chatAskAboutProduct,
-              compact: true,
+        )
+      else
+        ScanReportSectionCard(
+          key: const Key('scan_avoid_card'),
+          title: l10n.scanHarmfulTitle,
+          icon: Icons.verified_outlined,
+          child: Text(
+            l10n.scanNoHarmful,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: colorScheme.onSurfaceVariant,
             ),
           ),
-          if (footer != null) ...[
-            const SizedBox(height: SeraColors.spacingMd),
-            footer!,
-          ],
+        ),
+      if (hasConflicts) ...[
+        const SizedBox(height: SeraColors.spacingMd),
+        IngredientConflictBannerList(conflicts: result.ingredientConflicts),
+      ] else if (!isVip) ...[
+        const SizedBox(height: SeraColors.spacingMd),
+        const Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: IngredientConflictVipBadge(),
+        ),
+      ],
+      if (personalSuspectHits.isNotEmpty) ...[
+        const SizedBox(height: SeraColors.spacingMd),
+        _PersonalSuspectCard(names: personalSuspectHits),
+      ],
+      ScanGuidanceCard(
+        guidance: (result.guidance != null && result.guidance!.hasContent)
+            ? result.guidance!
+            : ScanGuidance.generic(l10n),
+      ),
+      if (naturalTip.trim().isNotEmpty) ...[
+        const SizedBox(height: SeraColors.spacingMd),
+        _NaturalTipCard(
+          key: const Key('scan_natural_tip_card'),
+          tip: naturalTip,
+        ),
+      ],
+      const SizedBox(height: SeraColors.spacingSm),
+      Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: ChatEntryButton(
+          source: ChatSource.productScan,
+          contextId: result.scanId > 0 ? result.scanId : null,
+          chatContext: buildProductScanChatContext(
+            scanId: result.scanId,
+            productName:
+                (productLabel ?? result.detectedProductName).trim(),
+          ),
+          onOpenContextSource: () async {
+            if (!context.mounted) return false;
+            Navigator.of(context).pop();
+            return true;
+          },
+          label: l10n.chatAskAboutProduct,
+          compact: true,
+        ),
+      ),
+      if (footer != null) ...[
+        const SizedBox(height: SeraColors.spacingMd),
+        footer!,
+      ],
+    ];
+  }
+}
+
+class _PersonalSuspectCard extends StatelessWidget {
+  const _PersonalSuspectCard({required this.names});
+
+  final List<String> names;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(SeraColors.spacingMd),
+      decoration: BoxDecoration(
+        color: SeraColors.blushPinkLight.withValues(alpha: 0.55),
+        borderRadius: BorderRadius.circular(SeraColors.radiusMd),
+        border: Border.all(
+          color: SeraColors.primaryPink.withValues(alpha: 0.45),
+        ),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            Icons.visibility_outlined,
+            size: 20,
+            color: SeraColors.blushPinkDeep,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              context.l10n.personalSuspectScanHit(names.join(' · ')),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: SeraColors.textBody,
+                height: 1.4,
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -342,7 +374,7 @@ class ScanReportBody extends StatelessWidget {
 }
 
 class _NaturalTipCard extends StatelessWidget {
-  const _NaturalTipCard({required this.tip});
+  const _NaturalTipCard({super.key, required this.tip});
 
   final String tip;
 

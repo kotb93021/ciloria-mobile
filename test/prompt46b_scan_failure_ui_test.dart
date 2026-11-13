@@ -43,7 +43,7 @@ Map<String, dynamic> _sampleGuidance(AppLocalizations l10n) => {
       'why': 'So you can scan before buying.',
       'scan_next': l10n.scanGuidanceScanNext,
       'category': 'general',
-      'disclaimer': l10n.scanGuidanceIntro,
+      'disclaimer': 'General educational guidance.',
     };
 
 Future<ScanProvider> _failAnalyze(
