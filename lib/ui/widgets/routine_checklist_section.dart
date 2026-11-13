@@ -88,7 +88,6 @@ class _RoutineChecklistSectionState extends State<RoutineChecklistSection>
     return widget.steps
         .map((s) => s.trim())
         .where((s) => s.isNotEmpty && s != '—')
-        .take(3)
         .toList();
   }
 

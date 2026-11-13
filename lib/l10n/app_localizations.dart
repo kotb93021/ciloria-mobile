@@ -1711,8 +1711,16 @@ class AppLocalizations {
       isArabic ? 'المساء 🌙' : 'Evening 🌙';
 
   String get homeOwnedProductsButton => isArabic
-      ? 'توليد روتين من منتجاتي الحالية 🧴'
-      : 'Build routine from my products 🧴';
+      ? 'ولّدي روتين من منتجاتي الحالية'
+      : 'Generate a routine from my current products';
+
+  String get homeProductsRoutineEmptyBody => isArabic
+      ? 'لسه ما عملتيش روتين من منتجاتكِ. اختاري منتجاتكِ اللي عدّت الفحص ونرتّبها لكِ.'
+      : "You haven't made a routine from your products yet. Pick products that passed your check and we'll arrange them for you.";
+
+  String get routineUpdatesNote => isArabic
+      ? 'روتينكِ بيتظبط لما مرحلة دورتكِ تتغيّر.'
+      : 'Your routine adjusts when your cycle phase changes.';
 
   String get homeRoutineSourceProfile => isArabic
       ? 'روتين الملف الشخصي'
@@ -1994,6 +2002,40 @@ class AppLocalizations {
   String get ownedProductsGoalsMaxHint => isArabic
       ? 'اختاري حتى ٣ أهداف.'
       : 'Choose up to 3 goals.';
+
+  String get ownedProductsGoalsLimitReached => isArabic
+      ? 'اخترتِ ٣ أهداف — شيلي هدف لو حابة تختاري غيره.'
+      : 'You picked 3 goals — remove one to choose another.';
+
+  String get ownedProductsSelectAtLeastOne => isArabic
+      ? 'اختاري منتج واحد على الأقل'
+      : 'Choose at least one product';
+
+  String get ownedProductsOpenOnHome => isArabic
+      ? 'افتحي روتينكِ في الرئيسية'
+      : 'Open your routine on Home';
+
+  String get careCourseReadinessTitle => isArabic
+      ? 'جاهزية منتجات الكورس'
+      : 'Course products readiness';
+
+  String careCourseReadinessPercent(int percent) =>
+      isArabic ? '$percent٪' : '$percent%';
+
+  String get careCourseReadinessMissingTitle => isArabic
+      ? 'فئات لسه ناقصها منتج عدّى الفحص:'
+      : 'Categories still missing a product that passed the check:';
+
+  String get careCourseReadinessAllSet => isArabic
+      ? 'كل الفئات المطلوبة فيها منتج عدّى الفحص.'
+      : 'Every needed category has a product that passed the check.';
+
+  String get careCourseReadinessScanCta =>
+      isArabic ? 'افحصي منتج' : 'Scan a product';
+
+  String get careCourseRescanCta => isArabic
+      ? 'صوّري وجهكِ للمتابعة'
+      : 'Take a follow-up face photo';
 
   String ownedProductsGoalLabel(String id) {
     switch (id) {

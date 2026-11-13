@@ -27,6 +27,7 @@ import '../widgets/chat_entry_button.dart';
 import '../widgets/ciloria_live_face_scan.dart';
 import '../widgets/feature_gate_widget.dart';
 import 'care_course_screen.dart';
+import 'treatment_compare_screen.dart';
 
 class FaceScanScreen extends StatefulWidget {
   const FaceScanScreen({super.key});
@@ -343,6 +344,23 @@ class _FaceScanScreenState extends State<FaceScanScreen> {
                 ),
               ),
               const SizedBox(height: SeraColors.spacingMd),
+              if (activeTreatment != null &&
+                  activeTreatment.canShowBeforeAfter) ...[
+                OutlinedButton.icon(
+                  key: const Key('face_scan_treatment_compare'),
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) =>
+                            TreatmentCompareScreen(course: activeTreatment),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.compare_outlined),
+                  label: Text(l10n.treatmentCourseCompareTitle),
+                ),
+                const SizedBox(height: SeraColors.spacingMd),
+              ],
               if (showLive)
                 CiloriaLiveFaceScan(
                   key: ValueKey<int>(_liveSession),

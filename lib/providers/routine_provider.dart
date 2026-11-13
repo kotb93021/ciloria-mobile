@@ -294,6 +294,8 @@ class RoutineProvider extends ChangeNotifier {
     bool forLanguageChange = false,
     bool keepExistingOnFailure = false,
     Map<String, dynamic>? profile,
+    List<int> productIds = const [],
+    List<String> goals = const [],
   }) async {
     final uid = userId ?? _userId;
     final phase = RoutineStorage.resolveCyclePhaseKey(profile);
@@ -328,6 +330,8 @@ class RoutineProvider extends ChangeNotifier {
         products: products,
         languageCode: languageCode,
         forLanguageChange: forLanguageChange,
+        productIds: productIds,
+        goals: goals,
       );
 
       final routine = Routine.fromJson(response);

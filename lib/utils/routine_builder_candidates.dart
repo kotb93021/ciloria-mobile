@@ -44,29 +44,59 @@ Future<RoutineBuilderSnapshot> loadRoutineBuilderSnapshot({
   required List<String> faceConcerns,
   String languageCode = 'en',
 }) async {
-  final ar = languageCode.toLowerCase().startsWith('ar');
   try {
     final raw = await api.fetchRoutineFromProductsCandidates(
       token: token,
       languageCode: languageCode,
     );
     if (raw != null) {
-      return _fromServer(raw, languageCode: languageCode);
+      return withoutFailedChecks(
+        _fromServer(raw, languageCode: languageCode),
+        history,
+      );
     }
   } catch (_) {
     // Old backend / network — local fallback below.
   }
-  return _fromHistory(
-    history,
-    faceConcerns: faceConcerns,
-    isArabic: ar,
+  return _fromHistory(history, faceConcerns: faceConcerns);
+}
+
+/// Drops any candidate her local history marks as not passing the check
+/// (same rule as the server; guards a stale or older backend).
+RoutineBuilderSnapshot withoutFailedChecks(
+  RoutineBuilderSnapshot snap,
+  List<ScanHistoryItem> history,
+) {
+  final failed = <int>{
+    for (final item in history)
+      if (!item.isSafe) item.scanId,
+  };
+  if (failed.isEmpty) return snap;
+  var dropped = 0;
+  List<RoutineBuilderProduct> keep(List<RoutineBuilderProduct> rows) {
+    final out = rows.where((p) => !failed.contains(p.scanId)).toList();
+    dropped += rows.length - out.length;
+    return out;
+  }
+
+  final byCat = {
+    for (final e in snap.byCategory.entries) e.key: keep(e.value),
+  };
+  final unknown = keep(snap.unknown);
+  return RoutineBuilderSnapshot(
+    byCategory: byCat,
+    unknown: unknown,
+    excludedCount: snap.excludedCount + dropped,
+    goalIds: snap.goalIds,
+    goalsFromFaceScan: snap.goalsFromFaceScan,
+    fromServerCandidates: snap.fromServerCandidates,
+    lookForByCategory: snap.lookForByCategory,
   );
 }
 
 RoutineBuilderSnapshot _fromHistory(
   List<ScanHistoryItem> history, {
   required List<String> faceConcerns,
-  required bool isArabic,
 }) {
   final byCat = <String, List<RoutineBuilderProduct>>{
     for (final k in kRoutineBuilderCategoryKeys) k: <RoutineBuilderProduct>[],
@@ -106,11 +136,7 @@ RoutineBuilderSnapshot _fromHistory(
     goals.addAll(kRoutineBuilderGeneralGoalIds.take(6));
   }
 
-  final lookFor = <String, String>{
-    for (final k in kRoutineBuilderCategoryKeys)
-      k: lookForHintForCategory(k, isArabic: isArabic),
-  };
-
+  // Empty-category hints come from l10n in the widget (never English here).
   return RoutineBuilderSnapshot(
     byCategory: byCat,
     unknown: unknown,
@@ -118,7 +144,6 @@ RoutineBuilderSnapshot _fromHistory(
     goalIds: goals,
     goalsFromFaceScan: fromFace,
     fromServerCandidates: false,
-    lookForByCategory: lookFor,
   );
 }
 
@@ -153,7 +178,6 @@ RoutineBuilderSnapshot _fromServer(
   Map<String, dynamic> raw, {
   required String languageCode,
 }) {
-  final ar = languageCode.toLowerCase().startsWith('ar');
   final byCat = <String, List<RoutineBuilderProduct>>{
     for (final k in kRoutineBuilderCategoryKeys) k: <RoutineBuilderProduct>[],
   };
@@ -201,14 +225,13 @@ RoutineBuilderSnapshot _fromServer(
       raw['goalsFromFaceScan'] == true ||
       (goals.isNotEmpty && raw['source']?.toString() == 'face_scan');
 
-  final lookFor = <String, String>{
-    for (final k in kRoutineBuilderCategoryKeys)
-      k: lookForHintForCategory(k, isArabic: ar),
-  };
+  // Only server look_for (already in `language`); l10n fills the rest.
+  final lookFor = <String, String>{};
   final lookRaw = raw['look_for'] ?? raw['lookFor'];
   if (lookRaw is Map) {
     lookRaw.forEach((k, v) {
-      lookFor[k.toString()] = v.toString();
+      final text = v.toString().trim();
+      if (text.isNotEmpty) lookFor[k.toString()] = text;
     });
   }
 

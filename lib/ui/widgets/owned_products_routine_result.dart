@@ -343,6 +343,20 @@ class OwnedProductsRoutineResultBodyState
   }
 }
 
+String _slotLabel(AppLocalizations l10n, String slot) {
+  switch (slot.trim().toLowerCase()) {
+    case 'am':
+    case 'morning':
+      return l10n.routineSafetySlotMorning;
+    case 'pm':
+    case 'evening':
+    case 'night':
+      return l10n.routineSafetySlotEvening;
+    default:
+      return slot;
+  }
+}
+
 class _CategorySection extends StatelessWidget {
   const _CategorySection({required this.group});
 
@@ -391,7 +405,7 @@ class _CategorySection extends StatelessWidget {
                         Chip(
                           visualDensity: VisualDensity.compact,
                           label: Text(
-                            slot.toUpperCase(),
+                            _slotLabel(l10n, slot),
                             style: theme.textTheme.labelSmall?.copyWith(
                               color: SeraColors.blushPinkDeep,
                               fontWeight: FontWeight.w700,

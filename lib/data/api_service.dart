@@ -526,6 +526,10 @@ class ApiService {
 
     bool forLanguageChange = false,
 
+    List<int> productIds = const [],
+
+    List<String> goals = const [],
+
   }) async {
 
     final l10n = _l10n(languageCode);
@@ -543,6 +547,10 @@ class ApiService {
           'language': languageCode,
 
           'for_language_change': forLanguageChange,
+
+          if (productIds.isNotEmpty) 'product_ids': productIds,
+
+          if (goals.isNotEmpty) 'goals': goals,
 
         },
 

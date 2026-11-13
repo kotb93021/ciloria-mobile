@@ -38,7 +38,22 @@ class OwnedProductsRoutineResultScreen extends StatelessWidget {
               ),
               const SizedBox(height: SeraColors.spacingMd),
             ],
-            OwnedProductsRoutineResultBody(routine: routine),
+            // Free build: missing essentials stay behind the chip only.
+            OwnedProductsRoutineResultBody(
+              routine: routine,
+              autoShowDialog: false,
+            ),
+            const SizedBox(height: SeraColors.spacingLg),
+            FilledButton.icon(
+              key: const Key('owned_products_open_home'),
+              onPressed: () =>
+                  Navigator.of(context).popUntil((route) => route.isFirst),
+              icon: const Icon(Icons.home_outlined),
+              label: Text(l10n.ownedProductsOpenOnHome),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(48),
+              ),
+            ),
           ],
         ),
       ),

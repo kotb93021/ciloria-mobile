@@ -7,6 +7,7 @@ import '../../providers/care_course_provider.dart';
 import '../../utils/chat_context_builders.dart';
 import '../theme.dart';
 import '../widgets/chat_entry_button.dart';
+import 'face_scan_screen.dart';
 import 'owned_products_routine_screen.dart';
 
 class CareCourseScreen extends StatelessWidget {
@@ -213,7 +214,9 @@ class CareCourseScreen extends StatelessWidget {
                 Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (_) => OwnedProductsRoutineScreen(
-                      prefillGoals: course.goalLabels,
+                      prefillGoals: [
+                        for (final area in course.focusAreas) ...area.concerns,
+                      ],
                     ),
                   ),
                 );
@@ -236,6 +239,22 @@ class CareCourseScreen extends StatelessWidget {
               label: l10n.careCourseAskChat,
             ),
             const SizedBox(height: SeraColors.spacingMd),
+            OutlinedButton.icon(
+              key: const Key('care_course_rescan_face'),
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const FaceScanScreen(),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.face_retouching_natural_outlined),
+              label: Text(l10n.careCourseRescanCta),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(48),
+              ),
+            ),
+            const SizedBox(height: SeraColors.spacingSm),
             Text(
               l10n.careCourseRescanReminderNote,
               style: theme.textTheme.bodySmall?.copyWith(

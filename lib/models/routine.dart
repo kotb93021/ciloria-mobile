@@ -157,12 +157,8 @@ class Routine {
   List<String> get morningStepsBrief => _briefSteps(morningSteps);
   List<String> get nightStepsBrief => _briefSteps(nightSteps);
 
-  static List<String> _briefSteps(List<String> steps) {
-    if (steps.length <= 3) {
-      return steps;
-    }
-    return steps.take(3).toList();
-  }
+  /// Step count follows the routine (products routine = her selection).
+  static List<String> _briefSteps(List<String> steps) => steps;
 
   /// Fixed display order for category sections (empty groups omitted by UI).
   static const List<String> categoryDisplayOrder = [

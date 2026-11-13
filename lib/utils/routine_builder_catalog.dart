@@ -69,30 +69,19 @@ String? mapConcernToGoalId(String raw) {
   return null;
 }
 
-/// English fallback look-for hint. Prefer [AppLocalizations.ownedProductsLookForHint].
-String lookForHintForCategory(String key, {required bool isArabic}) {
-  // Arabic UI copy lives in l10n; keep this English-only for non-widget callers.
-  if (isArabic) {
-    // Callers with locale should use AppLocalizations; English is a safe fallback.
+/// Goal ids for builder chips from free-form prefill values (goal ids,
+/// concern codes). Display labels never match and are dropped, so they can
+/// never occupy one of the 3 goal slots.
+List<String> goalIdsFromPrefill(Iterable<String> raw) {
+  final out = <String>[];
+  for (final value in raw) {
+    final v = value.trim();
+    if (v.isEmpty) continue;
+    final id = kRoutineBuilderGeneralGoalIds.contains(v)
+        ? v
+        : mapConcernToGoalId(v);
+    if (id != null && !out.contains(id)) out.add(id);
+    if (out.length >= kRoutineBuilderMaxGoals) break;
   }
-  switch (toCanonicalRoutineCategory(key)) {
-    case 'cleansers_removers':
-      return 'A gentle cleanser that cleans without a tight feel.';
-    case 'toners_mists':
-      return 'A light toner or mist that feels calm after cleansing.';
-    case 'serums_treatments':
-      return 'A serum that clearly supports one focus.';
-    case 'exfoliators':
-      return 'A gentle exfoliant used on spaced evenings.';
-    case 'moisturizers_barrier':
-      return 'A moisturizer that keeps comfort morning and night.';
-    case 'sun_care':
-      return 'A daily sun product that feels comfortable on skin.';
-    case 'eye_care':
-      return 'Light eye care without a heavy feel.';
-    case 'masks_extras':
-      return 'An occasional mask for calm or moisture.';
-    default:
-      return 'A product that fits this category and passed your scan.';
-  }
+  return out;
 }
