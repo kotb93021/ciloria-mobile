@@ -1,5 +1,8 @@
 import '../l10n/app_localizations.dart';
+import '../utils/scan_check.dart';
 import 'ingredient_conflict.dart';
+
+export '../utils/scan_check.dart' show ScanCheckState;
 
 class HarmfulIngredient {
   const HarmfulIngredient({
@@ -240,11 +243,15 @@ class ScanAnalysisResult {
   /// No pass-style score/verdict (identity_only, partial, or unverified).
   bool get hidesScore =>
       isIdentityOnly || ingredientsPartial || isUnverified;
-  bool get isSafe =>
-      !hidesScore &&
-      safetyScore >= 7 &&
-      skinTypeCompatibility &&
-      harmfulIngredients.isEmpty;
+  ScanCheckState get checkState => scanCheckState(
+        noVerdict: hidesScore,
+        safetyScore: safetyScore,
+        skinOk: skinTypeCompatibility,
+        flaggedCount: harmfulIngredients.length,
+      );
+
+  /// Passed her check — see [passesScanCheck].
+  bool get isSafe => passesScanCheck(checkState);
 
   ScanAnalysisResult withGuidance(ScanGuidance guidance) {
     return ScanAnalysisResult(

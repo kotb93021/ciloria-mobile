@@ -1,4 +1,5 @@
 import '../l10n/app_localizations.dart';
+import '../utils/scan_check.dart';
 import '../utils/scan_product_title.dart';
 import 'ingredient_conflict.dart';
 import 'scan_analysis_result.dart';
@@ -44,10 +45,15 @@ class ScanHistoryItem {
   final String displayName;
   final String category;
 
-  bool get isSafe =>
-      safetyScore >= 7 &&
-      skinTypeCompatibility &&
-      harmfulIngredients.isEmpty;
+  ScanCheckState get checkState => scanCheckState(
+        noVerdict: _isNoVerdictTier,
+        safetyScore: safetyScore,
+        skinOk: skinTypeCompatibility,
+        flaggedCount: harmfulIngredients.length,
+      );
+
+  /// Passed her check — see [passesScanCheck].
+  bool get isSafe => passesScanCheck(checkState);
 
   /// Title for list/detail — never an ingredient (PROMPT 41B).
   String titleFor(AppLocalizations l10n) {
