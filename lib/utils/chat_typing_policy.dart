@@ -7,8 +7,7 @@ class ChatTypingPolicy {
   static const Duration minVisible = Duration(seconds: 3);
 
   /// PROMPT 55C — pause between m1 and m2 after the response arrives.
-  /// Stub value (3s) until implementation sets 2.5s — fail-first.
-  static const Duration betweenMessages = Duration(seconds: 3);
+  static const Duration betweenMessages = Duration(milliseconds: 2500);
 
   /// Kept for older call sites; equals [minVisible] (no shorter artificial cap).
   static const Duration maxArtificialHold = Duration(seconds: 3);

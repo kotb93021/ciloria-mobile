@@ -61,7 +61,7 @@ class ChatScreen extends StatefulWidget {
 }
 
 @visibleForTesting
-class ChatScreenState extends State<ChatScreen> {
+class ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   final _composer = TextEditingController();
   final _scroll = ScrollController();
   late final ApiService _api;
@@ -78,7 +78,12 @@ class ChatScreenState extends State<ChatScreen> {
   bool _errorForceExhausted = false;
   Timer? _slowHintTimer;
   Timer? _minVisibleTimer;
+  Timer? _betweenMessagesTimer;
   Completer<void>? _minVisibleCompleter;
+
+  /// PROMPT 55C — m2 waiting to appear after the between-messages pause.
+  String? _pendingM2;
+  int? _pendingM2MessageId;
 
   late ChatContext _activeContext;
   String? _greetingText;
@@ -94,6 +99,7 @@ class ChatScreenState extends State<ChatScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _api = widget.apiService ?? ApiService();
     _activeContext = widget.chatContext.sourceExists
         ? widget.chatContext
@@ -199,10 +205,18 @@ class ChatScreenState extends State<ChatScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _cancelTypingTimers();
     _composer.dispose();
     _scroll.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _flushPendingM2();
+    }
   }
 
   void _cancelTypingTimers() {
@@ -210,11 +224,39 @@ class ChatScreenState extends State<ChatScreen> {
     _slowHintTimer = null;
     _minVisibleTimer?.cancel();
     _minVisibleTimer = null;
+    _betweenMessagesTimer?.cancel();
+    _betweenMessagesTimer = null;
     final min = _minVisibleCompleter;
     _minVisibleCompleter = null;
     if (min != null && !min.isCompleted) {
       min.complete();
     }
+  }
+
+  void _flushPendingM2() {
+    final pending = (_pendingM2 ?? '').trim();
+    if (pending.isEmpty) return;
+    final id = _pendingM2MessageId;
+    _pendingM2 = null;
+    _pendingM2MessageId = null;
+    _betweenMessagesTimer?.cancel();
+    _betweenMessagesTimer = null;
+    if (!mounted) return;
+    setState(() {
+      _showTyping = false;
+      _showSlowHint = false;
+      _sending = false;
+      _messages.add(
+        ChatHistoryMessage(
+          messageId: id ?? 0,
+          role: 'assistant',
+          text: pending,
+          source: _effectiveSource.apiValue,
+          createdAt: DateTime.now(),
+        ),
+      );
+    });
+    _scrollToEnd();
   }
 
   void _beginTypingWait() {
@@ -432,39 +474,88 @@ class ChatScreenState extends State<ChatScreen> {
       );
       if (!mounted) return;
       final result = ChatSendResult.fromJson(resultJson);
-      await _awaitMinVisibleIfNeeded(
-        isCrisis: ChatTypingPolicy.isCrisisKind(result.kind),
-      );
+      final isCrisis = ChatTypingPolicy.isCrisisKind(result.kind);
+      final dual = result.messages.length >= 2 &&
+          result.messages[0].trim().isNotEmpty &&
+          result.messages[1].trim().isNotEmpty;
+      // PROMPT 55C: show m1 as soon as the response arrives (skip the old
+      // full-reply minVisible hold when we have dual messages). Crisis and
+      // single-bubble replies still use the prompt-44 hold.
+      if (!dual) {
+        await _awaitMinVisibleIfNeeded(isCrisis: isCrisis);
+      } else {
+        _cancelTypingTimers();
+      }
       if (!mounted) return;
-      _cancelTypingTimers();
-      setState(() {
-        _showTyping = false;
-        _showSlowHint = false;
-        _sending = false;
-        final idx = _messages.indexWhere((m) => m.localId == localId);
-        if (idx >= 0) {
-          _messages[idx] = _messages[idx].copyWith(
-            messageId: result.messageId ?? 0,
-            delivery: ChatSendDelivery.sent,
+      final idx = _messages.indexWhere((m) => m.localId == localId);
+      if (dual) {
+        final m1 = result.messages[0].trim();
+        final m2 = result.messages[1].trim();
+        setState(() {
+          _showSlowHint = false;
+          if (idx >= 0) {
+            _messages[idx] = _messages[idx].copyWith(
+              messageId: result.messageId ?? 0,
+              delivery: ChatSendDelivery.sent,
+            );
+          }
+          _messages.add(
+            ChatHistoryMessage(
+              messageId: result.messageId ?? 0,
+              role: 'assistant',
+              text: m1,
+              source: _effectiveSource.apiValue,
+              createdAt: DateTime.now(),
+            ),
           );
-        }
-        _messages.add(
-          ChatHistoryMessage(
-            messageId: result.messageId ?? 0,
-            role: 'assistant',
-            text: result.reply,
-            source: _effectiveSource.apiValue,
-            createdAt: DateTime.now(),
-          ),
-        );
-        _status = status.copyWith(
-          allowed: result.remaining > 0,
-          dailyLimit: result.dailyLimit,
-          used: result.dailyLimit - result.remaining,
-          remaining: result.remaining,
-        );
-      });
-      _scrollToEnd();
+          // Keep Send disabled + show typing until m2.
+          _sending = true;
+          _showTyping = true;
+          _pendingM2 = m2;
+          _pendingM2MessageId = result.messageId;
+          _status = status.copyWith(
+            allowed: result.remaining > 0,
+            dailyLimit: result.dailyLimit,
+            used: result.dailyLimit - result.remaining,
+            remaining: result.remaining,
+          );
+        });
+        _scrollToEnd();
+        _betweenMessagesTimer?.cancel();
+        _betweenMessagesTimer = Timer(ChatTypingPolicy.betweenMessages, () {
+          if (!mounted) return;
+          _flushPendingM2();
+        });
+      } else {
+        _cancelTypingTimers();
+        setState(() {
+          _showTyping = false;
+          _showSlowHint = false;
+          _sending = false;
+          if (idx >= 0) {
+            _messages[idx] = _messages[idx].copyWith(
+              messageId: result.messageId ?? 0,
+              delivery: ChatSendDelivery.sent,
+            );
+          }
+          _messages.add(
+            ChatHistoryMessage(
+              messageId: result.messageId ?? 0,
+              role: 'assistant',
+              text: result.reply,
+              source: _effectiveSource.apiValue,
+              createdAt: DateTime.now(),
+            ),
+          );
+          _status = status.copyWith(
+            allowed: result.remaining > 0,
+            dailyLimit: result.dailyLimit,
+            used: result.dailyLimit - result.remaining,
+            remaining: result.remaining,
+          );
+        });
+        _scrollToEnd();
+      }
       await _refreshStatusOnly();
     } on ApiException catch (e) {
       if (!mounted) return;
@@ -480,6 +571,8 @@ class ChatScreenState extends State<ChatScreen> {
     ApiException? error,
   }) {
     _cancelTypingTimers();
+    _pendingM2 = null;
+    _pendingM2MessageId = null;
     setState(() {
       _sending = false;
       _showTyping = false;
@@ -1101,9 +1194,9 @@ class _ComposerBar extends StatelessWidget {
             height: 48,
             child: IconButton(
               tooltip: sendTooltip,
-              // No spinner/loading on send (PROMPT 44) — icon stays; double-send
-              // is ignored in [_send] while a request is in flight.
-              onPressed: onSend,
+              // No spinner/loading on send (PROMPT 44). Disabled while sending
+              // or waiting for m2 (PROMPT 55C).
+              onPressed: sending ? null : onSend,
               style: IconButton.styleFrom(
                 backgroundColor: sending
                     ? SeraColors.blushPinkDeep.withValues(alpha: 0.85)

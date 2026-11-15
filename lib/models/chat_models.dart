@@ -233,7 +233,6 @@ class ChatSendResult {
     this.phase = 'normal',
     this.consumed = true,
     this.kind = 'chat',
-    // PROMPT 55C stub: always empty until dual-message parse is implemented.
     this.messages = const [],
   });
 
@@ -249,6 +248,14 @@ class ChatSendResult {
   final List<String> messages;
 
   factory ChatSendResult.fromJson(Map<String, dynamic> json) {
+    final rawMessages = json['messages'];
+    final parsed = <String>[];
+    if (rawMessages is List) {
+      for (final item in rawMessages) {
+        final text = item.toString().trim();
+        if (text.isNotEmpty) parsed.add(text);
+      }
+    }
     return ChatSendResult(
       reply: (json['reply'] ?? '').toString(),
       remaining: (json['remaining'] as num?)?.toInt() ?? 0,
@@ -257,8 +264,7 @@ class ChatSendResult {
       phase: (json['phase'] ?? 'normal').toString(),
       consumed: json['consumed'] != false,
       kind: (json['kind'] ?? 'chat').toString(),
-      // Stub: ignore json['messages'] so fail-first parse test stays red.
-      messages: const [],
+      messages: parsed,
     );
   }
 }

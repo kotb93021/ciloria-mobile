@@ -16,15 +16,10 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeApi extends ApiService {
-  _FakeApi({
-    this.reply = 'Hello.\n\nWant a tip?',
-    this.messages = const ['Hello.', 'Want a tip?'],
-    this.history = const [],
-  }) : super(dio: Dio(BaseOptions(baseUrl: 'http://localhost')));
+  _FakeApi() : super(dio: Dio(BaseOptions(baseUrl: 'http://localhost')));
 
-  final String reply;
-  final List<String> messages;
-  final List<Map<String, dynamic>> history;
+  final String reply = 'Hello.\n\nWant a tip?';
+  final List<String> messages = const ['Hello.', 'Want a tip?'];
 
   @override
   Future<Map<String, dynamic>> sendChatMessage({
@@ -70,7 +65,7 @@ class _FakeApi extends ApiService {
     String languageCode = 'ar',
     int limit = 50,
   }) async =>
-      history;
+      const [];
 
   @override
   Future<bool> fetchEmailVerified({

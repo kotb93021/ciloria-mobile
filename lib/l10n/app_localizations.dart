@@ -3208,8 +3208,8 @@ class AppLocalizations {
       : 'Couldn’t load previous chat.';
 
   String get chatTypingIndicatorLabel => isArabic
-      ? 'سيلوريا بتجهّز رد…'
-      : 'Ciloria is composing a reply…';
+      ? 'سيلوريا بتكتب…'
+      : 'Ciloria is typing…';
 
   String get chatTypingSlowHint => isArabic
       ? 'الرد بياخد وقت أطول من المعتاد — لسه بنجهّزه.'

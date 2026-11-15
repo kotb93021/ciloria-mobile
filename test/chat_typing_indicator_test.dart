@@ -268,7 +268,7 @@ void main() {
     final api = DelayedFakeChatApi(delay: const Duration(seconds: 2));
     await _pumpChat(tester, api: api, locale: const Locale('ar'));
     await _send(tester, 'مرحبا', tooltip: 'إرسال');
-    expect(find.bySemanticsLabel('سيلوريا بتجهّز رد…'), findsOneWidget);
+    expect(find.bySemanticsLabel('سيلوريا بتكتب…'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
     await _flushPending(tester);
   });
