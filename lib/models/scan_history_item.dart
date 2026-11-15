@@ -24,6 +24,7 @@ class ScanHistoryItem {
     this.productName = '',
     this.displayName = '',
     this.category = 'unknown',
+    this.personalTriggerMatches = const [],
   });
 
   final int scanId;
@@ -45,11 +46,17 @@ class ScanHistoryItem {
   final String displayName;
   final String category;
 
+  /// PROMPT 55A — only present when the server stored/returned them.
+  final List<PersonalTriggerMatch> personalTriggerMatches;
+
   ScanCheckState get checkState => scanCheckState(
         noVerdict: _isNoVerdictTier,
         safetyScore: safetyScore,
         skinOk: skinTypeCompatibility,
-        flaggedCount: harmfulIngredients.length,
+        flaggedCount: scanFlaggedCount(
+          harmfulCount: harmfulIngredients.length,
+          personalTriggerMatchCount: personalTriggerMatches.length,
+        ),
       );
 
   /// Passed her check — see [passesScanCheck].
@@ -139,6 +146,8 @@ class ScanHistoryItem {
       productName: productName,
       displayName: displayName.isNotEmpty ? displayName : label,
       category: category,
+      personalTriggerMatches:
+          PersonalTriggerMatch.listFromJson(json['personal_trigger_matches']),
     );
   }
 
@@ -206,6 +215,7 @@ class ScanHistoryItem {
       productName: productName ?? this.productName,
       displayName: displayName ?? this.displayName,
       category: category ?? this.category,
+      personalTriggerMatches: personalTriggerMatches,
     );
   }
 
@@ -237,6 +247,7 @@ class ScanHistoryItem {
       ingredientConflicts: ingredientConflicts,
       detectedBrand: brand,
       detectedProductName: productName,
+      personalTriggerMatches: personalTriggerMatches,
     );
   }
 }

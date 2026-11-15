@@ -11,7 +11,33 @@ import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 import '../models/ingredient_conflict.dart';
 import '../models/points_models.dart';
+import '../models/sensitivity_choice.dart';
 import '../utils/api_error_l10n.dart';
+
+/// PATCH /profile/skin-attributes body. PROMPT 55A: when a sensitivity mode
+/// is given, it (and its triggers + derived legacy level) wins; otherwise
+/// only the legacy level is sent (additive — old servers keep working).
+@visibleForTesting
+Map<String, dynamic> skinAttributesPayload({
+  required String skinType,
+  required String sensitivityLevel,
+  String? sensitivityMode,
+  List<String>? sensitivityTriggers,
+}) {
+  final body = <String, dynamic>{
+    'skin_type': skinType,
+    'sensitivity_level': sensitivityLevel,
+  };
+  if (sensitivityMode != null) {
+    body.addAll(
+      sensitivityPayload(
+        mode: sensitivityMode,
+        triggers: sensitivityTriggers ?? const [],
+      ),
+    );
+  }
+  return body;
+}
 
 
 
@@ -1271,16 +1297,20 @@ class ApiService {
     required String token,
     required String skinType,
     required String sensitivityLevel,
+    String? sensitivityMode,
+    List<String>? sensitivityTriggers,
     String languageCode = 'ar',
   }) async {
     final l10n = _l10n(languageCode);
     try {
       final response = await _dio.patch<Map<String, dynamic>>(
         '/profile/skin-attributes',
-        data: {
-          'skin_type': skinType,
-          'sensitivity_level': sensitivityLevel,
-        },
+        data: skinAttributesPayload(
+          skinType: skinType,
+          sensitivityLevel: sensitivityLevel,
+          sensitivityMode: sensitivityMode,
+          sensitivityTriggers: sensitivityTriggers,
+        ),
         options: _authOptions(token),
       );
       final data = response.data;

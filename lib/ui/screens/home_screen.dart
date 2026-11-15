@@ -39,6 +39,7 @@ import '../widgets/routine_checklist_section.dart';
 import '../widgets/chat_entry_button.dart';
 import '../widgets/home_quick_actions.dart';
 import '../widgets/care_course_home_card.dart';
+import '../widgets/sensitivity_new_choice_card.dart';
 import '../../models/chat_context.dart';
 import '../../models/chat_models.dart';
 import '../../providers/care_course_provider.dart';
@@ -622,6 +623,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       child: SizedBox(height: SeraColors.spacingSm + 4),
                     ),
                     const SliverToBoxAdapter(child: CareCourseHomeCard()),
+                    const SliverToBoxAdapter(
+                      child: SensitivityNewChoiceCard(),
+                    ),
                     SliverToBoxAdapter(
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(

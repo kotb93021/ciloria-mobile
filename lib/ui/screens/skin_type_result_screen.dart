@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../models/sensitivity_choice.dart';
 import '../../models/skin_type_result.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/language_provider.dart';
@@ -36,12 +37,21 @@ class _SkinTypeResultScreenState extends State<SkinTypeResultScreen> {
     setState(() => _saving = true);
     final languageCode = context.read<LanguageProvider>().locale.languageCode;
     final l10n = context.l10n;
-    final ok = await context.read<ProfileProvider>().updateSkinAttributes(
-          token: token,
-          skinType: widget.result.skinType,
-          sensitivityLevel: widget.result.sensitivityLevel,
-          languageCode: languageCode,
-        );
+    // PROMPT 55A: the quiz maps to all / none only (high => all).
+    final mode = sensitivityModeFromQuizLevel(widget.result.sensitivityLevel);
+    final profileProvider = context.read<ProfileProvider>();
+    final userId = context.read<AuthProvider>().userId;
+    final ok = await profileProvider.updateSkinAttributes(
+      token: token,
+      skinType: widget.result.skinType,
+      sensitivityLevel: legacySensitivityLevelForMode(mode),
+      sensitivityMode: mode,
+      sensitivityTriggers: const [],
+      languageCode: languageCode,
+    );
+    if (ok) {
+      await profileProvider.markSensitivityChoiceMade(userId);
+    }
     if (!mounted) {
       return;
     }
@@ -74,7 +84,11 @@ class _SkinTypeResultScreenState extends State<SkinTypeResultScreen> {
     final previousType = _norm(profile?['skin_type']?.toString());
     final previousSens = _norm(profile?['sensitivity_level']?.toString());
     final newType = _norm(result.skinType);
-    final newSens = _norm(result.sensitivityLevel);
+    // PROMPT 55A: what actually gets saved (all => high, otherwise low).
+    final savedLevel = legacySensitivityLevelForMode(
+      sensitivityModeFromQuizLevel(result.sensitivityLevel),
+    );
+    final newSens = _norm(savedLevel);
     final hasPrevious = previousType.isNotEmpty;
     final differs = hasPrevious &&
         (previousType != newType ||
@@ -144,8 +158,7 @@ class _SkinTypeResultScreenState extends State<SkinTypeResultScreen> {
                         const SizedBox(height: SeraColors.spacingSm),
                         _ResultRow(
                           label: l10n.profileSensitivityTitle,
-                          value:
-                              l10n.sensitivityLabel(result.sensitivityLevel),
+                          value: l10n.sensitivityLabel(savedLevel),
                         ),
                         if (result.source == 'visual' &&
                             result.confidence > 0) ...[
@@ -201,9 +214,7 @@ class _SkinTypeResultScreenState extends State<SkinTypeResultScreen> {
                                 Text(
                                   l10n.skinTypeCompareNew(
                                     l10n.skinTypeShort(result.skinType),
-                                    l10n.sensitivityLabel(
-                                      result.sensitivityLevel,
-                                    ),
+                                    l10n.sensitivityLabel(savedLevel),
                                   ),
                                   style: theme.textTheme.bodyMedium?.copyWith(
                                     color: SeraColors.sageGreenDeep,

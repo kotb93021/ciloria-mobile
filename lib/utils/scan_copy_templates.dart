@@ -1,5 +1,6 @@
 import '../l10n/app_localizations.dart';
 import '../models/scan_analysis_result.dart';
+import 'scan_check.dart';
 
 /// Tip branch driven by the first concerning ingredient (client-side only).
 enum FlagTipCategory {
@@ -25,14 +26,18 @@ abstract final class ScanCopyTemplates {
     }
 
     final score = result.safetyScore;
-    final harmfulCount = result.harmfulIngredients.length;
+    final harmfulCount = scanFlaggedCount(
+      harmfulCount: result.harmfulIngredients.length,
+      personalTriggerMatchCount: result.personalTriggerMatches.length,
+    );
     final fits = result.skinTypeCompatibility;
     final skin = _skinLabel(l10n, skinType);
-    final topFlag = result.harmfulIngredients.isEmpty
-        ? ''
-        : result.harmfulIngredients.first.name
-            .trim()
-            .replaceAll(RegExp(r'\.+$'), '');
+    final topFlagRaw = result.harmfulIngredients.isNotEmpty
+        ? result.harmfulIngredients.first.name
+        : (result.personalTriggerMatches.isNotEmpty
+            ? result.personalTriggerMatches.first.ingredient
+            : '');
+    final topFlag = topFlagRaw.trim().replaceAll(RegExp(r'\.+$'), '');
 
     if (result.isSafe) {
       return l10n.scanTemplateVerdictSafe(score, skin);

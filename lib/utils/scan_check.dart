@@ -28,6 +28,21 @@ const int kScanCheckAmberMinScore = 5;
 /// change: add [ScanCheckState.amber] here.
 const Set<ScanCheckState> kScanCheckPassingStates = {ScanCheckState.passed};
 
+/// PROMPT 55A — how many flags count against the pass rule.
+///
+/// A personal trigger match (an ingredient she told us bothers her skin) is
+/// always a flag. The server normally also lists it under
+/// `harmful_ingredients`, so the two lists overlap: only the larger one is
+/// used, which keeps the count honest without double counting. The rule
+/// itself (`flaggedCount > 0 => notPassed`) stays in [scanCheckState].
+int scanFlaggedCount({
+  required int harmfulCount,
+  required int personalTriggerMatchCount,
+}) =>
+    harmfulCount >= personalTriggerMatchCount
+        ? harmfulCount
+        : personalTriggerMatchCount;
+
 ScanCheckState scanCheckState({
   required bool noVerdict,
   required int safetyScore,

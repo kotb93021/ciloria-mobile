@@ -26,6 +26,7 @@ import '../widgets/routine_notifications_toggle.dart';
 import 'my_points_screen.dart';
 import 'rewards_screen.dart';
 import 'scan_history_screen.dart';
+import 'sensitivity_edit_screen.dart';
 import 'subscription_screen.dart';
 import 'support_screen.dart';
 
@@ -185,9 +186,19 @@ class ProfileScreen extends StatelessWidget {
                 colorScheme: colorScheme,
                 emoji: '🛡️',
                 title: l10n.profileSensitivityTitle,
-                value: l10n.sensitivityLabel(
-                  profile?['sensitivity_level']?.toString(),
+                // PROMPT 55A: one-line summary of mode (+ triggers).
+                value: l10n.sensitivitySummary(
+                  profileProvider.sensitivityMode,
+                  profileProvider.sensitivityTriggers,
                 ),
+                cardKey: const Key('profile_sensitivity_card'),
+                onTap: profile == null
+                    ? null
+                    : () => Navigator.of(context).push<bool>(
+                          MaterialPageRoute<bool>(
+                            builder: (_) => const SensitivityEditScreen(),
+                          ),
+                        ),
               ),
 
               const SizedBox(height: SeraColors.spacingMd),
@@ -337,8 +348,11 @@ class ProfileScreen extends StatelessWidget {
     required String emoji,
     required String title,
     required String value,
+    Key? cardKey,
+    VoidCallback? onTap,
   }) {
-    return Container(
+    final card = Container(
+      key: cardKey,
       padding: const EdgeInsets.symmetric(
         horizontal: SeraColors.spacingMd,
         vertical: SeraColors.spacingSm + 6,
@@ -371,8 +385,18 @@ class ProfileScreen extends StatelessWidget {
               ],
             ),
           ),
+          if (onTap != null)
+            const Icon(Icons.chevron_right_rounded),
         ],
       ),
+    );
+    if (onTap == null) {
+      return card;
+    }
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(SeraColors.radiusMd),
+      child: card,
     );
   }
 

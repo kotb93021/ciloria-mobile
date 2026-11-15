@@ -157,6 +157,38 @@ class ScanReportBody extends StatelessWidget {
     ];
   }
 
+  Widget _avoidRow({
+    required ThemeData theme,
+    required SeraThemeExtension sera,
+    required String name,
+    required String detail,
+    Key? rowKey,
+  }) {
+    return Container(
+      key: rowKey,
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: SeraColors.spacingSm),
+      padding: const EdgeInsets.all(SeraColors.spacingSm + 2),
+      decoration: BoxDecoration(
+        color: sera.warningRedBg,
+        borderRadius: BorderRadius.circular(SeraColors.radiusSm),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            name,
+            style: theme.textTheme.titleMedium?.copyWith(
+              color: sera.warningRedText,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(detail, style: theme.textTheme.bodySmall),
+        ],
+      ),
+    );
+  }
+
   List<Widget> _reportChildren(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
@@ -165,6 +197,7 @@ class ScanReportBody extends StatelessWidget {
     final isVip = context.watch<ProfileProvider>().isVip;
     final isSafe = result.isSafe;
     final harmful = result.harmfulIngredients;
+    final triggerMatches = result.personalTriggerMatches;
     final hasConflicts = result.ingredientConflicts.isNotEmpty;
     final verdict = ScanCopyTemplates.verdictText(
       l10n,
@@ -233,36 +266,38 @@ class ScanReportBody extends StatelessWidget {
         ),
       ],
       const SizedBox(height: SeraColors.spacingSm + 2),
-      if (harmful.isNotEmpty)
+      if (harmful.isNotEmpty || triggerMatches.isNotEmpty)
         ScanReportSectionCard(
           key: const Key('scan_avoid_card'),
           title: l10n.scanAvoidTitle,
           icon: Icons.warning_amber_rounded,
           child: Column(
-            children: harmful.map((item) {
-              return Container(
-                width: double.infinity,
-                margin: const EdgeInsets.only(bottom: SeraColors.spacingSm),
-                padding: const EdgeInsets.all(SeraColors.spacingSm + 2),
-                decoration: BoxDecoration(
-                  color: sera.warningRedBg,
-                  borderRadius: BorderRadius.circular(SeraColors.radiusSm),
+            children: [
+              for (final item in harmful)
+                _avoidRow(
+                  theme: theme,
+                  sera: sera,
+                  name: item.name,
+                  // PROMPT 55A: a flagged ingredient she told us bothers her
+                  // skin is explained in her own terms.
+                  detail: triggerMatches.any((m) => m.matchesName(item.name))
+                      ? l10n.scanPersonalTriggerMatch(item.name)
+                      : item.reason,
+                  rowKey: triggerMatches.any((m) => m.matchesName(item.name))
+                      ? const Key('scan_personal_trigger_row')
+                      : null,
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      item.name,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        color: sera.warningRedText,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(item.reason, style: theme.textTheme.bodySmall),
-                  ],
-                ),
-              );
-            }).toList(),
+              // Matches the server did not also list as harmful.
+              for (final match in triggerMatches)
+                if (!harmful.any((h) => match.matchesName(h.name)))
+                  _avoidRow(
+                    theme: theme,
+                    sera: sera,
+                    name: match.ingredient,
+                    detail: l10n.scanPersonalTriggerMatch(match.ingredient),
+                    rowKey: const Key('scan_personal_trigger_row'),
+                  ),
+            ],
           ),
         )
       else

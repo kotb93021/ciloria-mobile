@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/api_service.dart';
 import '../l10n/app_localizations.dart';
+import '../models/sensitivity_choice.dart';
 import '../models/subscription_tier.dart';
 
 class ProfileProvider extends ChangeNotifier {
@@ -94,6 +95,60 @@ class ProfileProvider extends ChangeNotifier {
     if (raw == null) return true;
     final s = raw.toString().trim().toLowerCase();
     return s != 'false' && s != '0' && s != 'no' && s != 'off';
+  }
+
+  // ---- PROMPT 55A: sensitivity mode + one-time Home card ----
+
+  static String _sensitivityCardKey(String userId) =>
+      'sensitivity_card_seen_$userId';
+
+  /// Hidden until [loadSensitivityCardState] has read the stored flag.
+  bool _sensitivityCardSeen = true;
+  String? _sensitivityCardUserId;
+
+  /// `none` | `all` | `specific` (derived from the legacy level when the
+  /// server has not sent a mode yet); null while there is no profile.
+  String? get sensitivityMode => sensitivityModeFromProfile(_profile);
+
+  List<String> get sensitivityTriggers =>
+      sensitivityTriggersFromProfile(_profile);
+
+  /// One-time card: mode == all and she has not dismissed it / chosen yet.
+  bool get showSensitivityCard =>
+      !_sensitivityCardSeen && sensitivityMode == kSensitivityModeAll;
+
+  Future<void> loadSensitivityCardState(String? userId) async {
+    if (userId == null || userId.isEmpty) {
+      return;
+    }
+    if (_sensitivityCardUserId == userId) {
+      return;
+    }
+    final prefs = await SharedPreferences.getInstance();
+    _sensitivityCardUserId = userId;
+    _sensitivityCardSeen = prefs.getBool(_sensitivityCardKey(userId)) ?? false;
+    notifyListeners();
+  }
+
+  /// The "Not now" button — never show the card again.
+  Future<void> dismissSensitivityCard() => _persistSensitivityCardSeen(
+        _sensitivityCardUserId ?? _userId,
+      );
+
+  /// Called after she saves a choice (onboarding / edit screen): the card is
+  /// irrelevant from then on, whatever she picked.
+  Future<void> markSensitivityChoiceMade(String? userId) =>
+      _persistSensitivityCardSeen(userId ?? _sensitivityCardUserId ?? _userId);
+
+  Future<void> _persistSensitivityCardSeen(String? userId) async {
+    _sensitivityCardSeen = true;
+    notifyListeners();
+    if (userId == null || userId.isEmpty) {
+      return;
+    }
+    _sensitivityCardUserId = userId;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_sensitivityCardKey(userId), true);
   }
 
   SubscriptionTier get _effectiveTier {
@@ -229,6 +284,8 @@ class ProfileProvider extends ChangeNotifier {
     required String token,
     required String skinType,
     required String sensitivityLevel,
+    String? sensitivityMode,
+    List<String>? sensitivityTriggers,
     String languageCode = 'ar',
   }) async {
     final l10n = AppLocalizations(Locale(languageCode));
@@ -241,6 +298,8 @@ class ProfileProvider extends ChangeNotifier {
         token: token,
         skinType: skinType,
         sensitivityLevel: sensitivityLevel,
+        sensitivityMode: sensitivityMode,
+        sensitivityTriggers: sensitivityTriggers,
         languageCode: languageCode,
       );
       _profile = _normalizeProfile(response);
@@ -423,6 +482,8 @@ class ProfileProvider extends ChangeNotifier {
     _errorStatusCode = null;
     _profile = null;
     _userId = null;
+    _sensitivityCardSeen = true;
+    _sensitivityCardUserId = null;
     _subscriptionTier = SubscriptionTier.free;
     _subscriptionExpiresAt = null;
     _freeScansUsed = 0;

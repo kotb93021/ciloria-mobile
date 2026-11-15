@@ -225,12 +225,16 @@ Future<void> pumpHome(
   List<ScanHistoryItem> history = const [],
   CareCourse? careCourse,
   TreatmentCourse? treatmentCourse,
+  // PROMPT 55A: seeded profile provider + extra mock prefs (additive).
+  ProfileProvider? profileProvider,
+  Map<String, Object> extraPrefs = const {},
 }) async {
   SharedPreferences.setMockInitialValues({
     'home_showcase_seen_v2': true,
     'app_locale_code': locale,
     'app_language': locale,
     'language_chosen': true,
+    ...extraPrefs,
   });
   final language = LanguageProvider();
   await language.setLocale(Locale(locale));
@@ -246,7 +250,7 @@ Future<void> pumpHome(
         ChangeNotifierProvider<LanguageProvider>.value(value: language),
         ChangeNotifierProvider<AuthProvider>(create: (_) => HomeSeededAuth()),
         ChangeNotifierProvider<ProfileProvider>(
-          create: (_) => ProfileProvider(),
+          create: (_) => profileProvider ?? ProfileProvider(),
         ),
         ChangeNotifierProvider<ScanProvider>(create: (_) => ScanProvider()),
         ChangeNotifierProvider<RoutineProvider>(

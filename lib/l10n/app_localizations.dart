@@ -1240,17 +1240,108 @@ class AppLocalizations {
       ? 'هذه البيانات تساعدنا على ربط العناية بمراحل دورتكِ.'
       : 'This helps us align skincare tips with your cycle phases.';
 
-  String get onboardingSensitiveYes => isArabic ? 'نعم' : 'Yes';
+  // ---- PROMPT 55A: sensitivity — 3 modes + trigger list ----
 
-  String get onboardingSensitiveYesSub => isArabic
-      ? 'تظهر احمراراً أو تهيجاً بسهولة'
+  String get sensitivityAllTitle =>
+      isArabic ? 'أيوه، بشرتي حساسة' : 'Yes, my skin is sensitive';
+
+  String get sensitivityAllSub => isArabic
+      ? 'بتحمّر أو بتتهيّج بسهولة مع أغلب المنتجات'
       : 'I get redness or irritation easily';
 
-  String get onboardingSensitiveNo => isArabic ? 'لا' : 'No';
+  String get sensitivityNoneTitle =>
+      isArabic ? 'لأ، مش حساسة' : "No, it isn't";
 
-  String get onboardingSensitiveNoSub => isArabic
-      ? 'بشرتي تتحمل معظم المنتجات'
+  String get sensitivityNoneSub => isArabic
+      ? 'بشرتي بتتحمّل أغلب المنتجات'
       : 'My skin tolerates most products';
+
+  String get sensitivitySpecificTitle =>
+      isArabic ? 'حساسة من حاجات معيّنة بس' : 'Only to certain ingredients';
+
+  String get sensitivitySpecificSub => isArabic
+      ? 'في مكوّنات أو منتجات معيّنة بتضايقني'
+      : 'Specific ingredients bother me';
+
+  String get sensitivityTriggersTitle =>
+      isArabic ? 'إيه اللي بيضايق بشرتك؟' : 'What bothers your skin?';
+
+  String get sensitivityTriggersSubtitle => isArabic
+      ? 'اختاري كل اللي ينطبق — هنراعيه في كل فحص.'
+      : "Pick all that apply — we'll watch for them in every scan.";
+
+  /// Full chip label for a trigger code (fragrance, vitamin_c, retinoids,
+  /// acids, essential_oils).
+  String sensitivityTriggerLabel(String code) => switch (code) {
+        'fragrance' =>
+          isArabic ? 'العطور (Parfum / Fragrance)' : 'Fragrance / parfum',
+        'vitamin_c' => isArabic ? 'فيتامين C' : 'Vitamin C',
+        'retinoids' => isArabic ? 'الريتينول' : 'Retinol',
+        'acids' => isArabic
+            ? 'أحماض التقشير (AHA/BHA)'
+            : 'Exfoliating acids (AHA/BHA)',
+        'essential_oils' => isArabic ? 'الزيوت العطرية' : 'Essential oils',
+        _ => code,
+      };
+
+  /// Short name used in the one-line profile summary.
+  String sensitivityTriggerShort(String code) => switch (code) {
+        'fragrance' => isArabic ? 'العطور' : 'Fragrance',
+        'vitamin_c' => isArabic ? 'فيتامين C' : 'Vitamin C',
+        'retinoids' => isArabic ? 'الريتينول' : 'Retinol',
+        'acids' => isArabic ? 'أحماض التقشير' : 'Exfoliating acids',
+        'essential_oils' => isArabic ? 'الزيوت العطرية' : 'Essential oils',
+        _ => code,
+      };
+
+  /// One-line summary on the profile page.
+  String sensitivitySummary(String? mode, List<String> triggers) {
+    switch (mode) {
+      case 'all':
+        return isArabic ? 'حساسة لأغلب المنتجات' : 'Sensitive to most products';
+      case 'none':
+        return isArabic ? 'مش حساسة' : 'Not sensitive';
+      case 'specific':
+        final names = triggers.map(sensitivityTriggerShort).join(
+              isArabic ? '، ' : ', ',
+            );
+        if (names.isEmpty) {
+          return isArabic
+              ? 'حساسة من حاجات معيّنة'
+              : 'Sensitive to certain ingredients';
+        }
+        return isArabic ? 'حساسة من: $names' : 'Sensitive to: $names';
+      default:
+        return unspecified;
+    }
+  }
+
+  String get sensitivityEditTitle =>
+      isArabic ? 'حساسية بشرتك' : 'Your skin sensitivity';
+
+  String get sensitivityEditSave => isArabic ? 'حفظ اختيارك' : 'Save my choice';
+
+  String get sensitivityEditSaved =>
+      isArabic ? 'اتحفظ اختيارك.' : 'Your choice was saved.';
+
+  String get sensitivityEditSaveFailed => isArabic
+      ? 'مقدرناش نحفظ اختيارك. جرّبي تاني.'
+      : "We couldn't save your choice. Please try again.";
+
+  String get homeSensitivityCardBody => isArabic
+      ? 'في اختيار جديد لحساسية بشرتك. لو حساسة من حاجات معيّنة بس، قولي لنا إيه هي عشان نفحص منتجاتك بدقة أكتر.'
+      : "There's a new choice for your skin sensitivity. If your skin only reacts to certain things, tell us which ones so we can check your products more accurately.";
+
+  String get homeSensitivityCardEdit =>
+      isArabic ? 'عدّلي اختيارك' : 'Edit my choice';
+
+  String get homeSensitivityCardLater =>
+      isArabic ? 'مش دلوقتي' : 'Not now';
+
+  /// Scan report: ingredient that matches one of her chosen triggers.
+  String scanPersonalTriggerMatch(String name) => isArabic
+      ? 'فيه $name — إنتي حددتي إنه بيضايق بشرتك.'
+      : 'Contains $name — you told us it bothers your skin.';
 
   String get onboardingCycleLengthLabel =>
       isArabic ? 'مدة الدورة (يوم)' : 'Cycle length (days)';

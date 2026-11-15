@@ -10,8 +10,10 @@ import '../../providers/language_provider.dart';
 import '../../providers/points_provider.dart';
 import '../../providers/profile_provider.dart';
 import '../../l10n/app_localizations.dart';
+import '../../models/sensitivity_choice.dart';
 import '../../models/skin_type_result.dart';
 import '../theme.dart';
+import '../widgets/sensitivity_widgets.dart';
 import '../widgets/sera_snackbar.dart';
 import 'skin_type_choice_screen.dart';
 
@@ -29,7 +31,25 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   String? _selectedSkinType;
 
-  bool? _isSensitive;
+  /// PROMPT 55A — none | all | specific (null until she picks).
+  String? _sensitivityMode;
+
+  /// Kept when she goes Back, but only sent when mode == specific.
+  final Set<String> _sensitivityTriggers = {};
+
+  /// Logical steps. The trigger screen only exists for "specific".
+  List<_OnboardingStep> get _steps => [
+        _OnboardingStep.skin,
+        _OnboardingStep.sensitivity,
+        if (_sensitivityMode == kSensitivityModeSpecific)
+          _OnboardingStep.triggers,
+        _OnboardingStep.age,
+        _OnboardingStep.cycle,
+      ];
+
+  _OnboardingStep get _step => _steps[_currentStep.clamp(0, _steps.length - 1)];
+
+  bool get _isLastStep => _currentStep >= _steps.length - 1;
 
   DateTime? _birthDate;
 
@@ -108,25 +128,32 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   void _handleNext() {
-    if (_currentStep == 0 && _selectedSkinType == null) {
+    final step = _step;
+
+    if (step == _OnboardingStep.skin && _selectedSkinType == null) {
       SeraSnackBar.showInfo(context, context.l10n.onboardingPickAnswer);
 
       return;
     }
 
-    if (_currentStep == 1 && _isSensitive == null) {
+    if (step == _OnboardingStep.sensitivity && _sensitivityMode == null) {
       SeraSnackBar.showInfo(context, context.l10n.onboardingPickAnswer);
 
       return;
     }
 
-    if (_currentStep == 2 && _birthDate == null) {
+    if (step == _OnboardingStep.triggers && _sensitivityTriggers.isEmpty) {
+      // The Next button is disabled in this case; guard anyway.
+      return;
+    }
+
+    if (step == _OnboardingStep.age && _birthDate == null) {
       SeraSnackBar.showInfo(context, context.l10n.onboardingBirthDateRequired);
 
       return;
     }
 
-    if (_currentStep < 3) {
+    if (!_isLastStep) {
       _goToStep(_currentStep + 1);
 
       return;
@@ -182,7 +209,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         'skin_type': _selectedSkinType == 'not_sure'
             ? 'combination'
             : _selectedSkinType!,
-        'sensitivity_level': _isSensitive! ? 'high' : 'low',
+        // PROMPT 55A: mode + triggers + derived legacy level.
+        ...sensitivityPayload(
+          mode: _sensitivityMode!,
+          triggers: _sensitivityTriggers,
+        ),
         'birth_date': _formatDate(_birthDate!),
         'cycle_length': cycleLength,
         'period_length': periodLength,
@@ -191,15 +222,22 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
 
     if (success && mounted) {
+      // She made the choice here — the one-time Home card is not for her.
+      await profileProvider.markSensitivityChoiceMade(authProvider.userId);
+      if (!mounted) return;
       final languageCode = context.read<LanguageProvider>().locale.languageCode;
       final firstName = context.read<AuthProvider>().displayFirstName;
       final points = context.read<PointsProvider>();
-      await NotificationService.instance.scheduleBirthdayReminder(
-        birthDate: _birthDate!,
-        languageCode: languageCode,
-        firstName: firstName,
-        countryCode: authProvider.countryCode,
-      );
+      try {
+        await NotificationService.instance.scheduleBirthdayReminder(
+          birthDate: _birthDate!,
+          languageCode: languageCode,
+          firstName: firstName,
+          countryCode: authProvider.countryCode,
+        );
+      } catch (_) {
+        // A reminder that cannot be scheduled must not block onboarding.
+      }
       final uid = authProvider.userId;
       if (uid != null) {
         await points.bootstrap(token: token, userId: uid);
@@ -235,33 +273,39 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   String _stepTitle(AppLocalizations l10n) {
-    switch (_currentStep) {
-      case 0:
+    switch (_step) {
+      case _OnboardingStep.skin:
         return l10n.onboardingStepSkinTitle;
 
-      case 1:
+      case _OnboardingStep.sensitivity:
         return l10n.onboardingStepSensitivityTitle;
 
-      case 2:
+      case _OnboardingStep.triggers:
+        return l10n.sensitivityTriggersTitle;
+
+      case _OnboardingStep.age:
         return l10n.onboardingStepAgeTitle;
 
-      default:
+      case _OnboardingStep.cycle:
         return l10n.onboardingStepCycleTitle;
     }
   }
 
   String _stepSubtitle(AppLocalizations l10n) {
-    switch (_currentStep) {
-      case 0:
+    switch (_step) {
+      case _OnboardingStep.skin:
         return l10n.onboardingStepSkinSubtitle;
 
-      case 1:
+      case _OnboardingStep.sensitivity:
         return l10n.onboardingStepSensitivitySubtitle;
 
-      case 2:
+      case _OnboardingStep.triggers:
+        return l10n.sensitivityTriggersSubtitle;
+
+      case _OnboardingStep.age:
         return l10n.onboardingStepAgeSubtitle;
 
-      default:
+      case _OnboardingStep.cycle:
         return l10n.onboardingStepCycleSubtitle;
     }
   }
@@ -295,13 +339,18 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 onPageChanged: (index) => setState(() => _currentStep = index),
 
                 children: [
-                  _buildSkinTypeStep(theme, colorScheme, ciloria, l10n),
-
-                  _buildSensitivityStep(theme, colorScheme, ciloria, l10n),
-
-                  _buildAgeStep(theme, colorScheme, ciloria, l10n),
-
-                  _buildCycleStep(theme, colorScheme, l10n),
+                  for (final step in _steps)
+                    switch (step) {
+                      _OnboardingStep.skin =>
+                        _buildSkinTypeStep(theme, colorScheme, ciloria, l10n),
+                      _OnboardingStep.sensitivity =>
+                        _buildSensitivityStep(),
+                      _OnboardingStep.triggers => _buildTriggersStep(),
+                      _OnboardingStep.age =>
+                        _buildAgeStep(theme, colorScheme, ciloria, l10n),
+                      _OnboardingStep.cycle =>
+                        _buildCycleStep(theme, colorScheme, l10n),
+                    },
                 ],
               ),
             ),
@@ -328,14 +377,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       child: Column(
         children: [
           Row(
-            children: List.generate(4, (index) {
+            children: List.generate(_steps.length, (index) {
               final isActive = index <= _currentStep;
 
               return Expanded(
                 child: AnimatedContainer(
+                  key: Key('onboarding_progress_$index'),
                   duration: const Duration(milliseconds: 250),
 
-                  margin: EdgeInsetsDirectional.only(end: index == 3 ? 0 : 8),
+                  margin: EdgeInsetsDirectional.only(
+                    end: index == _steps.length - 1 ? 0 : 8,
+                  ),
 
                   height: 6,
 
@@ -497,127 +549,37 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     }
     setState(() {
       _selectedSkinType = result.skinType;
-      final sens = result.sensitivityLevel.trim().toLowerCase();
-      if (sens == 'high' || sens == 'sensitive') {
-        _isSensitive = true;
-      } else if (sens == 'low' || sens == 'normal') {
-        _isSensitive = false;
-      }
+      // PROMPT 55A: the quiz maps to all / none only (high => all).
+      _sensitivityMode = sensitivityModeFromQuizLevel(result.sensitivityLevel);
     });
   }
 
-  Widget _buildSensitivityStep(
-    ThemeData theme,
-
-    ColorScheme colorScheme,
-
-    SeraThemeExtension ciloria,
-
-    AppLocalizations l10n,
-  ) {
-    return Padding(
+  Widget _buildSensitivityStep() {
+    return ListView(
       padding: const EdgeInsets.symmetric(horizontal: SeraColors.spacingLg),
-
-      child: Column(
-        children: [
-          _buildChoiceCard(
-            theme: theme,
-
-            colorScheme: colorScheme,
-
-            ciloria: ciloria,
-
-            label: l10n.onboardingSensitiveYes,
-
-            subtitle: l10n.onboardingSensitiveYesSub,
-
-            selected: _isSensitive == true,
-
-            onTap: () => setState(() => _isSensitive = true),
-          ),
-
-          const SizedBox(height: SeraColors.spacingMd),
-
-          _buildChoiceCard(
-            theme: theme,
-
-            colorScheme: colorScheme,
-
-            ciloria: ciloria,
-
-            label: l10n.onboardingSensitiveNo,
-
-            subtitle: l10n.onboardingSensitiveNoSub,
-
-            selected: _isSensitive == false,
-
-            onTap: () => setState(() => _isSensitive = false),
-          ),
-        ],
-      ),
+      children: [
+        SensitivityModeOptions(
+          mode: _sensitivityMode,
+          onChanged: (mode) => setState(() => _sensitivityMode = mode),
+        ),
+      ],
     );
   }
 
-  Widget _buildChoiceCard({
-    required ThemeData theme,
-
-    required ColorScheme colorScheme,
-
-    required SeraThemeExtension ciloria,
-
-    required String label,
-
-    required String subtitle,
-
-    required bool selected,
-
-    required VoidCallback onTap,
-  }) {
-    return InkWell(
-      onTap: onTap,
-
-      borderRadius: BorderRadius.circular(SeraColors.radiusMd),
-
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 220),
-
-        width: double.infinity,
-
-        padding: const EdgeInsets.all(SeraColors.spacingLg),
-
-        decoration: BoxDecoration(
-          color: selected ? SeraColors.lightPink : ciloria.cardFill,
-
-          borderRadius: BorderRadius.circular(SeraColors.radiusMd),
-
-          border: Border.all(
-            color: selected ? SeraColors.primaryPink : Colors.transparent,
-
-            width: 2,
-          ),
+  /// PROMPT 55A — only reached for "specific"; same style as the other steps.
+  Widget _buildTriggersStep() {
+    return ListView(
+      padding: const EdgeInsets.symmetric(horizontal: SeraColors.spacingLg),
+      children: [
+        SensitivityTriggerChips(
+          selected: _sensitivityTriggers,
+          onToggle: (code) => setState(() {
+            if (!_sensitivityTriggers.remove(code)) {
+              _sensitivityTriggers.add(code);
+            }
+          }),
         ),
-
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-
-          children: [
-            Text(
-              label,
-
-              style: theme.textTheme.titleLarge?.copyWith(
-                color: selected
-                    ? SeraColors.blushPinkDeep
-                    : colorScheme.onSurface,
-              ),
-            ),
-
-            const SizedBox(height: 6),
-
-            if (subtitle.isNotEmpty)
-              Text(subtitle, style: theme.textTheme.bodySmall),
-          ],
-        ),
-      ),
+      ],
     );
   }
 
@@ -766,6 +728,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         children: [
           if (_currentStep > 0)
             TextButton(
+              key: const Key('onboarding_back'),
               onPressed: () => _goToStep(_currentStep - 1),
 
               child: Text(l10n.onboardingBack),
@@ -777,10 +740,18 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             builder: (context, profileProvider, _) {
               final isLoading = profileProvider.isSubmittingProfile;
 
-              final isLastStep = _currentStep == 3;
+              final isLastStep = _isLastStep;
+
+              // PROMPT 55A: Next stays disabled until >= 1 trigger chip.
+              final triggersIncomplete =
+                  _step == _OnboardingStep.triggers &&
+                      _sensitivityTriggers.isEmpty;
 
               return FilledButton(
-                onPressed: isLoading ? null : _handleNext,
+                key: const Key('onboarding_next'),
+                onPressed: (isLoading || triggersIncomplete)
+                    ? null
+                    : _handleNext,
 
                 style: FilledButton.styleFrom(
                   minimumSize: Size(isLastStep ? 180 : 120, 48),
@@ -811,6 +782,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
   }
 }
+
+enum _OnboardingStep { skin, sensitivity, triggers, age, cycle }
 
 class _SkinTypeOption {
   const _SkinTypeOption({required this.value, required this.icon});

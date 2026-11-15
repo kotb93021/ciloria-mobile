@@ -21,6 +21,43 @@ class HarmfulIngredient {
   }
 }
 
+/// PROMPT 55A — an ingredient that matches one of her chosen triggers
+/// (`personal_trigger_matches: [{code, ingredient}]`).
+class PersonalTriggerMatch {
+  const PersonalTriggerMatch({required this.code, required this.ingredient});
+
+  /// fragrance | vitamin_c | retinoids | acids | essential_oils
+  final String code;
+  final String ingredient;
+
+  factory PersonalTriggerMatch.fromJson(Map<String, dynamic> json) {
+    return PersonalTriggerMatch(
+      code: (json['code'] ?? '').toString().trim(),
+      ingredient: (json['ingredient'] ?? '').toString().trim(),
+    );
+  }
+
+  /// Tolerant list parser: missing / malformed => empty; entries without an
+  /// ingredient name are dropped.
+  static List<PersonalTriggerMatch> listFromJson(dynamic raw) {
+    if (raw is! List) return const [];
+    return raw
+        .whereType<Map>()
+        .map((e) => PersonalTriggerMatch.fromJson(Map<String, dynamic>.from(e)))
+        .where((m) => m.ingredient.isNotEmpty)
+        .toList();
+  }
+
+  /// True when [harmfulName] is this match (server lists matches under
+  /// `harmful_ingredients` too, sometimes with a longer INCI name).
+  bool matchesName(String harmfulName) {
+    final a = ingredient.toLowerCase().trim();
+    final b = harmfulName.toLowerCase().trim();
+    if (a.isEmpty || b.isEmpty) return false;
+    return a == b || b.contains(a) || a.contains(b);
+  }
+}
+
 class RecommendedAlternative {
   const RecommendedAlternative({
     required this.categoryKey,
@@ -196,6 +233,7 @@ class ScanAnalysisResult {
     this.foundIngredients = const [],
     this.verification = 'verified',
     this.groundingHost = '',
+    this.personalTriggerMatches = const [],
   });
 
   final int scanId;
@@ -229,6 +267,9 @@ class ScanAnalysisResult {
   final String verification;
   /// Host only when web_search grounding was used.
   final String groundingHost;
+  /// PROMPT 55A — ingredients matching her chosen triggers (empty on old
+  /// servers / when none). Any match makes the scan not pass.
+  final List<PersonalTriggerMatch> personalTriggerMatches;
 
   bool get ingredientsFromLookup =>
       analysisSource == 'name_lookup' ||
@@ -247,7 +288,10 @@ class ScanAnalysisResult {
         noVerdict: hidesScore,
         safetyScore: safetyScore,
         skinOk: skinTypeCompatibility,
-        flaggedCount: harmfulIngredients.length,
+        flaggedCount: scanFlaggedCount(
+          harmfulCount: harmfulIngredients.length,
+          personalTriggerMatchCount: personalTriggerMatches.length,
+        ),
       );
 
   /// Passed her check — see [passesScanCheck].
@@ -277,6 +321,7 @@ class ScanAnalysisResult {
       foundIngredients: foundIngredients,
       verification: verification,
       groundingHost: groundingHost,
+      personalTriggerMatches: personalTriggerMatches,
     );
   }
 
@@ -339,6 +384,8 @@ class ScanAnalysisResult {
       }(),
       verification: (json['verification'] ?? 'verified').toString(),
       groundingHost: (json['grounding_host'] ?? '').toString().trim(),
+      personalTriggerMatches:
+          PersonalTriggerMatch.listFromJson(json['personal_trigger_matches']),
     );
   }
 }
