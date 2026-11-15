@@ -21,8 +21,9 @@ import 'face_scan_screen.dart';
 import 'owned_products_routine_result_screen.dart';
 import 'scan_screen.dart';
 
-/// Routine-from-products builder (PROMPT 42B / 54): goals (max 3), her
-/// passed-check products per category, free build, calm-steps + clinic.
+/// Routine-from-products builder (PROMPT 42B / 54 / 55B): goals (max 3), ALL
+/// her scanned products per category as pick-any chips (red included,
+/// no-verdict muted), free build, calm-steps + clinic.
 class OwnedProductsRoutineScreen extends StatefulWidget {
   const OwnedProductsRoutineScreen({
     super.key,
@@ -122,6 +123,16 @@ class _OwnedProductsRoutineScreenState
   }
 
   void _toggleProduct(int scanId) {
+    final snap = _snapshot;
+    if (snap != null) {
+      final all = [
+        for (final rows in snap.byCategory.values) ...rows,
+        ...snap.unknown,
+      ];
+      final row = all.where((p) => p.scanId == scanId);
+      // No-verdict products cannot be picked until she scans the ingredients.
+      if (row.isNotEmpty && !row.first.selectable) return;
+    }
     setState(() {
       if (!_selectedScanIds.remove(scanId)) {
         _selectedScanIds.add(scanId);
@@ -136,6 +147,7 @@ class _OwnedProductsRoutineScreenState
     final out = <RoutineBuilderProduct>[];
     void consider(RoutineBuilderProduct p) {
       if (!_selectedScanIds.contains(p.scanId)) return;
+      if (!p.selectable) return;
       if (p.label.trim().isEmpty) return;
       out.add(p);
     }
@@ -350,17 +362,6 @@ class _OwnedProductsRoutineScreenState
                   ),
                 ),
                 const SizedBox(height: 8),
-                if (snap != null && snap.excludedCount > 0)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: Text(
-                      l10n.ownedProductsNotIncludedNote(snap.excludedCount),
-                      key: const Key('owned_products_not_included'),
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: SeraColors.textSecondary,
-                      ),
-                    ),
-                  ),
                 for (final key in kRoutineBuilderCategoryKeys)
                   _CategorySection(
                     categoryKey: key,
@@ -371,7 +372,6 @@ class _OwnedProductsRoutineScreenState
                     selectedIds: _selectedScanIds,
                     onToggle: _toggleProduct,
                     onScan: _openScan,
-                    addLabel: l10n.ownedProductsAddToggle,
                     scanLabel: l10n.ownedProductsScanProductCta,
                   ),
                 if (snap != null && snap.unknown.isNotEmpty) ...[
@@ -390,17 +390,17 @@ class _OwnedProductsRoutineScreenState
                       assigned: _assignedCategory[p.scanId],
                       selected: _selectedScanIds.contains(p.scanId),
                       assignLabel: l10n.ownedProductsAssignCategory,
-                      addLabel: l10n.ownedProductsAddToggle,
                       categoryTitle: l10n.ownedProductsCategoryTitle,
                       onAssign: (cat) {
                         setState(() {
                           _assignedCategory[p.scanId] = cat;
-                          if (cat != 'unknown') {
+                          if (cat != 'unknown' && p.selectable) {
                             _selectedScanIds.add(p.scanId);
                           }
                         });
                       },
                       onToggle: () => _toggleProduct(p.scanId),
+                      onScan: _openScan,
                     ),
                 ],
                 const SizedBox(height: SeraColors.spacingLg),
@@ -477,7 +477,6 @@ class _CategorySection extends StatelessWidget {
     required this.selectedIds,
     required this.onToggle,
     required this.onScan,
-    required this.addLabel,
     required this.scanLabel,
   });
 
@@ -488,7 +487,6 @@ class _CategorySection extends StatelessWidget {
   final Set<int> selectedIds;
   final ValueChanged<int> onToggle;
   final VoidCallback onScan;
-  final String addLabel;
   final String scanLabel;
 
   @override
@@ -524,23 +522,136 @@ class _CategorySection extends StatelessWidget {
               child: Text(scanLabel),
             ),
           ] else
-            ...products.map(
-              (p) => SwitchListTile.adaptive(
-                key: Key('owned_product_${p.scanId}'),
-                contentPadding: EdgeInsets.zero,
-                dense: true,
-                title: Text(
-                  p.label,
-                  softWrap: true,
-                  maxLines: 2,
-                ),
-                subtitle: Text(addLabel),
-                value: selectedIds.contains(p.scanId),
-                onChanged: (_) => onToggle(p.scanId),
-              ),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final p in products)
+                  _ProductChip(
+                    product: p,
+                    selected: selectedIds.contains(p.scanId),
+                    onToggle: () => onToggle(p.scanId),
+                    onScan: onScan,
+                  ),
+              ],
             ),
         ],
       ),
+    );
+  }
+}
+
+/// PROMPT 55B — a scanned product as a pick-any chip (like the goal chips):
+/// tap toggles, a check shows when picked. Shows the name, the check score and
+/// a small passed / concerning marker. A no-verdict product is muted, cannot
+/// be picked, and offers the "no score — photograph the ingredients" CTA,
+/// which opens the camera.
+class _ProductChip extends StatelessWidget {
+  const _ProductChip({
+    required this.product,
+    required this.selected,
+    required this.onToggle,
+    required this.onScan,
+  });
+
+  final RoutineBuilderProduct product;
+  final bool selected;
+  final VoidCallback onToggle;
+  final VoidCallback onScan;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final sera = context.sera;
+    final p = product;
+    final muted = !p.selectable;
+    final score = p.safetyScore;
+
+    final Widget label = ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 260),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            p.label,
+            key: Key('owned_product_name_${p.scanId}'),
+            softWrap: true,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              fontWeight: FontWeight.w600,
+              color: muted ? SeraColors.textSecondary : null,
+            ),
+          ),
+          if (!muted && p.hasVerdict && score != null) ...[
+            const SizedBox(height: 2),
+            Text(
+              l10n.ownedProductsCheckScore(score),
+              key: Key('owned_product_score_${p.scanId}'),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: SeraColors.textSecondary,
+              ),
+            ),
+          ],
+          if (!muted && p.hasVerdict) ...[
+            const SizedBox(height: 2),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  p.passed
+                      ? Icons.check_circle_outline
+                      : Icons.warning_amber_rounded,
+                  size: 14,
+                  color: p.passed ? sera.safeGreen : sera.warningRedText,
+                ),
+                const SizedBox(width: 4),
+                Flexible(
+                  child: Text(
+                    p.passed
+                        ? l10n.ownedProductsPassedMarker
+                        : l10n.ownedProductsConcernMarker,
+                    key: Key(
+                      p.passed
+                          ? 'owned_product_marker_passed_${p.scanId}'
+                          : 'owned_product_marker_concern_${p.scanId}',
+                    ),
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: p.passed ? sera.safeGreen : sera.warningRedText,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Opacity(
+          opacity: muted ? 0.55 : 1,
+          child: FilterChip(
+            key: Key('owned_product_${p.scanId}'),
+            label: label,
+            selected: !muted && selected,
+            onSelected: muted ? null : (_) => onToggle(),
+          ),
+        ),
+        if (muted)
+          TextButton.icon(
+            key: Key('owned_product_scan_${p.scanId}'),
+            onPressed: onScan,
+            icon: const Icon(Icons.document_scanner_outlined, size: 18),
+            label: Text(l10n.ownedProductsNoScoreCta),
+          ),
+      ],
     );
   }
 }
@@ -551,23 +662,24 @@ class _UnknownProductRow extends StatelessWidget {
     required this.assigned,
     required this.selected,
     required this.assignLabel,
-    required this.addLabel,
     required this.categoryTitle,
     required this.onAssign,
     required this.onToggle,
+    required this.onScan,
   });
 
   final RoutineBuilderProduct product;
   final String? assigned;
   final bool selected;
   final String assignLabel;
-  final String addLabel;
   final String Function(String) categoryTitle;
   final ValueChanged<String> onAssign;
   final VoidCallback onToggle;
+  final VoidCallback onScan;
 
   @override
   Widget build(BuildContext context) {
+    final canPick = product.selectable;
     return Card(
       key: Key('owned_unknown_${product.scanId}'),
       margin: const EdgeInsets.only(bottom: 8),
@@ -576,36 +688,44 @@ class _UnknownProductRow extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(product.label, style: Theme.of(context).textTheme.titleSmall),
-            const SizedBox(height: 6),
-            DropdownButtonFormField<String>(
-              isExpanded: true,
-              value: assigned,
-              decoration: InputDecoration(
-                labelText: assignLabel,
-                isDense: true,
-              ),
-              items: [
-                for (final k in kRoutineBuilderCategoryKeys)
-                  DropdownMenuItem(
-                    value: k,
-                    child: Text(
-                      categoryTitle(k),
-                      overflow: TextOverflow.ellipsis,
+            if (canPick) ...[
+              DropdownButtonFormField<String>(
+                isExpanded: true,
+                value: assigned,
+                decoration: InputDecoration(
+                  labelText: assignLabel,
+                  isDense: true,
+                ),
+                items: [
+                  for (final k in kRoutineBuilderCategoryKeys)
+                    DropdownMenuItem(
+                      value: k,
+                      child: Text(
+                        categoryTitle(k),
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
-                  ),
-              ],
-              onChanged: (v) {
-                if (v != null) onAssign(v);
-              },
-            ),
-            if (assigned != null && assigned != 'unknown')
-              SwitchListTile.adaptive(
-                contentPadding: EdgeInsets.zero,
-                dense: true,
-                title: Text(addLabel),
-                value: selected,
-                onChanged: (_) => onToggle(),
+                ],
+                onChanged: (v) {
+                  if (v != null) onAssign(v);
+                },
+              ),
+              const SizedBox(height: 8),
+            ],
+            if (!canPick || (assigned != null && assigned != 'unknown'))
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: _ProductChip(
+                  product: product,
+                  selected: selected,
+                  onToggle: onToggle,
+                  onScan: onScan,
+                ),
+              )
+            else
+              Text(
+                product.label,
+                style: Theme.of(context).textTheme.titleSmall,
               ),
           ],
         ),

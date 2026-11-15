@@ -11,6 +11,7 @@ import 'package:nadara_mobile/providers/language_provider.dart';
 import 'package:nadara_mobile/providers/profile_provider.dart';
 import 'package:nadara_mobile/providers/routine_provider.dart';
 import 'package:nadara_mobile/providers/scan_history_provider.dart';
+import 'package:nadara_mobile/providers/scan_provider.dart';
 import 'package:nadara_mobile/ui/screens/owned_products_routine_screen.dart';
 import 'package:nadara_mobile/ui/theme.dart';
 import 'package:provider/provider.dart';
@@ -164,6 +165,8 @@ Future<BuilderFakeApi> pumpBuilder(
         ChangeNotifierProvider(create: (_) => RoutineProvider(apiService: fake)),
         ChangeNotifierProvider(create: (_) => IrritationProvider()),
         ChangeNotifierProvider.value(value: scans),
+        // PROMPT 55B: the no-verdict CTA opens ScanScreen.
+        ChangeNotifierProvider<ScanProvider>(create: (_) => ScanProvider()),
       ],
       child: MaterialApp(
         theme: SeraTheme.light,

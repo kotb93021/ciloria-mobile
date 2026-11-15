@@ -1,5 +1,6 @@
 import '../l10n/app_localizations.dart';
 import '../models/scan_analysis_result.dart';
+import 'personal_note.dart';
 import 'scan_check.dart';
 
 /// Tip branch driven by the first concerning ingredient (client-side only).
@@ -22,7 +23,8 @@ abstract final class ScanCopyTemplates {
   }) {
     final cached = result.medicalVerdict.trim();
     if (cached.isNotEmpty) {
-      return cached;
+      // PROMPT 55B — older cached verdicts may still name a skin type.
+      return neutralizeSkinTypeLabels(cached, arabic: l10n.isArabic);
     }
 
     final score = result.safetyScore;
@@ -31,7 +33,6 @@ abstract final class ScanCopyTemplates {
       personalTriggerMatchCount: result.personalTriggerMatches.length,
     );
     final fits = result.skinTypeCompatibility;
-    final skin = _skinLabel(l10n, skinType);
     final topFlagRaw = result.harmfulIngredients.isNotEmpty
         ? result.harmfulIngredients.first.name
         : (result.personalTriggerMatches.isNotEmpty
@@ -40,20 +41,19 @@ abstract final class ScanCopyTemplates {
     final topFlag = topFlagRaw.trim().replaceAll(RegExp(r'\.+$'), '');
 
     if (result.isSafe) {
-      return l10n.scanTemplateVerdictSafe(score, skin);
+      return l10n.scanTemplateVerdictSafe(score);
     }
     if (!fits && harmfulCount > 0) {
       return l10n.scanTemplateVerdictMismatchAndFlags(
         score,
-        skin,
         harmfulCount,
         topFlag,
       );
     }
     if (!fits) {
-      return l10n.scanTemplateVerdictMismatch(score, skin);
+      return l10n.scanTemplateVerdictMismatch(score);
     }
-    return l10n.scanTemplateVerdictFlags(score, skin, harmfulCount, topFlag);
+    return l10n.scanTemplateVerdictFlags(score, harmfulCount, topFlag);
   }
 
   static String naturalTip(
@@ -63,24 +63,22 @@ abstract final class ScanCopyTemplates {
   }) {
     final cached = result.naturalTip.trim();
     if (cached.isNotEmpty) {
-      return cached;
+      return neutralizeSkinTypeLabels(cached, arabic: l10n.isArabic);
     }
-    final skin = _skinLabel(l10n, skinType);
     if (result.isSafe) {
-      return l10n.scanTemplateNaturalTipSafe(skin);
+      return l10n.scanTemplateNaturalTipSafe;
     }
     if (result.harmfulIngredients.isEmpty) {
-      // Mismatch / caution with no flagged ingredient — skin-type tip.
-      return l10n.scanTemplateNaturalTipCaution(skin);
+      // Mismatch / caution with no flagged ingredient.
+      return l10n.scanTemplateNaturalTipCaution;
     }
 
     final top = result.harmfulIngredients.first;
     return switch (classifyFlag(top.name, top.reason)) {
-      FlagTipCategory.drying => l10n.scanTemplateNaturalTipDrying(skin),
-      FlagTipCategory.fragrance => l10n.scanTemplateNaturalTipFragrance(skin),
-      FlagTipCategory.comedogenic =>
-        l10n.scanTemplateNaturalTipComedogenic(skin),
-      FlagTipCategory.general => l10n.scanTemplateNaturalTipCaution(skin),
+      FlagTipCategory.drying => l10n.scanTemplateNaturalTipDrying,
+      FlagTipCategory.fragrance => l10n.scanTemplateNaturalTipFragrance,
+      FlagTipCategory.comedogenic => l10n.scanTemplateNaturalTipComedogenic,
+      FlagTipCategory.general => l10n.scanTemplateNaturalTipCaution,
     };
   }
 
@@ -93,10 +91,7 @@ abstract final class ScanCopyTemplates {
     if (cached.isNotEmpty) {
       return cached;
     }
-    return l10n.scanTemplateAltReason(
-      alt.categoryKey,
-      _skinLabel(l10n, skinType),
-    );
+    return l10n.scanTemplateAltReason(alt.categoryKey);
   }
 
   /// Infer tip category from ingredient name + short Gemini why-clause.
@@ -133,14 +128,6 @@ abstract final class ScanCopyTemplates {
       return true;
     }
     return nameL.contains('كحول');
-  }
-
-  static String _skinLabel(AppLocalizations l10n, String skinType) {
-    final label = l10n.skinTypeShort(skinType.trim().isEmpty ? null : skinType);
-    if (label == l10n.unspecified) {
-      return l10n.skinPossessiveFallback;
-    }
-    return label;
   }
 
   static bool _matchesAny(String blob, List<String> keys) {

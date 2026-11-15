@@ -97,45 +97,67 @@ void main() {
   });
 
   testWidgets(
-      'only passed-check products are selectable; one quiet excluded line',
-      (tester) async {
-    await pumpBuilder(
-      tester,
-      history: [
-        histRow(id: 1, label: 'Passed', category: 'cleansers_removers'),
-        histRow(
-          id: 2,
-          label: 'Flagged',
-          category: 'serums_treatments',
-          flagged: true,
-        ),
-        histRow(
-          id: 3,
-          label: 'Mismatch',
-          category: 'moisturizers_barrier',
-          skinOk: false,
-        ),
-        histRow(id: 4, label: 'Low', category: 'sun_care', score: 4),
-        histRow(
-          id: 5,
-          label: 'Identity only',
-          category: 'toners_mists',
-          score: 0,
-          skinOk: false,
-          ingredients: 'Brand Identity only INGREDIENTS:',
-        ),
-      ],
-    );
-    expect(find.byKey(const Key('owned_product_1')), findsOneWidget);
-    for (final id in [2, 3, 4, 5]) {
-      expect(find.byKey(Key('owned_product_$id')), findsNothing,
-          reason: 'id $id');
-    }
-    expect(find.byKey(const Key('owned_products_not_included')), findsOneWidget);
-  });
-
-  testWidgets('irritated-now and clinic buttons are on the builder',
-      (tester) async {
+    'every scanned product is listed (red too); no-verdict is muted and not selectable; no excluded line',
+    (tester) async {
+      await pumpBuilder(
+        tester,
+        history: [
+          histRow(id: 1, label: 'Passed', category: 'cleansers_removers'),
+          histRow(
+            id: 2,
+            label: 'Flagged',
+            category: 'serums_treatments',
+            flagged: true,
+          ),
+          histRow(
+            id: 3,
+            label: 'Mismatch',
+            category: 'moisturizers_barrier',
+            skinOk: false,
+          ),
+          histRow(id: 4, label: 'Low', category: 'sun_care', score: 4),
+          histRow(
+            id: 5,
+            label: 'Identity only',
+            category: 'toners_mists',
+            score: 0,
+            skinOk: false,
+            ingredients: 'Brand Identity only INGREDIENTS:',
+          ),
+        ],
+      );
+      // PROMPT 55B: all five are listed; only the no-verdict one is not pickable.
+      for (final id in [1, 2, 3, 4, 5]) {
+        expect(
+          find.byKey(Key('owned_product_$id')),
+          findsOneWidget,
+          reason: 'id $id',
+        );
+      }
+      for (final id in [1, 2, 3, 4]) {
+        expect(
+          tester
+              .widget<FilterChip>(find.byKey(Key('owned_product_$id')))
+              .onSelected,
+          isNotNull,
+          reason: 'id $id is selectable',
+        );
+      }
+      expect(
+        tester
+            .widget<FilterChip>(find.byKey(const Key('owned_product_5')))
+            .onSelected,
+        isNull,
+      );
+      expect(
+        find.byKey(const Key('owned_products_not_included')),
+        findsNothing,
+      );
+    },
+  );
+  testWidgets('irritated-now and clinic buttons are on the builder', (
+    tester,
+  ) async {
     await pumpBuilder(tester, history: passedRows(1));
     final irritated = find.byKey(const Key('owned_products_irritated_now'));
     final clinic = find.byKey(const Key('owned_products_find_clinic'));

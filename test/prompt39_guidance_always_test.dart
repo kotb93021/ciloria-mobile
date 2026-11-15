@@ -1,40 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nadara_mobile/l10n/app_localizations.dart';
 import 'package:nadara_mobile/models/scan_analysis_result.dart';
-import 'package:nadara_mobile/providers/language_provider.dart';
-import 'package:nadara_mobile/ui/theme.dart';
-import 'package:nadara_mobile/ui/widgets/scan_guidance_card.dart';
-import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-Widget _wrap(Widget child, {Locale locale = const Locale('en')}) {
-  return MediaQuery(
-    data: const MediaQueryData(size: Size(360, 900)),
-    child: ChangeNotifierProvider(
-      create: (_) => LanguageProvider(),
-      child: MaterialApp(
-        locale: locale,
-        theme: SeraTheme.light,
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        supportedLocales: const [Locale('ar'), Locale('en')],
-        home: Scaffold(
-          body: SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
-            child: child,
-          ),
-        ),
-      ),
-    ),
-  );
-}
-
+// PROMPT 55B: the on-report guidance card was replaced by the personal-note
+// card, so only the parsing / generic-fallback model tests remain here (the
+// failure screen still uses `ScanGuidance.generic`).
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -48,38 +20,6 @@ void main() {
     expect(ar.hasContent, isTrue);
     expect(en.hasContent, isTrue);
     expect(en.lookFor.first.ingredientType, isNotEmpty);
-  });
-
-  testWidgets('missing guidance still renders card via generic fallback',
-      (tester) async {
-    final en = AppLocalizations(const Locale('en'));
-    final guidance = ScanGuidance.generic(en);
-    await tester.pumpWidget(
-      _wrap(ScanGuidanceCard(guidance: guidance, onFoundOneScan: () {})),
-    );
-    await tester.pumpAndSettle();
-    expect(find.byType(ScanGuidanceCard), findsOneWidget);
-    expect(find.text(en.scanGuidanceTitle), findsOneWidget);
-    // PROMPT 46 C3 — generic uses scanNext when present.
-    expect(find.text(en.scanGuidanceScanNext), findsOneWidget);
-    expect(find.text(en.scanGuidanceGenericLookFor), findsOneWidget);
-  });
-
-  testWidgets('flagged guidance shows look-for and watch-out', (tester) async {
-    final guidance = const ScanGuidance(
-      lookFor: [
-        GuidanceLookForItem(ingredientType: 'niacinamide', why: 'pores'),
-      ],
-      watchOut: ['fragrance / parfum'],
-      textureTip: 'gel',
-      disclaimer: 'edu',
-    );
-    await tester.pumpWidget(
-      _wrap(ScanGuidanceCard(guidance: guidance, onFoundOneScan: () {})),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('niacinamide'), findsOneWidget);
-    expect(find.textContaining('fragrance'), findsOneWidget);
   });
 
   test('fromJson with empty guidance object yields null hasContent path', () {

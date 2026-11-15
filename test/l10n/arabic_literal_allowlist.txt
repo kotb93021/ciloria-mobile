@@ -5,3 +5,4 @@ lib/utils/country_locale.dart — native-script country names on the country pic
 lib/utils/scan_copy_templates.dart — Arabic ingredient/match keys used for detection only (never shown as UI copy)
 lib/utils/skin_type_quiz.dart — bilingual quiz option pairs (labelAr + labelEn); locale picks at render time
 lib/utils/api_error_l10n.dart — Arabic substrings matching legacy server error payloads (not UI copy)
+lib/utils/personal_note.dart — Arabic detector regexes (banned wording, skin-type labels, trigger names) mirroring core; never shown as UI copy (fallback copy lives in lib/l10n/)

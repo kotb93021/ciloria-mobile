@@ -25,6 +25,7 @@ class ScanHistoryItem {
     this.displayName = '',
     this.category = 'unknown',
     this.personalTriggerMatches = const [],
+    this.personalNote = '',
   });
 
   final int scanId;
@@ -48,6 +49,9 @@ class ScanHistoryItem {
 
   /// PROMPT 55A — only present when the server stored/returned them.
   final List<PersonalTriggerMatch> personalTriggerMatches;
+
+  /// PROMPT 55B — `personal_note` from the server (empty when absent).
+  final String personalNote;
 
   ScanCheckState get checkState => scanCheckState(
         noVerdict: _isNoVerdictTier,
@@ -146,8 +150,10 @@ class ScanHistoryItem {
       productName: productName,
       displayName: displayName.isNotEmpty ? displayName : label,
       category: category,
-      personalTriggerMatches:
-          PersonalTriggerMatch.listFromJson(json['personal_trigger_matches']),
+      personalTriggerMatches: PersonalTriggerMatch.listFromJson(
+        json['personal_trigger_matches'],
+      ),
+      personalNote: (json['personal_note'] ?? '').toString().trim(),
     );
   }
 
@@ -216,6 +222,7 @@ class ScanHistoryItem {
       displayName: displayName ?? this.displayName,
       category: category ?? this.category,
       personalTriggerMatches: personalTriggerMatches,
+      personalNote: personalNote,
     );
   }
 
@@ -223,6 +230,9 @@ class ScanHistoryItem {
   /// partial / unverified scans with score 0, no flags and skin_ok=false.
   bool get _isNoVerdictTier =>
       safetyScore == 0 && harmfulIngredients.isEmpty && !skinTypeCompatibility;
+
+  /// False for identity-only / partial / unverified scans (no score shown).
+  bool get hasVerdict => !_isNoVerdictTier;
 
   bool get _isIdentityBlob =>
       ingredientsText.trimRight().endsWith('INGREDIENTS:');
@@ -248,6 +258,7 @@ class ScanHistoryItem {
       detectedBrand: brand,
       detectedProductName: productName,
       personalTriggerMatches: personalTriggerMatches,
+      personalNote: personalNote,
     );
   }
 }

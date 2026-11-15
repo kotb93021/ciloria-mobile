@@ -234,6 +234,7 @@ class ScanAnalysisResult {
     this.verification = 'verified',
     this.groundingHost = '',
     this.personalTriggerMatches = const [],
+    this.personalNote = '',
   });
 
   final int scanId;
@@ -270,6 +271,10 @@ class ScanAnalysisResult {
   /// PROMPT 55A — ingredients matching her chosen triggers (empty on old
   /// servers / when none). Any match makes the scan not pass.
   final List<PersonalTriggerMatch> personalTriggerMatches;
+
+  /// PROMPT 55B — short note for her skin (`personal_note`). Empty on older
+  /// servers; the report then builds the same deterministic fallback.
+  final String personalNote;
 
   bool get ingredientsFromLookup =>
       analysisSource == 'name_lookup' ||
@@ -322,6 +327,7 @@ class ScanAnalysisResult {
       verification: verification,
       groundingHost: groundingHost,
       personalTriggerMatches: personalTriggerMatches,
+      personalNote: personalNote,
     );
   }
 
@@ -384,8 +390,10 @@ class ScanAnalysisResult {
       }(),
       verification: (json['verification'] ?? 'verified').toString(),
       groundingHost: (json['grounding_host'] ?? '').toString().trim(),
-      personalTriggerMatches:
-          PersonalTriggerMatch.listFromJson(json['personal_trigger_matches']),
+      personalTriggerMatches: PersonalTriggerMatch.listFromJson(
+        json['personal_trigger_matches'],
+      ),
+      personalNote: (json['personal_note'] ?? '').toString().trim(),
     );
   }
 }

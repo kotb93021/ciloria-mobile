@@ -10,7 +10,7 @@ import 'package:nadara_mobile/providers/profile_provider.dart';
 import 'package:nadara_mobile/ui/theme.dart';
 import 'package:nadara_mobile/ui/widgets/chat_entry_button.dart';
 import 'package:nadara_mobile/ui/widgets/data_sources_sheet.dart';
-import 'package:nadara_mobile/ui/widgets/scan_guidance_card.dart';
+import 'package:nadara_mobile/ui/widgets/personal_note_card.dart';
 import 'package:nadara_mobile/ui/widgets/scan_report_body.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -135,7 +135,7 @@ void main() {
           find.byKey(const Key('scan_verdict_card')),
           find.byKey(const Key('scan_ciloria_verdict_card')),
           find.byKey(const Key('scan_avoid_card')),
-          find.byType(ScanGuidanceCard),
+          find.byKey(const Key('scan_personal_note_card')),
           find.byKey(const Key('scan_natural_tip_card')),
           find.byType(ChatEntryButton),
           find.text('FOOTER'),
@@ -163,12 +163,16 @@ void main() {
         expect(find.text(_oldGuidanceIntroAr), findsNothing);
         expect(find.text(_oldGuidanceIntroEn), findsNothing);
         expect(find.text(_serverDisclaimer), findsNothing);
-        expect(find.byKey(const Key('scan_name_lookup_data_line')),
-            findsNothing);
-        // Inner what-to-look-for sections stay.
-        expect(find.text('niacinamide'), findsOneWidget);
-        expect(find.text('Light gel texture.'), findsOneWidget);
-        expect(find.text(l10n.scanGuidanceFoundOneCta), findsOneWidget);
+        expect(
+          find.byKey(const Key('scan_name_lookup_data_line')),
+          findsNothing,
+        );
+        // PROMPT 55B: the guidance card is replaced by ONE personal note.
+        expect(find.text(l10n.scanPersonalNoteTitle), findsOneWidget);
+        expect(find.text('niacinamide'), findsNothing);
+        expect(find.text('Light gel texture.'), findsNothing);
+        expect(find.textContaining('Found one'), findsNothing);
+        expect(find.textContaining('لقيتي واحد'), findsNothing);
       });
 
       testWidgets('name_lookup_verified adds exactly one data line at the end '
@@ -221,27 +225,29 @@ void main() {
       expect(en.scanCiloriaVerdictTitle, 'Ciloria verdict');
     });
 
-    test('verdict templates use real singular / dual / plural / zero forms', () {
-      String arFlags(int n) => ar.scanTemplateVerdictFlags(5, 'دهنية', n, '');
-      String enFlags(int n) => en.scanTemplateVerdictFlags(5, 'oily', n, '');
-      expect(arFlags(0), contains('مرصدناش مكونات مقلقة'));
-      expect(arFlags(1), contains('رصدنا مكون واحد مقلق'));
-      expect(arFlags(2), contains('رصدنا مكونين مقلقين'));
-      expect(arFlags(3), contains('رصدنا 3 مكونات مقلقة'));
-      expect(arFlags(11), contains('رصدنا 11 مكون مقلق'));
-      expect(enFlags(0), contains('we found no concerning ingredients'));
-      expect(enFlags(1), contains('we found 1 concerning ingredient for'));
-      expect(enFlags(3), contains('we found 3 concerning ingredients'));
+    test(
+      'verdict templates use real singular / dual / plural / zero forms',
+      () {
+        String arFlags(int n) => ar.scanTemplateVerdictFlags(5, n, '');
+        String enFlags(int n) => en.scanTemplateVerdictFlags(5, n, '');
+        expect(arFlags(0), contains('مرصدناش مكونات مقلقة'));
+        expect(arFlags(1), contains('رصدنا مكون واحد مقلق'));
+        expect(arFlags(2), contains('رصدنا مكونين مقلقين'));
+        expect(arFlags(3), contains('رصدنا 3 مكونات مقلقة'));
+        expect(arFlags(11), contains('رصدنا 11 مكون مقلق'));
+        expect(enFlags(0), contains('we found no concerning ingredients'));
+        expect(enFlags(1), contains('we found 1 concerning ingredient for'));
+        expect(enFlags(3), contains('we found 3 concerning ingredients'));
 
-      String arBoth(int n) =>
-          ar.scanTemplateVerdictMismatchAndFlags(5, 'دهنية', n, '');
-      String enBoth(int n) =>
-          en.scanTemplateVerdictMismatchAndFlags(5, 'oily', n, '');
-      expect(arBoth(1), contains('وفيه مكون واحد مقلق'));
-      expect(arBoth(2), contains('وفيه مكونين مقلقين'));
-      expect(arBoth(4), contains('وفيه 4 مكونات مقلقة'));
-      expect(enBoth(1), contains('with 1 concerning ingredient'));
-      expect(enBoth(2), contains('with 2 concerning ingredients'));
+        String arBoth(int n) =>
+            ar.scanTemplateVerdictMismatchAndFlags(5, n, '');
+        String enBoth(int n) =>
+            en.scanTemplateVerdictMismatchAndFlags(5, n, '');
+        expect(arBoth(1), contains('وفيه مكون واحد مقلق'));
+        expect(arBoth(2), contains('وفيه مكونين مقلقين'));
+        expect(arBoth(4), contains('وفيه 4 مكونات مقلقة'));
+        expect(enBoth(1), contains('with 1 concerning ingredient'));
+        expect(enBoth(2), contains('with 2 concerning ingredients'));
 
       for (var n = 0; n < 15; n++) {
         for (final s in [arFlags(n), enFlags(n), arBoth(n), enBoth(n)]) {
@@ -297,7 +303,7 @@ void main() {
           expect(find.byKey(const Key('scan_ciloria_verdict_card')),
               findsNothing);
           expect(find.byKey(const Key('scan_avoid_card')), findsNothing);
-          expect(find.byType(ScanGuidanceCard), findsNothing);
+          expect(find.byType(PersonalNoteCard), findsNothing);
           expect(find.byType(ChatEntryButton), findsNothing);
           expect(find.textContaining(l10n.scanSafetyScore(0)), findsNothing);
           expect(find.text('server notice'), findsNothing);

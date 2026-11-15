@@ -2049,8 +2049,8 @@ class AppLocalizations {
 
   /// PROMPT 42B intro (2–3 short lines). No "safe/آمن".
   String get ownedProductsIntro => isArabic
-      ? 'روتينكِ مبني من المنتجات اللي مسحتيها وعدّت فحصنا، ومن نتيجة مسح الوجه (لو عملتيه)، ومن نوع بشرتكِ. بنعرض بس المنتجات اللي عدّت الفحص.'
-      : 'Your routine is built from the products you scanned that passed our check, from your face scan results (if you did one) and from your skin type. We only show products that passed the scan.';
+      ? 'روتينك بيتبني من المنتجات اللي اخترتيها، ونتايج فحص وشك (لو عملتيه)، ونوع بشرتك. اختاري المنتجات اللي عايزاها في روتينك.'
+      : 'Your routine is built from the products you pick, your face scan results (if you did one) and your skin type. Tap the products you want in your routine.';
 
   String get ownedProductsSubtitle => ownedProductsIntro;
 
@@ -2235,17 +2235,27 @@ class AppLocalizations {
     }
   }
 
-  String get ownedProductsAddToggle => isArabic ? 'إضافة' : 'Add';
-
   String get ownedProductsScanProductCta =>
       isArabic ? 'امسحي منتجًا' : 'Scan a product';
 
   String get ownedProductsAssignCategory =>
       isArabic ? 'اختاري فئة' : 'Assign a category';
 
-  String ownedProductsNotIncludedNote(int count) => isArabic
-      ? '$count منتجات غير مضمّنة بسبب نتيجة الفحص'
-      : '$count products not included because of their scan';
+  /// PROMPT 55B — marker next to a picked-from-history product.
+  String get ownedProductsPassedMarker =>
+      isArabic ? 'عدّى الفحص' : 'Passed the check';
+
+  String get ownedProductsConcernMarker =>
+      isArabic ? 'فيه مادة مقلقة' : 'Has a concerning ingredient';
+
+  /// «7/10» next to the product name; the label is درجة الفحص.
+  String ownedProductsCheckScore(int score) =>
+      isArabic ? 'درجة الفحص: $score/10' : 'Check score: $score/10';
+
+  /// No-verdict product: muted, not selectable, opens the camera.
+  String get ownedProductsNoScoreCta => isArabic
+      ? 'مفيش درجة — صوّري المكونات'
+      : 'No score — photograph the ingredients';
 
   String get ownedProductsStep3Build =>
       isArabic ? '٣) بناء الروتين' : '3) Build';
@@ -2504,12 +2514,48 @@ class AppLocalizations {
 
   String get scanGuidanceHideWhy => isArabic ? 'إخفاء' : 'Hide';
 
-  String get scanGuidanceFoundOneCta =>
-      isArabic ? 'لقيتي واحد؟ افحصيه من هنا' : 'Found one? Scan it here';
+  /// PROMPT 55B — header of the single personal-note card on the scan report.
+  String get scanPersonalNoteTitle =>
+      isArabic ? 'ملاحظة سيلوريا لبشرتك' : "Ciloria's note for your skin";
 
-  String get scanGuidanceFoundOneHint => isArabic
-      ? 'لما تلاقي منتج بالمواصفات دي، افحصيه من هنا قبل ما تشتريه عشان نتأكد إنه مناسب لبشرتكِ ووضعكِ.'
-      : 'When you find a product with these features, scan it here before you buy to double-check it suits your skin and condition.';
+  // Deterministic fallbacks — EXACT copy of nadara_core personal_note.py, used
+  // when the server sends no `personal_note`.
+  String get scanPersonalNotePassed => isArabic
+      ? 'بشرتك ليها طبيعتها الخاصة، فبنقيس كل منتج عليكي إنتي مش على حد تاني. المنتج ده عدّى الفحص حسب اللي حددتيه. جرّبيه على جزء صغير الأول وراقبي بشرتك كام يوم.'
+      : 'Your skin is one of a kind, so we check every product against you, not anyone else. This one passed the check based on what you told us. Try it on a small area first and watch how your skin feels for a few days.';
+
+  /// Red + a trigger she chose herself.
+  String scanPersonalNoteTrigger(String ingredient) => isArabic
+      ? 'بشرتك ليها طبيعتها الخاصة، وإنتي قلتي لنا إن $ingredient بيضايقها. المنتج ده فيه $ingredient، فمش متوافق مع بشرتك. دوّري على بديل من غيره.'
+      : "Your skin is one of a kind, and you told us $ingredient bothers it. This product contains $ingredient, so it isn't a match for your skin. Look for an alternative without it.";
+
+  /// Red, a flagged ingredient that is not one of her triggers.
+  String scanPersonalNoteOther(String ingredient) => isArabic
+      ? 'بشرتك ليها طبيعتها الخاصة، ومش كل منتج بيناسبها. المنتج ده فيه $ingredient، فمش متوافق مع بشرتك حسب فحصنا. دوّري على بديل بتركيبة أبسط.'
+      : "Your skin is one of a kind and not every product suits it. This one contains $ingredient, so it isn't a match for your skin based on our check. Look for an alternative with a simpler formula.";
+
+  /// Red with nothing named (low score / mismatch without a flagged item).
+  String get scanPersonalNoteOtherNoIngredient => isArabic
+      ? 'بشرتك ليها طبيعتها الخاصة، ومش كل منتج بيناسبها. المنتج ده مش متوافق مع بشرتك حسب فحصنا. دوّري على بديل بتركيبة أبسط.'
+      : "Your skin is one of a kind and not every product suits it. This one isn't a match for your skin based on our check. Look for an alternative with a simpler formula.";
+
+  /// Plain, non-clinical name of a sensitivity-trigger group ('' if unknown).
+  String triggerPlainName(String code) {
+    switch (code.trim().toLowerCase()) {
+      case 'fragrance':
+        return isArabic ? 'العطور' : 'fragrance';
+      case 'vitamin_c':
+        return isArabic ? 'فيتامين C' : 'vitamin C';
+      case 'retinoids':
+        return isArabic ? 'الريتينول' : 'retinol';
+      case 'acids':
+        return isArabic ? 'أحماض التقشير' : 'exfoliating acids';
+      case 'essential_oils':
+        return isArabic ? 'الزيوت العطرية' : 'essential oils';
+      default:
+        return '';
+    }
+  }
 
   String get scanGuidanceGenericLookFor => isArabic
       ? 'قائمة مكوّنات واضحة على العبوة'
@@ -2567,27 +2613,22 @@ class AppLocalizations {
   String get scanAltLookForLabel => scanGuidanceLookForLabel;
   String get scanAltAvoidLabel => scanGuidanceWatchOutLabel;
   String get scanAltTexturePriceLabel => scanGuidanceTextureLabel;
-  String get scanAltScanBeforeBuy => scanGuidanceFoundOneCta;
-  String get scanAltScanBeforeBuyHint => scanGuidanceFoundOneHint;
 
   String get scanNaturalTipTitle => isArabic
       ? 'لمسة سيلوريا الطبيعية 🌿'
       : "Ciloria's natural touch 🌿";
 
-  String scanTemplateVerdictSafe(int score, String skinLabel) => isArabic
-      ? 'درجة الفحص $score/10 — للبشرة ال$skinLabel دي التركيبة مناسبة بشكل عام. تقدري تكملي فيه مع روتينكِ، ولو حصل تهيج خففي الاستخدام.'
-      : 'Check score $score/10 — for $skinLabel skin, this formula looks suitable overall. You can keep it in your routine, and ease off if irritation appears.';
+  // PROMPT 55B — report templates never name a skin type: a mismatch reads
+  // «مش متوافق مع بشرتك» / "isn't a match for your skin".
+  String scanTemplateVerdictSafe(int score) => isArabic
+      ? 'درجة الفحص $score/10 — التركيبة مناسبة لبشرتك بشكل عام. تقدري تكملي فيه مع روتينكِ، ولو حصل تهيج خففي الاستخدام.'
+      : 'Check score $score/10 — this formula looks suitable for your skin overall. You can keep it in your routine, and ease off if irritation appears.';
 
-  String scanTemplateVerdictMismatch(int score, String skinLabel) => isArabic
-      ? 'درجة الفحص $score/10 — التركيبة مش مثالية للبشرة ال$skinLabel. شوفي إرشادات «إيه تدوري عليه» تحت قبل ما تختاري منتج تاني.'
-      : 'Check score $score/10 — this formula isn’t ideal for $skinLabel skin. See the “what to look for” guidance below before choosing another product.';
+  String scanTemplateVerdictMismatch(int score) => isArabic
+      ? 'درجة الفحص $score/10 — المنتج ده مش متوافق مع بشرتك. دوّري على بديل بتركيبة أبسط.'
+      : "Check score $score/10 — this product isn't a match for your skin. Look for an alternative with a simpler formula.";
 
-  String scanTemplateVerdictFlags(
-    int score,
-    String skinLabel,
-    int count,
-    String topFlag,
-  ) {
+  String scanTemplateVerdictFlags(int score, int count, String topFlag) {
     final flagBit = topFlag.trim().isEmpty
         ? ''
         : count == 1
@@ -2597,8 +2638,8 @@ class AppLocalizations {
         ? (count <= 0 ? 'مرصدناش مكونات مقلقة' : 'رصدنا ${_arConcernCount(count)}')
         : 'we found ${_enConcernCount(count)}';
     return isArabic
-        ? 'درجة الفحص $score/10 — $found للبشرة ال$skinLabel$flagBit. راجعي القائمة تحت قبل الشراء.'
-        : 'Check score $score/10 — $found for $skinLabel skin$flagBit. Review the list below before buying.';
+        ? 'درجة الفحص $score/10 — $found لبشرتك$flagBit. راجعي القائمة تحت قبل الشراء.'
+        : 'Check score $score/10 — $found for your skin$flagBit. Review the list below before buying.';
   }
 
   /// «مكون واحد مقلق» / «مكونين مقلقين» / «3 مكونات مقلقة» / «11 مكون مقلق».
@@ -2617,7 +2658,6 @@ class AppLocalizations {
 
   String scanTemplateVerdictMismatchAndFlags(
     int score,
-    String skinLabel,
     int count,
     String topFlag,
   ) {
@@ -2630,46 +2670,50 @@ class AppLocalizations {
         ? (count <= 0 ? 'ومفيش مكونات مقلقة' : 'وفيه ${_arConcernCount(count)}')
         : 'with ${_enConcernCount(count)}';
     return isArabic
-        ? 'درجة الفحص $score/10 — التركيبة مش متوافقة كويس مع البشرة ال$skinLabel، $withFlags$flagBit. خدي بالك قبل الاستخدام.'
-        : 'Check score $score/10 — not a great fit for $skinLabel skin, $withFlags$flagBit. Proceed carefully.';
+        ? 'درجة الفحص $score/10 — المنتج ده مش متوافق مع بشرتك، $withFlags$flagBit. خدي بالك قبل الاستخدام.'
+        : "Check score $score/10 — this product isn't a match for your skin, $withFlags$flagBit. Proceed carefully.";
   }
 
-  String scanTemplateNaturalTipSafe(String skinLabel) => isArabic
-      ? 'لمسة لطيفة للبشرة ال$skinLabel: بعد التنظيف، جرّبي ماء ورد أو جل ألوفيرا خفيف — بلا ليمون أو خل أو صودا.'
-      : 'Gentle touch for $skinLabel skin: after cleansing, try rose water or light aloe gel — skip lemon, vinegar, or baking soda.';
+  String get scanTemplateNaturalTipSafe => isArabic
+      ? 'لمسة لطيفة لبشرتك: بعد التنظيف، جرّبي ماء ورد أو جل ألوفيرا خفيف — بلا ليمون أو خل أو صودا.'
+      : 'Gentle touch for your skin: after cleansing, try rose water or light aloe gel — skip lemon, vinegar, or baking soda.';
 
-  /// No concerning flags — product just doesn't fit this skin type.
-  String scanTemplateNaturalTipCaution(String skinLabel) => isArabic
-      ? 'للبشرة ال$skinLabel دلوقتي: هدّي الحاجز بجل ألوفيرا أو كمادات شاي أخضر فاتر قصيرة، وقللي الأحماض مؤقتًا.'
-      : 'For $skinLabel skin right now: calm the barrier with aloe gel or a short lukewarm green-tea compress, and pause strong acids temporarily.';
+  /// No concerning flags — the product just isn't a match for her skin.
+  String get scanTemplateNaturalTipCaution => isArabic
+      ? 'لبشرتك دلوقتي: هدّي الحاجز بجل ألوفيرا أو كمادات شاي أخضر فاتر قصيرة، وقللي الأحماض مؤقتًا.'
+      : 'For your skin right now: calm the barrier with aloe gel or a short lukewarm green-tea compress, and pause strong acids temporarily.';
 
-  String scanTemplateNaturalTipDrying(String skinLabel) => isArabic
-      ? 'للبشرة ال$skinLabel بعد مكوّن مجفف: رجّعي الترطيب والحاجز بجل ألوفيرا أو زيت جوجوبا خفيف، وابتعدي عن غسول رغوي قوي كام يوم.'
-      : 'For $skinLabel skin after a drying ingredient: restore moisture and barrier with aloe gel or light jojoba oil, and skip harsh foaming cleansers for a few days.';
+  String get scanTemplateNaturalTipDrying => isArabic
+      ? 'لبشرتك بعد مكوّن مجفف: رجّعي الترطيب والحاجز بجل ألوفيرا أو زيت جوجوبا خفيف، وابتعدي عن غسول رغوي قوي كام يوم.'
+      : 'For your skin after a drying ingredient: restore moisture and barrier with aloe gel or light jojoba oil, and skip harsh foaming cleansers for a few days.';
 
-  String scanTemplateNaturalTipFragrance(String skinLabel) => isArabic
-      ? 'للبشرة ال$skinLabel بعد مكوّن معطر/مهيج: هدّي بجل ألوفيرا أو ماء ورد بلا عطر، وتجنبي أي منتج بريحة إضافية كام يوم.'
-      : 'For $skinLabel skin after a fragrance/irritant: soothe with plain aloe or unscented rose water, and avoid any extra-scented products for a few days.';
+  String get scanTemplateNaturalTipFragrance => isArabic
+      ? 'لبشرتك بعد مكوّن معطر/مهيج: هدّي بجل ألوفيرا أو ماء ورد بلا عطر، وتجنبي أي منتج بريحة إضافية كام يوم.'
+      : 'For your skin after a fragrance/irritant: soothe with plain aloe or unscented rose water, and avoid any extra-scented products for a few days.';
 
-  String scanTemplateNaturalTipComedogenic(String skinLabel) => isArabic
-      ? 'للبشرة ال$skinLabel بعد مكوّن قد يسد المسام: نظّفي بلطف بغسول كريمي خفيف، وكمادة شاي أخضر فاتر قصيرة — من غير فرك قوي.'
-      : 'For $skinLabel skin after a pore-clogging ingredient: cleanse gently with a creamy wash and a short lukewarm green-tea compress — no scrubbing.';
+  String get scanTemplateNaturalTipComedogenic => isArabic
+      ? 'لبشرتك بعد مكوّن قد يسد المسام: نظّفي بلطف بغسول كريمي خفيف، وكمادة شاي أخضر فاتر قصيرة — من غير فرك قوي.'
+      : 'For your skin after a pore-clogging ingredient: cleanse gently with a creamy wash and a short lukewarm green-tea compress — no scrubbing.';
 
-  String scanTemplateAltReason(String categoryKey, String skinLabel) {
+  String scanTemplateAltReason(String categoryKey) {
     // Shopping-criteria guidance only — never names or ranks products.
     return switch (categoryKey) {
-      'best_overall' => isArabic
-          ? 'أقوى مواصفات ممكنة تناسب البشرة ال$skinLabel — دوري عليها في الليبل واسكني المنتج.'
-          : 'Strongest match criteria for $skinLabel skin — check the label and scan the product.',
-      'best_value' => isArabic
-          ? 'توازن ذكي بين الجودة والسعر للبشرة ال$skinLabel — من غير ترشيح براند.'
-          : 'A smart balance of quality and price for $skinLabel skin — no brand picks.',
-      'best_budget' => isArabic
-          ? 'مواصفات بفئة أوفر ولطيفة على البشرة ال$skinLabel.'
-          : 'Budget-tier criteria that stay gentle for $skinLabel skin.',
-      _ => isArabic
-          ? 'دليل تسوّق مناسب للبشرة ال$skinLabel — اسكني اللي تلاقيه.'
-          : 'Shopping guide for $skinLabel skin — scan what you find.',
+      'best_overall' =>
+        isArabic
+            ? 'أقوى مواصفات ممكنة تناسب بشرتك — دوري عليها في الليبل واسكني المنتج.'
+            : 'Strongest match criteria for your skin — check the label and scan the product.',
+      'best_value' =>
+        isArabic
+            ? 'توازن ذكي بين الجودة والسعر لبشرتك — من غير ترشيح براند.'
+            : 'A smart balance of quality and price for your skin — no brand picks.',
+      'best_budget' =>
+        isArabic
+            ? 'مواصفات بفئة أوفر ولطيفة على بشرتك.'
+            : 'Budget-tier criteria that stay gentle for your skin.',
+      _ =>
+        isArabic
+            ? 'دليل تسوّق مناسب لبشرتك — اسكني اللي تلاقيه.'
+            : 'Shopping guide for your skin — scan what you find.',
     };
   }
 

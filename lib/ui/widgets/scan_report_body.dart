@@ -6,11 +6,12 @@ import '../../models/chat_models.dart';
 import '../../models/scan_analysis_result.dart';
 import '../../providers/profile_provider.dart';
 import '../../utils/chat_context_builders.dart';
+import '../../utils/personal_note.dart';
 import '../../utils/scan_copy_templates.dart';
 import '../theme.dart';
 import 'chat_entry_button.dart';
 import 'ingredient_conflict_banner.dart';
-import 'scan_guidance_card.dart';
+import 'personal_note_card.dart';
 
 /// Grey `scanNameLookupDataLine` under the verdict on name-lookup reports.
 const bool kScanShowNameLookupDataLine = true;
@@ -326,10 +327,12 @@ class ScanReportBody extends StatelessWidget {
         const SizedBox(height: SeraColors.spacingMd),
         _PersonalSuspectCard(names: personalSuspectHits),
       ],
-      ScanGuidanceCard(
-        guidance: (result.guidance != null && result.guidance!.hasContent)
-            ? result.guidance!
-            : ScanGuidance.generic(l10n),
+      // PROMPT 55B — one personal note replaces the old guidance card; the
+      // legacy `guidance` fields stay parsed but are not rendered here.
+      const SizedBox(height: SeraColors.spacingMd),
+      PersonalNoteCard(
+        key: const Key('scan_personal_note_card'),
+        note: personalNoteFor(result, l10n),
       ),
       if (naturalTip.trim().isNotEmpty) ...[
         const SizedBox(height: SeraColors.spacingMd),

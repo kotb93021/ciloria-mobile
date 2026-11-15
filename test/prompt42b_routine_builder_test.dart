@@ -175,7 +175,7 @@ void main() {
     final ar = AppLocalizations(const Locale('ar'));
     expect(en.ownedProductsIntro.toLowerCase(), isNot(contains('safe')));
     expect(ar.ownedProductsIntro, isNot(contains('آمن')));
-    expect(en.ownedProductsIntro, contains('passed our check'));
+    expect(en.ownedProductsIntro, contains('products you pick'));
   });
 
   test('max 3 goals constant', () {
@@ -256,8 +256,11 @@ void main() {
       find.byKey(const Key('owned_cat_scan_toners_mists')),
       findsOneWidget,
     );
-    expect(find.byKey(const Key('owned_products_unknown_section')), findsOneWidget);
-    expect(find.byKey(const Key('owned_products_not_included')), findsOneWidget);
+    expect(
+      find.byKey(const Key('owned_products_unknown_section')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('owned_products_not_included')), findsNothing);
     expect(find.byType(TextField), findsNothing);
   });
 

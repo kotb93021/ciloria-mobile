@@ -26,6 +26,7 @@ import 'package:nadara_mobile/ui/screens/profile_screen.dart';
 import 'package:nadara_mobile/ui/screens/sensitivity_edit_screen.dart';
 import 'package:nadara_mobile/ui/theme.dart';
 import 'package:nadara_mobile/ui/widgets/scan_report_body.dart';
+// ignore: depend_on_referenced_packages
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';

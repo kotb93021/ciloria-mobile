@@ -9,7 +9,6 @@ import 'package:nadara_mobile/providers/language_provider.dart';
 import 'package:nadara_mobile/providers/profile_provider.dart';
 import 'package:nadara_mobile/ui/theme.dart';
 import 'package:nadara_mobile/ui/widgets/owned_products_missing_dialog.dart';
-import 'package:nadara_mobile/ui/widgets/scan_guidance_card.dart';
 import 'package:nadara_mobile/ui/widgets/scan_report_body.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -92,57 +91,44 @@ void main() {
     expect(en.hasContent, isTrue);
   });
 
-  testWidgets('product result shows generic fallback when guidance absent',
-      (tester) async {
-    final en = AppLocalizations(const Locale('en'));
-    await tester.pumpWidget(
-      MediaQuery(
-        data: const MediaQueryData(size: Size(360, 1200)),
-        child: MultiProvider(
-          providers: [
-            ChangeNotifierProvider(create: (_) => LanguageProvider()),
-            ChangeNotifierProvider(create: (_) => ProfileProvider()),
-          ],
-          child: MaterialApp(
-            locale: const Locale('en'),
-            theme: SeraTheme.light,
-            localizationsDelegates: const [
-              AppLocalizations.delegate,
-              GlobalMaterialLocalizations.delegate,
-              GlobalWidgetsLocalizations.delegate,
-              GlobalCupertinoLocalizations.delegate,
+  testWidgets(
+    'product result shows the personal note (no guidance) when guidance absent',
+    (tester) async {
+      final en = AppLocalizations(const Locale('en'));
+      await tester.pumpWidget(
+        MediaQuery(
+          data: const MediaQueryData(size: Size(360, 1200)),
+          child: MultiProvider(
+            providers: [
+              ChangeNotifierProvider(create: (_) => LanguageProvider()),
+              ChangeNotifierProvider(create: (_) => ProfileProvider()),
             ],
-            supportedLocales: const [Locale('ar'), Locale('en')],
-            home: Scaffold(
-              body: ScanReportBody(result: _result(guidance: null)),
+            child: MaterialApp(
+              locale: const Locale('en'),
+              theme: SeraTheme.light,
+              localizationsDelegates: const [
+                AppLocalizations.delegate,
+                GlobalMaterialLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+              ],
+              supportedLocales: const [Locale('ar'), Locale('en')],
+              home: Scaffold(
+                body: ScanReportBody(result: _result(guidance: null)),
+              ),
             ),
           ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(find.byType(ScanGuidanceCard), findsOneWidget);
-    expect(find.text(en.scanGuidanceGenericLookFor), findsOneWidget);
-    expect(find.text(en.scanGuidanceScanNext), findsOneWidget);
-  });
-
-  testWidgets('guidance card renders why + scan_next keys', (tester) async {
-    const guidance = ScanGuidance(
-      lookFor: [
-        GuidanceLookForItem(ingredientType: 'ceramides', why: 'barrier'),
-      ],
-      why: 'Top-level why',
-      scanNext: 'Please scan next',
-    );
-    await tester.pumpWidget(
-      _wrap(ScanGuidanceCard(guidance: guidance, onFoundOneScan: () {})),
-    );
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('scan_guidance_why')), findsOneWidget);
-    expect(find.text('Top-level why'), findsOneWidget);
-    expect(find.byKey(const Key('scan_guidance_scan_next')), findsOneWidget);
-    expect(find.text('Please scan next'), findsOneWidget);
-  });
+      );
+      await tester.pumpAndSettle();
+      // PROMPT 55B: the guidance card is gone; one personal note replaces it.
+      expect(find.byKey(const Key('scan_personal_note_card')), findsOneWidget);
+      expect(find.text(en.scanPersonalNoteTitle), findsOneWidget);
+      expect(find.text(en.scanGuidanceGenericLookFor), findsNothing);
+      expect(find.text(en.scanGuidanceScanNext), findsNothing);
+      expect(find.byKey(const Key('scan_guidance_scan_next')), findsNothing);
+    },
+  );
 
   testWidgets('missing popup shows generic fallback when guidance absent',
       (tester) async {
