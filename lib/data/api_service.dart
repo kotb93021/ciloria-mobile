@@ -574,6 +574,10 @@ class ApiService {
 
           'for_language_change': forLanguageChange,
 
+          // PROMPT 55D — new app opts into list-all / red-selectable behaviour.
+
+          'include_all_scans': true,
+
           if (productIds.isNotEmpty) 'product_ids': productIds,
 
           if (goals.isNotEmpty) 'goals': goals,
@@ -629,7 +633,11 @@ class ApiService {
     try {
       final response = await _dio.get<Map<String, dynamic>>(
         '/routine/from-products/candidates',
-        queryParameters: {'language': languageCode},
+        queryParameters: {
+          'language': languageCode,
+          // PROMPT 55D — new app opts into list-all / red-selectable behaviour.
+          'include_all_scans': true,
+        },
         options: _authOptions(token),
       );
       return response.data;
