@@ -2461,6 +2461,11 @@ class AppLocalizations {
       ? 'النتيجة دي حسب بيانات المنتج المتاحة.'
       : 'This result is based on the product data available.';
 
+  /// SCAN-1 — shown after two failed back-label photo attempts (no verdict).
+  String get scanBackLabelFinalMessage => isArabic
+      ? 'مقدرناش نقرأ قائمة المكونات من صورتين واضحين. مفيش نتيجة للفحص دلوقتي. سجّلنا المنتج عندنا وهنحاول نضيفه.'
+      : "We couldn't read the ingredient list from two clear photos. There's no scan result for now. We've recorded the product and will try to add it.";
+
   String get scanUnknownProductMessage => isArabic
       ? 'المنتج ده جديد أو غير رائج ومفيش عنه معلومات متاحة. صوّري المكونات اللي على ضهر العبوة عشان نديكي نتيجة دقيقة.'
       : "This product is new or not widely known, and we couldn't find information about it. Photograph the ingredient list on the back of the pack so we can give you an accurate result.";

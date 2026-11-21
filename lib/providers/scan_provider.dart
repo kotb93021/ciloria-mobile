@@ -37,6 +37,15 @@ class ScanProvider extends ChangeNotifier {
   /// Guidance shown on the scan-failure result screen (PROMPT 46B).
   ScanGuidance? get failureGuidance => _failureGuidance;
 
+  // SCAN-1 stubs (fail-first) — real attempt counter comes in the impl commit.
+  int get backLabelFailedAttempts => 0;
+  bool get showBackLabelFinalMessage => false;
+
+  @visibleForTesting
+  void debugRegisterBackLabelFailureForTest(AppLocalizations l10n) {
+    // Intentionally a no-op stub so fail-first tests assert red.
+  }
+
   Future<void> pickFromCamera() async {
     _errorMessage = null;
     _failureKind = null;
