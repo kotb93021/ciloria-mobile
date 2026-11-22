@@ -48,8 +48,11 @@ void main() {
     final en = AppLocalizations(const Locale('en'));
     final ar = AppLocalizations(const Locale('ar'));
     expect(en.scanUnknownProductMessage.toLowerCase(), isNot(contains('safe')));
-    expect(en.scanUnknownProductMessage, contains('ingredient list'));
+    expect(en.scanUnknownProductMessage.toLowerCase(), isNot(contains('photograph')));
     expect(ar.scanUnknownProductMessage, isNot(contains('آمن')));
-    expect(ar.scanUnknownProductMessage, contains('المكونات'));
+    expect(ar.scanUnknownProductMessage, isNot(contains('صوّري')));
+    // SCAN-1 MAIN neutral final copy.
+    expect(en.scanUnknownProductMessage, contains("can't check"));
+    expect(ar.scanUnknownProductMessage, contains('مش قادرين'));
   });
 }

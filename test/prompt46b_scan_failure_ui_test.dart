@@ -27,6 +27,15 @@ class _FakeApi extends ApiService {
   }) {
     return _handler();
   }
+
+  @override
+  Future<void> recordMissingProduct({
+    required String token,
+    String productName = '',
+    String brand = '',
+    String reason = 'back_label_unreadable',
+    int failedAttempts = 2,
+  }) async {}
 }
 
 Map<String, dynamic> _sampleGuidance(AppLocalizations l10n) => {
@@ -181,22 +190,26 @@ void main() {
     expect(find.byKey(const Key('scan_failure_scan_next')), findsOneWidget);
   });
 
-  testWidgets('needs_better_photo: message + guidance + Retry', (tester) async {
-    final scan = await _failAnalyze(() async {
+  testWidgets('needs_better_photo: final message immediately (MAIN)', (tester) async {
+    final api = _FakeApi(() async {
       throw ApiException(
         'Hold steady',
         statusCode: 400,
         featureCode: 'needs_better_photo',
         guidance: _sampleGuidance(en),
       );
-    }, tempImage);
-    expect(scan.failureKind, ScanFailureKind.unclearPhoto);
+    });
+    final scan = ScanProvider(apiService: api);
+    scan.debugSetPickedImageForTest(tempImage);
+    final ok = await scan.analyzeProduct('tok', languageCode: 'en');
+    expect(ok, isFalse);
+    // SCAN-1 MAIN: no retake/guidance loop — final honest message.
+    expect(scan.failureKind, ScanFailureKind.backLabelExhausted);
+    expect(scan.failureGuidance, isNull);
     await _pumpFailureUi(tester, scan);
 
-    expect(find.text(en.scanErrorUnclearPhoto), findsOneWidget);
-    expect(find.byKey(const Key('scan_failure_look_for')), findsOneWidget);
-    expect(find.byKey(const Key('scan_failure_scan_next')), findsOneWidget);
-    expect(find.byKey(const Key('scan_failure_retry')), findsOneWidget);
+    expect(find.text(en.scanBackLabelFinalMessage), findsOneWidget);
+    expect(find.text(en.scanErrorUnclearPhoto), findsNothing);
     expect(find.byType(Image), findsNothing);
   });
 

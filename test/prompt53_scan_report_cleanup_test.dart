@@ -306,19 +306,20 @@ void main() {
     }
 
     test('message copy is exact (ar feminine + en)', () {
+      // SCAN-1 MAIN — neutral final copy (no back-label photograph request).
       expect(
         ar.scanUnknownProductMessage,
-        'المنتج ده جديد أو غير رائج ومفيش عنه معلومات متاحة. صوّري المكونات اللي على ضهر العبوة عشان نديكي نتيجة دقيقة.',
+        'مش قادرين نفحص المنتج ده دلوقتي. سجّلناه عشان نضيفه.',
       );
       expect(
         en.scanUnknownProductMessage,
-        "This product is new or not widely known, and we couldn't find information about it. Photograph the ingredient list on the back of the pack so we can give you an accurate result.",
+        "We can't check this product right now. We've noted it so we can add it.",
       );
-      expect(ar.scanPhotographIngredientsCta, 'صوّري المكونات');
-      expect(en.scanPhotographIngredientsCta, 'Photograph the ingredients');
+      expect(ar.scanPhotographIngredientsCta, 'حاولي تاني');
+      expect(en.scanPhotographIngredientsCta, 'Try again');
       expect(ar.scanAnotherProduct, 'فحص منتج آخر');
       expect(en.scanAnotherProduct, 'Scan another product');
-      expect(ar.scanSensitivityFullResultCta, 'صوّري المكونات لنتيجة كاملة');
+      expect(ar.scanSensitivityFullResultCta, 'حاولي تاني');
     });
 
     for (final tier in const ['partial', 'unverified']) {

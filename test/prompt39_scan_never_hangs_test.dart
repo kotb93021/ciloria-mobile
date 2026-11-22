@@ -22,6 +22,15 @@ class _FakeApi extends ApiService {
   }) {
     return _handler();
   }
+
+  @override
+  Future<void> recordMissingProduct({
+    required String token,
+    String productName = '',
+    String brand = '',
+    String reason = 'back_label_unreadable',
+    int failedAttempts = 2,
+  }) async {}
 }
 
 void main() {
@@ -54,7 +63,7 @@ void main() {
     expect(provider.pickedImage, isNotNull);
   });
 
-  test('needs_better_photo ApiException maps to unclearPhoto', () async {
+  test('needs_better_photo ApiException maps to final message (MAIN)', () async {
     final api = _FakeApi(() async {
       throw ApiException(
         'Hold steady',
@@ -67,10 +76,11 @@ void main() {
 
     final ok = await provider.analyzeProduct('tok', languageCode: 'en');
     expect(ok, isFalse);
-    expect(provider.failureKind, ScanFailureKind.unclearPhoto);
+    // SCAN-1 MAIN: legacy needs_better_photo → immediate final (no retake).
+    expect(provider.failureKind, ScanFailureKind.backLabelExhausted);
     expect(provider.isAnalyzing, isFalse);
     final en = AppLocalizations(const Locale('en'));
-    expect(provider.errorMessage, en.scanErrorUnclearPhoto);
+    expect(provider.errorMessage, en.scanBackLabelFinalMessage);
   });
 
   test('failed analyze does not leave analyzing true', () async {
