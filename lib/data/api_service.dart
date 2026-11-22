@@ -970,6 +970,35 @@ class ApiService {
     }
   }
 
+  /// SCAN-1 — record a product after two failed back-label photo attempts.
+  Future<void> recordMissingProduct({
+    required String token,
+    String productName = '',
+    String brand = '',
+    String reason = 'back_label_unreadable',
+    int failedAttempts = 2,
+  }) async {
+    final l10n = _l10n('en');
+    try {
+      await _dio.post<Map<String, dynamic>>(
+        '/scan/missing-products',
+        data: {
+          'product_name': productName,
+          'brand': brand,
+          'reason': reason,
+          'failed_attempts': failedAttempts,
+        },
+        options: _authOptions(token),
+      );
+    } on DioException catch (error) {
+      throw _apiExceptionFromDio(
+        error,
+        l10n: l10n,
+        fallback: l10n.errorInvalidServerResponse,
+      );
+    }
+  }
+
   Future<Map<String, dynamic>> uploadAndAnalyzeProduct({
 
     required String token,

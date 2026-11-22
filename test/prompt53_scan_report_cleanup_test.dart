@@ -175,49 +175,33 @@ void main() {
         expect(find.textContaining('لقيتي واحد'), findsNothing);
       });
 
-      testWidgets('name_lookup_verified adds exactly one data line at the end '
-          'of the verdict section (${locale.languageCode})', (tester) async {
+      testWidgets('web/OBF-sourced scored report shows no provenance line '
+          '(${locale.languageCode})', (tester) async {
         await tester.pumpWidget(_host(
           ScanReportBody(
             result: _full(
-              analysisSource: 'name_lookup',
+              analysisSource: 'ingredients_from_photo',
               ingredientsSource: 'open_beauty_facts',
             ),
           ),
           locale: locale,
         ));
         await tester.pumpAndSettle();
-        final line = find.byKey(const Key('scan_name_lookup_data_line'));
-        expect(line, findsOneWidget);
-        expect(find.text(l10n.scanNameLookupDataLine), findsOneWidget);
-        expect(_y(tester, line),
-            greaterThan(_y(tester, find.byKey(const Key('scan_ciloria_verdict_card')))));
-        expect(_y(tester, line),
-            lessThan(_y(tester, find.byKey(const Key('scan_avoid_card')))));
+        expect(
+          find.byKey(const Key('scan_name_lookup_data_line')),
+          findsNothing,
+        );
         expect(find.textContaining('Open Beauty Facts'), findsNothing);
         expect(find.textContaining('ODbL'), findsNothing);
+        expect(find.textContaining('online source'), findsNothing);
+        expect(find.textContaining('from the web'), findsNothing);
         expect(find.text(_oldExactCtaAr), findsNothing);
         expect(find.text('Aqua, Glycerin, Parfum'), findsNothing);
       });
     }
 
-    test('name-lookup data line: exact copy, no source or method', () {
-      expect(ar.scanNameLookupDataLine, 'النتيجة دي حسب بيانات المنتج المتاحة.');
-      expect(en.scanNameLookupDataLine,
-          'This result is based on the product data available.');
-      for (final s in [ar.scanNameLookupDataLine, en.scanNameLookupDataLine]) {
-        for (final banned in [
-          'Open Beauty',
-          'ODbL',
-          'web',
-          'Google',
-          'اسم المنتج',
-          'بحث',
-        ]) {
-          expect(s.contains(banned), isFalse, reason: banned);
-        }
-      }
-      expect(kScanShowNameLookupDataLine, isTrue);
+    test('name-lookup data line flag stays off (SCAN-1)', () {
+      expect(kScanShowNameLookupDataLine, isFalse);
     });
 
     test('verdict-details card renamed (no profession)', () {

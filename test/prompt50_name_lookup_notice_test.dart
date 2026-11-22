@@ -1,10 +1,8 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nadara_mobile/l10n/app_localizations.dart';
 import 'package:nadara_mobile/models/scan_analysis_result.dart';
 
 void main() {
-  test('fromJson maps PROMPT 50 honesty fields', () {
+  test('fromJson ignores provenance keys (SCAN-1)', () {
     final r = ScanAnalysisResult.fromJson({
       'scan_id': 42,
       'compatibility_score': 0.8,
@@ -14,17 +12,19 @@ void main() {
       'medical_verdict': 'Looks suitable.',
       'recommended_alternatives': <dynamic>[],
       'from_cache': false,
+      // Legacy / server-internal keys — must not drive UI honesty.
       'ingredients_source': 'web_search',
-      'analysis_source': 'name_lookup',
-      'confidence': 'lower',
+      'analysis_source': 'ingredients_from_photo',
+      'confidence': 'exact',
       'lookup_notice':
           'Ingredients were looked up from the product name, not read from this photo.',
+      'from_web': true,
     });
-    expect(r.analysisSource, 'name_lookup');
-    expect(r.confidence, 'lower');
-    expect(r.ingredientsFromLookup, isTrue);
-    expect(r.lookupNotice, contains('product name'));
-    expect(r.lookupNotice.toLowerCase(), isNot(contains('safe')));
+    expect(r.analysisSource, 'ingredients_from_photo');
+    expect(r.confidence, 'exact');
+    // Client may still parse unknown keys for old APKs, but a web-sourced
+    // scored report must not be treated as a special "lookup" UI tier.
+    expect(r.safetyScore, 8);
   });
 
   test('old clients ignore unknown honesty fields without crashing', () {
@@ -38,20 +38,11 @@ void main() {
       'recommended_alternatives': <dynamic>[],
       'from_cache': false,
       'totally_unknown_field': {'x': 1},
-      'analysis_source': 'name_lookup',
-      'confidence': 'lower',
+      'analysis_source': 'ingredients_from_photo',
+      'confidence': 'exact',
       'lookup_notice': 'notice',
     });
     expect(r.scanId, 1);
-    expect(r.ingredientsFromLookup, isTrue);
-  });
-
-  test('l10n name-lookup data line avoids safe/آمن and names no source', () {
-    final en = AppLocalizations(const Locale('en'));
-    final ar = AppLocalizations(const Locale('ar'));
-    expect(en.scanNameLookupDataLine.toLowerCase(), isNot(contains('safe')));
-    expect(en.scanNameLookupDataLine, isNot(contains('product name')));
-    expect(ar.scanNameLookupDataLine, isNot(contains('آمن')));
-    expect(ar.scanNameLookupDataLine, isNot(contains('اسم المنتج')));
+    expect(r.analysisSource, 'ingredients_from_photo');
   });
 }

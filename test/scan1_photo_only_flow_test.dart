@@ -2,12 +2,31 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nadara_mobile/l10n/app_localizations.dart';
 import 'package:nadara_mobile/models/scan_failure.dart';
 import 'package:nadara_mobile/providers/scan_provider.dart';
 import 'package:nadara_mobile/ui/screens/scan_screen.dart';
 import 'package:nadara_mobile/ui/widgets/scan_report_body.dart';
+import 'package:provider/provider.dart';
+
+Widget _scanHost(ScanProvider provider) {
+  return ChangeNotifierProvider.value(
+    value: provider,
+    child: MaterialApp(
+      locale: const Locale('en'),
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: const [Locale('ar'), Locale('en')],
+      home: const ScanScreen(),
+    ),
+  );
+}
 
 void main() {
   test('no manual-entry UI strings or keys exist in scan l10n', () {
@@ -36,7 +55,6 @@ void main() {
   test('no web-provenance user strings in scan l10n', () {
     for (final locale in const [Locale('en'), Locale('ar')]) {
       final l10n = AppLocalizations(locale);
-      // scanNameLookupDataLine must be gone; no "from the web / online source".
       expect(
         () => (l10n as dynamic).scanNameLookupDataLine,
         throwsNoSuchMethodError,
@@ -78,15 +96,37 @@ void main() {
     expect(provider.errorMessage, l10n.scanBackLabelFinalMessage);
   });
 
-  testWidgets('ScanScreen has no TextField for typing ingredients', (tester) async {
-    // Empty scan chooser: camera + gallery only — never a text field.
-    await tester.pumpWidget(
-      const MaterialApp(
-        home: Scaffold(body: SizedBox.shrink()),
-      ),
-    );
-    // Structural regression: scan entry widget tree must not define a paste field key.
+  testWidgets('ScanScreen empty state has camera+gallery only, no TextField',
+      (tester) async {
+    await tester.pumpWidget(_scanHost(ScanProvider()));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TextField), findsNothing);
     expect(find.byKey(const Key('scan_manual_ingredients_field')), findsNothing);
     expect(find.byKey(const Key('scan_paste_ingredients')), findsNothing);
+    expect(find.textContaining('Paste'), findsNothing);
+    expect(find.textContaining('Type'), findsNothing);
+  });
+
+  testWidgets('final message appears after 2 failed retakes on ScanScreen',
+      (tester) async {
+    final provider = ScanProvider();
+    final l10n = AppLocalizations(const Locale('en'));
+
+    await tester.pumpWidget(_scanHost(provider));
+    await tester.pumpAndSettle();
+
+    // initState reset() cleared state; register failures after settle.
+    provider.debugRegisterBackLabelFailureForTest(l10n);
+    await tester.pump();
+    expect(find.byKey(const Key('scan_back_label_final_message')), findsNothing);
+    expect(find.text(l10n.scanErrorUnclearPhoto), findsOneWidget);
+
+    provider.debugRegisterBackLabelFailureForTest(l10n);
+    await tester.pump();
+    expect(find.byKey(const Key('scan_back_label_final_message')), findsOneWidget);
+    expect(find.text(l10n.scanBackLabelFinalMessage), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
+    expect(find.byKey(const Key('scan_failure_retry')), findsNothing);
   });
 }

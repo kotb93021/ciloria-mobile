@@ -2457,10 +2457,6 @@ class AppLocalizations {
 
       isArabic ? 'قرار سيلوريا' : 'Ciloria verdict';
 
-  String get scanNameLookupDataLine => isArabic
-      ? 'النتيجة دي حسب بيانات المنتج المتاحة.'
-      : 'This result is based on the product data available.';
-
   /// SCAN-1 — shown after two failed back-label photo attempts (no verdict).
   String get scanBackLabelFinalMessage => isArabic
       ? 'مقدرناش نقرأ قائمة المكونات من صورتين واضحين. مفيش نتيجة للفحص دلوقتي. سجّلنا المنتج عندنا وهنحاول نضيفه.'

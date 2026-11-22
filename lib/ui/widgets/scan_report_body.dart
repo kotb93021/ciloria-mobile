@@ -13,8 +13,8 @@ import 'chat_entry_button.dart';
 import 'ingredient_conflict_banner.dart';
 import 'personal_note_card.dart';
 
-/// Grey `scanNameLookupDataLine` under the verdict on name-lookup reports.
-const bool kScanShowNameLookupDataLine = true;
+/// SCAN-1 — never show a name-lookup / online-source provenance line.
+const bool kScanShowNameLookupDataLine = false;
 
 class ScanReportBody extends StatelessWidget {
   const ScanReportBody({
@@ -256,16 +256,6 @@ class ScanReportBody extends StatelessWidget {
           ),
         ),
       ),
-      if (kScanShowNameLookupDataLine && result.ingredientsFromLookup) ...[
-        const SizedBox(height: 6),
-        Text(
-          l10n.scanNameLookupDataLine,
-          key: const Key('scan_name_lookup_data_line'),
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: SeraColors.textSecondary,
-          ),
-        ),
-      ],
       const SizedBox(height: SeraColors.spacingSm + 2),
       if (harmful.isNotEmpty || triggerMatches.isNotEmpty)
         ScanReportSectionCard(

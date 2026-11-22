@@ -31,7 +31,7 @@ My Points loads balance, missions, rewards, and the **points ledger** from authe
 
 ## Data sources (PROMPT 53)
 
-Scan reports no longer show the lookup notice or the Open Beauty Facts line. The attribution lives in **Profile → Data sources** (`DataSourcesRow`, next to the version footer): "Product data: Open Beauty Facts (ODbL)" plus the permanent line "This is not a medical diagnosis and not a substitute for seeing a dermatologist." (reuses `irritationGuidanceNotDiagnosis`). The server still sends `lookup_notice` / `ingredients_source_label`; the app parses but does not render them. Name-lookup reports show only the neutral line «النتيجة دي حسب بيانات المنتج المتاحة.» (`kScanShowNameLookupDataLine`).
+Scan reports never show ingredient provenance (no lookup notice, no Open Beauty Facts line, no «from the web» copy). Attribution lives in **Profile → Data sources** (`DataSourcesRow`): "Product data: Open Beauty Facts (ODbL)" plus the permanent non-diagnosis line (`irritationGuidanceNotDiagnosis`). SCAN-1: the API no longer sends `lookup_notice` / `ingredients_source*`; web-validated results render as a normal report (`kScanShowNameLookupDataLine` stays false).
 
 ## Care course
 

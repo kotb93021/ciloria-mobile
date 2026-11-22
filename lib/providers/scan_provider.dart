@@ -27,6 +27,7 @@ class ScanProvider extends ChangeNotifier {
   String? _errorMessage;
   ScanFailureKind? _failureKind;
   ScanGuidance? _failureGuidance;
+  int _backLabelFailedAttempts = 0;
 
   File? get pickedImage => _pickedImage;
   bool get isAnalyzing => _isAnalyzing;
@@ -37,13 +38,37 @@ class ScanProvider extends ChangeNotifier {
   /// Guidance shown on the scan-failure result screen (PROMPT 46B).
   ScanGuidance? get failureGuidance => _failureGuidance;
 
-  // SCAN-1 stubs (fail-first) — real attempt counter comes in the impl commit.
-  int get backLabelFailedAttempts => 0;
-  bool get showBackLabelFinalMessage => false;
+  /// SCAN-1 — failed back-label photo attempts in this session.
+  int get backLabelFailedAttempts => _backLabelFailedAttempts;
+  bool get showBackLabelFinalMessage => _backLabelFailedAttempts >= 2;
+
+  void _registerBackLabelFailure(AppLocalizations l10n) {
+    _backLabelFailedAttempts += 1;
+    if (_backLabelFailedAttempts >= 2) {
+      _failureKind = ScanFailureKind.backLabelExhausted;
+      _errorMessage = l10n.scanBackLabelFinalMessage;
+      _failureGuidance = null;
+    } else {
+      _failureKind = ScanFailureKind.needsBackLabel;
+      _errorMessage = l10n.scanErrorUnclearPhoto;
+    }
+  }
+
+  Future<void> _recordMissingProductBestEffort(String token) async {
+    try {
+      await _apiService.recordMissingProduct(
+        token: token,
+        failedAttempts: _backLabelFailedAttempts,
+      );
+    } catch (_) {
+      // Best-effort — final message already shown; do not block the girl.
+    }
+  }
 
   @visibleForTesting
   void debugRegisterBackLabelFailureForTest(AppLocalizations l10n) {
-    // Intentionally a no-op stub so fail-first tests assert red.
+    _registerBackLabelFailure(l10n);
+    notifyListeners();
   }
 
   Future<void> pickFromCamera() async {
@@ -118,8 +143,16 @@ class ScanProvider extends ChangeNotifier {
       _failureKind = _classifyApiException(error);
       if (error.isFeatureLocked) {
         _errorMessage = error.featureCode ?? error.message;
-      } else if (_failureKind == ScanFailureKind.unclearPhoto) {
-        _errorMessage = _failureKind!.message(l10n);
+      } else if (_failureKind == ScanFailureKind.needsBackLabel ||
+          _failureKind == ScanFailureKind.unclearPhoto) {
+        _registerBackLabelFailure(l10n);
+        if (_failureKind == ScanFailureKind.backLabelExhausted) {
+          unawaited(_recordMissingProductBestEffort(token));
+          // Honest no-verdict — no retake tips.
+          _failureGuidance = null;
+        } else {
+          _failureGuidance = _guidanceFromError(error, l10n);
+        }
       } else {
         _errorMessage = l10n.localizeServerMessage(
           error.message,
@@ -129,8 +162,8 @@ class ScanProvider extends ChangeNotifier {
         if (_failureKind != ScanFailureKind.generic) {
           _errorMessage = _failureKind!.message(l10n);
         }
+        _failureGuidance = _guidanceFromError(error, l10n);
       }
-      _failureGuidance = _guidanceFromError(error, l10n);
       return false;
     } on DioException catch (error) {
       _failureKind = _classifyDio(error);
@@ -171,12 +204,13 @@ class ScanProvider extends ChangeNotifier {
         error.isRateLimited) {
       return ScanFailureKind.rateLimited;
     }
-    if (code.contains('needs_better_photo') ||
+    if (code.contains('needs_back_label') ||
+        code.contains('needs_better_photo') ||
         code.contains('empty_image') ||
         (msg.contains('ingredient') && msg.contains('photo')) ||
         msg.contains('inci') ||
         msg.contains('hold steady')) {
-      return ScanFailureKind.unclearPhoto;
+      return ScanFailureKind.needsBackLabel;
     }
     if (code.contains('scan_timeout') || code.contains('timeout')) {
       return ScanFailureKind.timeout;
@@ -216,6 +250,7 @@ class ScanProvider extends ChangeNotifier {
     _errorMessage = null;
     _failureKind = null;
     _failureGuidance = null;
+    // Keep back-label attempt count across clearError so retakes accumulate.
     notifyListeners();
   }
 
@@ -246,6 +281,7 @@ class ScanProvider extends ChangeNotifier {
     _errorMessage = null;
     _failureKind = null;
     _failureGuidance = null;
+    _backLabelFailedAttempts = 0;
     notifyListeners();
   }
 }

@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../../data/api_service.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/scan_analysis_result.dart';
+import '../../models/scan_failure.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/irritation_provider.dart';
 import '../../providers/language_provider.dart';
@@ -71,10 +72,14 @@ class _ScanScreenState extends State<ScanScreen> {
           }
           if (scanProvider.failureKind != null ||
               scanProvider.errorMessage != null) {
+            final exhausted = scanProvider.failureKind ==
+                ScanFailureKind.backLabelExhausted;
             return _ScanErrorView(
               message: scanProvider.errorMessage ?? l10n.scanAnalyzeError,
-              guidance: scanProvider.failureGuidance ??
-                  ScanGuidance.generic(l10n),
+              guidance: exhausted
+                  ? const ScanGuidance()
+                  : (scanProvider.failureGuidance ??
+                      ScanGuidance.generic(l10n)),
             );
           }
           if (scanProvider.pickedImage != null) {
@@ -368,6 +373,11 @@ class _ScanErrorView extends StatelessWidget {
 
   Future<void> _retry(BuildContext context) async {
     final scan = context.read<ScanProvider>();
+    // Exhausted path: no more retakes — only a fresh product session.
+    if (scan.failureKind == ScanFailureKind.backLabelExhausted) {
+      scan.reset();
+      return;
+    }
     scan.clearError();
     final auth = context.read<AuthProvider>();
     final token = auth.token;
@@ -402,15 +412,21 @@ class _ScanErrorView extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final scan = context.read<ScanProvider>();
-    final lookFor = guidance.lookFor
-        .map((e) => e.ingredientType.trim())
-        .where((e) => e.isNotEmpty)
-        .take(3)
-        .toList();
-    final scanNext = guidance.scanNext.trim().isNotEmpty
-        ? guidance.scanNext.trim()
-        : l10n.scanGuidanceScanNext;
+    final scan = context.watch<ScanProvider>();
+    final exhausted =
+        scan.failureKind == ScanFailureKind.backLabelExhausted;
+    final lookFor = exhausted
+        ? const <String>[]
+        : guidance.lookFor
+            .map((e) => e.ingredientType.trim())
+            .where((e) => e.isNotEmpty)
+            .take(3)
+            .toList();
+    final scanNext = exhausted
+        ? ''
+        : (guidance.scanNext.trim().isNotEmpty
+            ? guidance.scanNext.trim()
+            : l10n.scanGuidanceScanNext);
 
     return Padding(
       padding: const EdgeInsets.all(SeraColors.spacingMd),
@@ -426,7 +442,9 @@ class _ScanErrorView extends StatelessWidget {
           const SizedBox(height: SeraColors.spacingSm),
           Text(
             message,
-            key: const Key('scan_failure_message'),
+            key: exhausted
+                ? const Key('scan_back_label_final_message')
+                : const Key('scan_failure_message'),
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyLarge?.copyWith(
               color: SeraColors.textBody,
@@ -462,29 +480,38 @@ class _ScanErrorView extends StatelessWidget {
                       ),
                     ),
                   ],
-                  const SizedBox(height: SeraColors.spacingSm),
-                  Text(
-                    scanNext,
-                    key: const Key('scan_failure_scan_next'),
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: SeraColors.textSecondary,
-                      height: 1.4,
+                  if (scanNext.isNotEmpty) ...[
+                    const SizedBox(height: SeraColors.spacingSm),
+                    Text(
+                      scanNext,
+                      key: const Key('scan_failure_scan_next'),
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: SeraColors.textSecondary,
+                        height: 1.4,
+                      ),
                     ),
-                  ),
+                  ],
                 ],
               ),
             ),
           ),
-          FilledButton(
-            key: const Key('scan_failure_retry'),
-            onPressed: () => unawaited(_retry(context)),
-            child: Text(l10n.scanTryAgain),
-          ),
-          const SizedBox(height: SeraColors.spacingSm),
-          OutlinedButton(
-            onPressed: () => scan.clearImage(),
-            child: Text(l10n.scanPickAnotherPhoto),
-          ),
+          if (!exhausted) ...[
+            FilledButton(
+              key: const Key('scan_failure_retry'),
+              onPressed: () => unawaited(_retry(context)),
+              child: Text(l10n.scanTryAgain),
+            ),
+            const SizedBox(height: SeraColors.spacingSm),
+            OutlinedButton(
+              onPressed: () => scan.clearImage(),
+              child: Text(l10n.scanPickAnotherPhoto),
+            ),
+          ] else
+            FilledButton(
+              key: const Key('scan_failure_done'),
+              onPressed: () => scan.reset(),
+              child: Text(l10n.scanAnotherProduct),
+            ),
         ],
       ),
     );
