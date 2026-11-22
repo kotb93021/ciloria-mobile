@@ -56,8 +56,10 @@ void main() {
       });
 
       test('needs_better_photo_$lang includes guidance', () {
+        // Fixture filename is historical; SCAN-1 MAIN uses legacy wire code
+        // needs_back_label for unreadable / multi / none (Decision 3).
         final json = _map('product_scan_result_needs_better_photo_$lang.json');
-        expect(json['code'], 'needs_better_photo');
+        expect(json['code'], 'needs_back_label');
         expect(json['detail'], isNotEmpty);
         final g = ScanGuidance.fromJson(
           Map<String, dynamic>.from(json['guidance'] as Map),
