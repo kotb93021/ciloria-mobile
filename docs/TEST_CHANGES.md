@@ -3,7 +3,7 @@
 | test | old behaviour | new behaviour | prompt |
 |---|---|---|---|
 | `prompt39_scan_never_hangs_test` / `prompt46b_scan_failure_ui_test` needs_better_photo | Mapped to `unclearPhoto` + retake guidance | Maps to immediate `backLabelExhausted` + final message (no retake) | SCAN-1 FINISH G — **(b) intended behaviour change**: MAIN retires retake loop |
-| `contract/prompt46_contract_parsers_test` needs_better_photo_* code | Expected fixture `code=needs_better_photo` | Expects `needs_back_label` (legacy wire; filename unchanged) | SCAN-1 FINISH G — **(b) intended behaviour change**: Decision 3 legacy code |
+| `contract/prompt46_contract_parsers_test` needs_better_photo_* code | Briefly expected `needs_back_label` (FINISH) | Restored `needs_better_photo` (origin/main old-wire) | SCAN-1 FINISH-2 — **(b) intended behaviour change**: restore old-wire code |
 | `prompt50b_identity_partial_test` / `prompt53_scan_report_cleanup_test` unknown-product copy | Asserted back-label photograph strings | Asserts MAIN neutral “can't check / noted” copy; CTAs are “Try again” | SCAN-1 FINISH G — **(b) intended behaviour change**: Decision 3 neutral notices |
 | `chat_error_api_test` (FEATURE_LOCKED / FEATURE_LIMIT / 429 / 5xx / network) | Expected lock/limit pane to replace the message list; failed-send row was a tight `Row` | Lock/limit pane keeps prior bubbles visible; failed-send actions use `Wrap` so the bubble does not overflow | 44 (optimistic send / typing) — app bug fixed in 46B; tests unchanged |
 | `delete_account_dialog_test` success path | Harness omitted `CareCourseProvider` after care-course landed | Test harness supplies `CareCourseProvider` (and related providers) so the real delete dialog can run | 43B — **(c) test harness bug** |
