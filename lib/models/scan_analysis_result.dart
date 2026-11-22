@@ -235,6 +235,9 @@ class ScanAnalysisResult {
     this.groundingHost = '',
     this.personalTriggerMatches = const [],
     this.personalNote = '',
+    this.needsSingleProduct = false,
+    this.retakeHint,
+    this.categoryResolved = false,
   });
 
   final int scanId;
@@ -275,6 +278,11 @@ class ScanAnalysisResult {
   /// PROMPT 55B — short note for her skin (`personal_note`). Empty on older
   /// servers; the report then builds the same deterministic fallback.
   final String personalNote;
+
+  /// SCAN-1 MAIN — additive; old servers omit → false/null-safe.
+  final bool needsSingleProduct;
+  final String? retakeHint;
+  final bool categoryResolved;
 
   bool get ingredientsFromLookup =>
       analysisSource == 'name_lookup' ||
@@ -328,6 +336,9 @@ class ScanAnalysisResult {
       groundingHost: groundingHost,
       personalTriggerMatches: personalTriggerMatches,
       personalNote: personalNote,
+      needsSingleProduct: needsSingleProduct,
+      retakeHint: retakeHint,
+      categoryResolved: categoryResolved,
     );
   }
 
@@ -394,6 +405,14 @@ class ScanAnalysisResult {
         json['personal_trigger_matches'],
       ),
       personalNote: (json['personal_note'] ?? '').toString().trim(),
+      needsSingleProduct: json['needs_single_product'] == true,
+      retakeHint: () {
+        final raw = json['retake_hint'];
+        if (raw == null) return null;
+        final s = raw.toString().trim();
+        return s.isEmpty ? null : s;
+      }(),
+      categoryResolved: json['category_resolved'] == true,
     );
   }
 }

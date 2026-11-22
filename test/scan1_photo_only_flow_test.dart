@@ -76,18 +76,12 @@ void main() {
     expect(kScanShowNameLookupDataLine, isFalse);
   });
 
-  test('ScanProvider shows final message after 2 failed back-label retakes', () {
+  test('ScanProvider maps needs_back_label to final message immediately (MAIN)', () {
     final provider = ScanProvider();
     final l10n = AppLocalizations(const Locale('en'));
 
     expect(provider.backLabelFailedAttempts, 0);
     expect(provider.showBackLabelFinalMessage, isFalse);
-
-    provider.debugRegisterBackLabelFailureForTest(l10n);
-    expect(provider.backLabelFailedAttempts, 1);
-    expect(provider.showBackLabelFinalMessage, isFalse);
-    expect(provider.failureKind, ScanFailureKind.needsBackLabel);
-    expect(provider.errorMessage, l10n.scanErrorUnclearPhoto);
 
     provider.debugRegisterBackLabelFailureForTest(l10n);
     expect(provider.backLabelFailedAttempts, 2);
@@ -108,19 +102,13 @@ void main() {
     expect(find.textContaining('Type'), findsNothing);
   });
 
-  testWidgets('final message appears after 2 failed retakes on ScanScreen',
+  testWidgets('final message appears immediately on needs_back_label (MAIN)',
       (tester) async {
     final provider = ScanProvider();
     final l10n = AppLocalizations(const Locale('en'));
 
     await tester.pumpWidget(_scanHost(provider));
     await tester.pumpAndSettle();
-
-    // initState reset() cleared state; register failures after settle.
-    provider.debugRegisterBackLabelFailureForTest(l10n);
-    await tester.pump();
-    expect(find.byKey(const Key('scan_back_label_final_message')), findsNothing);
-    expect(find.text(l10n.scanErrorUnclearPhoto), findsOneWidget);
 
     provider.debugRegisterBackLabelFailureForTest(l10n);
     await tester.pump();

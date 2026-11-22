@@ -43,15 +43,12 @@ class ScanProvider extends ChangeNotifier {
   bool get showBackLabelFinalMessage => _backLabelFailedAttempts >= 2;
 
   void _registerBackLabelFailure(AppLocalizations l10n) {
-    _backLabelFailedAttempts += 1;
-    if (_backLabelFailedAttempts >= 2) {
-      _failureKind = ScanFailureKind.backLabelExhausted;
-      _errorMessage = l10n.scanBackLabelFinalMessage;
-      _failureGuidance = null;
-    } else {
-      _failureKind = ScanFailureKind.needsBackLabel;
-      _errorMessage = l10n.scanErrorUnclearPhoto;
-    }
+    // SCAN-1 MAIN: never ask for a back-label photo. Map legacy
+    // needs_back_label immediately to the final honest message (+ missing).
+    _backLabelFailedAttempts = 2;
+    _failureKind = ScanFailureKind.backLabelExhausted;
+    _errorMessage = l10n.scanBackLabelFinalMessage;
+    _failureGuidance = null;
   }
 
   Future<void> _recordMissingProductBestEffort(String token) async {

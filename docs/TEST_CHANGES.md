@@ -31,3 +31,5 @@
 | `prompt50_name_lookup_notice_test` | Asserted `ingredientsFromLookup` / `lookupNotice` / `scanNameLookupDataLine` | Provenance keys ignored; no l10n data-line assertions (key removed) | SCAN-1 — **(b)** no client provenance |
 | `prompt53_scan_report_cleanup_test` "name_lookup_verified adds exactly one data line…" | Expected `scan_name_lookup_data_line` + `kScanShowNameLookupDataLine == true` | Expects no provenance line; flag stays false | SCAN-1 — **(b)** web/OBF scored report is a normal report |
 | `scan1_photo_only_flow_test` (new) | — | No manual-entry UI; no web-provenance strings; final message after 2 failed retakes | SCAN-1 — **(a)** new |
+
+| `test/scan1_photo_only_flow_test.dart` back-label attempt loop | Required 2 failures before final message | Immediate final message on first needs_back_label (MAIN retires back-label UI) | SCAN-1 MAIN � **(b)** |

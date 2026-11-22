@@ -2457,21 +2457,31 @@ class AppLocalizations {
 
       isArabic ? 'قرار سيلوريا' : 'Ciloria verdict';
 
-  /// SCAN-1 — shown after two failed back-label photo attempts (no verdict).
+  /// SCAN-1 MAIN — final honest message when there is no usable ingredient info.
   String get scanBackLabelFinalMessage => isArabic
-      ? 'مقدرناش نقرأ قائمة المكونات من صورتين واضحين. مفيش نتيجة للفحص دلوقتي. سجّلنا المنتج عندنا وهنحاول نضيفه.'
-      : "We couldn't read the ingredient list from two clear photos. There's no scan result for now. We've recorded the product and will try to add it.";
+      ? 'مش قادرين نفحص المنتج ده دلوقتي. سجّلناه عشان نضيفه.'
+      : "We can't check this product right now. We've noted it so we can add it.";
+
+  /// SCAN-1 MAIN — more than one distinct product in the photo.
+  String get scanMultipleProductsMessage => isArabic
+      ? 'في أكتر من منتج في الصورة. صوّري منتج واحد في كل مرة.'
+      : "There's more than one product in the photo. Photograph one product at a time.";
+
+  /// SCAN-1 MAIN — can't read brand/name from the photo.
+  String get scanCantReadProductMessage => isArabic
+      ? 'مش قادرين نقرا اسم المنتج من الصورة. قرّبي من العبوة وحاولي تاني.'
+      : "We can't read the product name from the photo. Get closer to the pack and try again.";
 
   String get scanUnknownProductMessage => isArabic
-      ? 'المنتج ده جديد أو غير رائج ومفيش عنه معلومات متاحة. صوّري المكونات اللي على ضهر العبوة عشان نديكي نتيجة دقيقة.'
-      : "This product is new or not widely known, and we couldn't find information about it. Photograph the ingredient list on the back of the pack so we can give you an accurate result.";
+      ? 'مش قادرين نفحص المنتج ده دلوقتي. سجّلناه عشان نضيفه.'
+      : "We can't check this product right now. We've noted it so we can add it.";
 
+  /// Retired CTA — kept for compile; unused in SCAN-1 MAIN UI.
   String get scanPhotographIngredientsCta =>
-      isArabic ? 'صوّري المكونات' : 'Photograph the ingredients';
+      isArabic ? 'حاولي تاني' : 'Try again';
 
-  String get scanSensitivityFullResultCta => isArabic
-      ? 'صوّري المكونات لنتيجة كاملة'
-      : 'Photograph the ingredients for a full result';
+  String get scanSensitivityFullResultCta =>
+      isArabic ? 'حاولي تاني' : 'Try again';
 
   String get profileDataSources =>
       isArabic ? 'مصادر البيانات' : 'Data sources';
